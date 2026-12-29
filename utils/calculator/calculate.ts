@@ -39,14 +39,21 @@ const GLOVES_DOUBLE_LOOT = 0.05;
 const BETTER_GATHERER_XP = 0.25;
 const LAMP_COAL_CHANCE = 0.2;
 const MALLET_PLANK_CHANCE = 0.1;
-const MALLET_IGNIS_CHANCE = 0.1 / 3;
 const FORGERY_SAVE_CHANCE = 0.1;
 const BREWSPOON_SAVING = 0.1;
 const DELICATE_MANUFACTURING_SAVING = 0.2;
 const ARROW_CRAFTER_LOOT = 0.1;
 const TREASURE_HUNTER_CHESTS = 1.5;
 
-const LAMP_ORES = ['Gold', 'Platinum', 'Meteorite', 'Diamond', 'Titanium'];
+const LAMP_ORES = [
+    'Gold',
+    'Platinum',
+    'Meteorite',
+    'Diamond',
+    'Titanium',
+    'Obsidian',
+    'Amethyst',
+];
 const PLANK_BARGAIN_DISCOUNT = [0, 0.3, 0.6, 1];
 
 const POTION_MINUTES = 10;
@@ -313,13 +320,12 @@ export function calculateResults(
     }
 
     if (skill === 'woodcutting' && boosts.guardiansTool) {
-        const isIgnis = item.name === 'Ignis';
         const plank = findItem(
             'carpentry',
-            isIgnis ? 'Ignis Heartwood' : item.name
+            item.name === 'Ignis' ? 'Ignis Heartwood' : item.name
         );
         if (plank) {
-            const chance = isIgnis ? MALLET_IGNIS_CHANCE : MALLET_PLANK_CHANCE;
+            const chance = MALLET_PLANK_CHANCE / (plank.logsNeeded ?? 1);
             addExtra('Planks', chance * glovesMultiplier);
             if (levelOf('carpentry') >= plank.level) {
                 addExtra(
@@ -350,6 +356,13 @@ export function calculateResults(
                 (usesTrickery ? item.goldValue * TRICKERY_CHANCE : 0)) +
         sideGold;
 
+    if (item.relic) {
+        addExtra(
+            item.relic,
+            ((item.relicChance ?? 0) / 100) * glovesMultiplier
+        );
+    }
+
     // --- Materials and savings ---
     if (skill === 'smithing') {
         const units = item.oreBarsNeeded ?? 0;
@@ -375,24 +388,30 @@ export function calculateResults(
         if (saveChance > 0) addExtra('Seeds Saved', saveChance);
     }
     if (skill === 'carpentry') {
-        addMaterial('Logs', item.name === 'Ignis Heartwood' ? 3 : 1);
-        addMaterial(
-            'Gold Cost',
-            (item.goldCost ?? 0) *
-                (1 - (PLANK_BARGAIN_DISCOUNT[gatheringBuffs.plankBargain] ?? 0))
-        );
+        addMaterial('Logs', item.logsNeeded ?? 1);
+    }
+    if (item.goldCost) {
+        const discount =
+            skill === 'carpentry'
+                ? PLANK_BARGAIN_DISCOUNT[gatheringBuffs.plankBargain] ?? 0
+                : 0;
+        addMaterial('Gold Cost', item.goldCost * (1 - discount));
     }
     if (item.flaxNeeded) {
         addMaterial(
-            `${item.name.split(' ')[0]} Flax`,
+            item.name.replace(/ (Robe|Trousers)$/, ' Flax'),
             item.flaxNeeded *
-                (upgradeBuffs.delicateManufacturing
+                (upgradeBuffs.delicateManufacturing && !isTopTier
                     ? 1 - DELICATE_MANUFACTURING_SAVING
                     : 1)
         );
     }
+    // The Treasury Key is only used up by a successful plunder
     const ingredientShare =
-        skill === 'brewing' && boosts.guardiansTool ? 1 - BREWSPOON_SAVING : 1;
+        success *
+        (skill === 'brewing' && boosts.guardiansTool
+            ? 1 - BREWSPOON_SAVING
+            : 1);
     Object.entries(item.ingredients ?? {}).forEach(([name, amount]) =>
         addMaterial(name, amount * ingredientShare)
     );

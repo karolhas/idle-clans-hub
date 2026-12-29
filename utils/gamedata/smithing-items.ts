@@ -119,6 +119,18 @@ export const SMITHING_ITEMS: SkillItem[] = [
         coalNeeded: 5000, // Coal needed
     },
     {
+        name: 'Tempered Obsidian',
+        level: 95,
+        exp: 315,
+        seconds: 39,
+        expPerSecond: 8.08,
+        goldValue: 150,
+        goldPerSecond: 3.85,
+        category: 'Bars',
+        oreBarsNeeded: 3,
+        coalNeeded: 12,
+    },
+    {
         name: 'Otherworldly Bar',
         level: 102,
         exp: 5000,
@@ -130,6 +142,19 @@ export const SMITHING_ITEMS: SkillItem[] = [
         oreBarsNeeded: 1, // Otherworldly ore needed
         ingredients: { 'Astronomical Ore': 2, 'Meteorite Ore': 10000, 'Titanium Ore': 5000 },
     },
+    {
+        name: 'Amethyst Dust',
+        level: 112,
+        exp: 520,
+        seconds: 48,
+        expPerSecond: 10.83,
+        goldValue: 600,
+        goldPerSecond: 12.5,
+        category: 'Bars',
+        amount: 10,
+        oreBarsNeeded: 3,
+        coalNeeded: 15,
+    },
 
     // Bronze Equipment
     {
@@ -137,9 +162,9 @@ export const SMITHING_ITEMS: SkillItem[] = [
         level: 1,
         exp: 60,
         seconds: 9,
-        expPerSecond: 7,
+        expPerSecond: 6.67,
         goldValue: 96,
-        goldPerSecond: 11,
+        goldPerSecond: 10.67,
         category: 'Bronze Equipment',
         oreBarsNeeded: 6, // Bronze bars needed
     },
@@ -380,7 +405,7 @@ export const SMITHING_ITEMS: SkillItem[] = [
         seconds: 9,
         expPerSecond: 11.1,
         goldValue: 1560,
-        goldPerSecond: 173,
+        goldPerSecond: 173.33,
         category: 'Platinum Equipment',
         oreBarsNeeded: 4, // Platinum bars needed
     },
@@ -402,7 +427,7 @@ export const SMITHING_ITEMS: SkillItem[] = [
         seconds: 9,
         expPerSecond: 11.1,
         goldValue: 1560,
-        goldPerSecond: 173,
+        goldPerSecond: 173.33,
         category: 'Platinum Equipment',
         oreBarsNeeded: 4, // Platinum bars needed
     },
@@ -505,9 +530,9 @@ export const SMITHING_ITEMS: SkillItem[] = [
         level: 85,
         exp: 240,
         seconds: 9,
-        expPerSecond: 27,
+        expPerSecond: 26.67,
         goldValue: 15600,
-        goldPerSecond: 1733,
+        goldPerSecond: 1733.33,
         category: 'Titanium Equipment',
         oreBarsNeeded: 6, // Titanium bars needed
     },

@@ -10,6 +10,8 @@ import {
     INITIAL_SKILL_BOOSTS,
     MAX_OUTFIT_PIECES,
 } from "@/utils/gamedata/calculator-constants";
+import { getAllItems } from "@/utils/gamedata/items";
+import { SKILL_ITEMS_MAP } from "@/utils/gamedata/skill-items";
 import { XP_TABLE } from "@/utils/common/constants/xpTable";
 import {
     CalculatorState,
@@ -126,6 +128,7 @@ describe("maximum boosts from the wiki's Boosts page", () => {
         ["plundering", "Farm", 80],
         // 75% on the page, which predates the brewer's outfit
         ["brewing", "Swiftness", 80],
+        ["invocation", "The Lost Temple", 75],
     ])("%s reaches %s at +%d%% speed", (skill, item, speed) => {
         expect(calc(skill, item, { boosts: max(skill) }).speedBoost).toBe(speed);
     });
@@ -280,6 +283,7 @@ describe("gathering", () => {
         };
         expect(planks("Oak")).toBeCloseTo(0.1);
         expect(planks("Ignis")).toBeCloseTo(0.0333, 3);
+        expect(planks("Arcane")).toBeCloseTo(0.0333, 3);
     });
 
     it("adds the gatherers speed to gathering skills only", () => {
@@ -343,6 +347,17 @@ describe("processing", () => {
         expect(row(robe.materials, "Magical Flax")!.total).toBeCloseTo(
             robe.actions * 12
         );
+        const plume = calc("crafting", "Mystical Feathery Robe");
+        expect(row(plume.materials, "Mystical Feathery Flax")!.total).toBe(
+            plume.actions * 6
+        );
+        // The perk leaves out astronomical and better fabrics
+        const astro = calc("crafting", "Astronomical Robe", {
+            upgrades: { delicateManufacturing: true },
+        });
+        expect(row(astro.materials, "Astronomical Flax")!.total).toBe(
+            astro.actions * 6
+        );
         const arrow = calc("crafting", "Bronze Arrow", {
             upgrades: { arrowCrafter: true },
         });
@@ -373,6 +388,72 @@ describe("plundering", () => {
         expect(half.xpPerAction).toBeCloseTo(
             (120 * half.successChance!) / 100
         );
+    });
+
+    it("uses up the Treasury Key on success only and counts magic", () => {
+        const plunder = calc("plundering", "Turkey Treasury", {
+            levels: { agility: 120, invocation: 120 },
+        });
+        expect(plunder.successChance).toBeCloseTo(5 + 95 * ((2 + 1 / 120) / 3));
+        expect(row(plunder.materials, "Treasury Key")!.total).toBeCloseTo(
+            (plunder.actions * plunder.successChance!) / 100
+        );
+    });
+});
+
+describe("invocation", () => {
+    it("adds up relics and gold at archaeological sites", () => {
+        const site = calc("invocation", "The First Ascension", {
+            boosts: { gloves: "skilling" },
+        });
+        // The wiki counts 12,484,045 gold in 24 hours without boosts
+        expect((86400 / site.secondsPerAction) * 60354).toBeCloseTo(12485302, -4);
+        expect(row(site.materials, "Gold Cost")!.total).toBe(
+            site.actions * 60354
+        );
+        expect(row(site.extras, "Shard of First Light")!.total).toBeCloseTo(
+            site.actions * 0.03 * 1.05
+        );
+        expect(site.sellsForGold).toBe(false);
+    });
+
+    it("turns gear into XP in rituals", () => {
+        const ritual = calc("invocation", "Marked Skull Ritual", {
+            boosts: { tool: "t7", t3Scrolls: "4", skillCape: "t4" },
+        });
+        expect(ritual.instant).toBe(true);
+        expect(ritual.xpPerAction).toBeCloseTo(1650);
+        expect(row(ritual.materials, "Marked Skull")!.total).toBe(ritual.actions);
+        expect(row(ritual.materials, "Ritual Power")!.total).toBe(
+            ritual.actions * 20000
+        );
+    });
+});
+
+describe("activity lists", () => {
+    it.each(ALL_SKILLS)("has consistent %s entries", (skill) => {
+        const items = SKILL_ITEMS_MAP[skill];
+        expect(new Set(items.map(({ name }) => name)).size).toBe(items.length);
+        items
+            .filter(({ seconds }) => seconds > 0)
+            .forEach((item) => {
+                const { exp, goldValue, seconds } = item;
+                expect(Math.abs(exp / seconds - item.expPerSecond)).toBeLessThan(0.1);
+                expect(
+                    Math.abs(goldValue / seconds - item.goldPerSecond)
+                ).toBeLessThan(0.1);
+            });
+    });
+
+    it("names materials like the game does", () => {
+        const names = new Set(getAllItems().map(({ name }) => name));
+        const unknown = ALL_SKILLS.flatMap((skill) => SKILL_ITEMS_MAP[skill])
+            .flatMap(({ ingredients, relic }) => [
+                ...Object.keys(ingredients ?? {}),
+                ...(relic ? [relic] : []),
+            ])
+            .filter((name) => !names.has(name) && name !== "Ritual Power");
+        expect(unknown).toEqual([]);
     });
 });
 

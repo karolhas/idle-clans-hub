@@ -1,6 +1,7 @@
 "use client";
 
 import { useCalculator } from "./CalculatorContext";
+import { SKILLS_WITHOUT_SALES } from "@/utils/gamedata/calculator-constants";
 import { BUFF_TIERS_MAP } from "@/utils/gamedata/gathering-buff-tiers";
 import {
   GatheringBuffs as GatheringBuffsState,
@@ -131,8 +132,11 @@ export default function GatheringBuffs() {
   const tierUpgrades = TIER_UPGRADES[currentSkill] ?? [];
   const ownedUpgrades = [
     ...(OWNED_UPGRADES[currentSkill] ?? []),
-    // Enchanting has nothing to sell and no timer
-    ...(currentSkill === "enchanting" ? [] : SHARED_UPGRADES),
+    ...SHARED_UPGRADES.filter(({ key }) =>
+      key === "lastNegotiation"
+        ? !SKILLS_WITHOUT_SALES.includes(currentSkill)
+        : currentSkill !== "enchanting", // Enchanting has no timer
+    ),
   ];
 
   if (tierUpgrades.length + ownedUpgrades.length === 0) return null;

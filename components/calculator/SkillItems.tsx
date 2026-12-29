@@ -13,6 +13,7 @@ import PlunderingModule from './plundering/PlunderingModule';
 import BrewingModule from './brewing/BrewingModule';
 import CookingModule from './cooking/CookingModule';
 import SmithingModule from './smithing/SmithingModule';
+import InvocationModule from './invocation/InvocationModule';
 
 export default function SkillItems() {
     // This component now acts as a router to different skill-specific modules
@@ -57,6 +58,9 @@ export default function SkillItems() {
 
             {/* Smithing-specific module */}
             <SmithingModule />
+
+            {/* Invocation-specific module */}
+            <InvocationModule />
 
             {/* Additional skill modules will be added here as they are implemented */}
         </>

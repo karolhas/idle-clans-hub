@@ -88,6 +88,8 @@ export default function CalculationResults() {
   }
 
   const { item, instant, sellsForGold, dailyBoost } = result;
+  const isRitual = item.category === "Rituals";
+  const noTimer = isRitual ? "Fight" : "Instant";
 
   return (
     <div className="bg-black/60 p-6 rounded-2xl border-2 border-white/10 relative backdrop-blur-md shadow-xl hover:border-teal-500/50 hover:shadow-teal-900/20 transition-all duration-300 group mb-6">
@@ -102,7 +104,7 @@ export default function CalculationResults() {
           <div className="grid grid-cols-3 gap-2">
             <Stat label="Base XP">{item.exp}</Stat>
             <Stat label="Base Time">
-              {instant ? "Instant" : `${item.seconds}s`}
+              {instant ? noTimer : `${item.seconds}s`}
             </Stat>
             <Stat label="Base Gold">
               {sellsForGold ? item.goldValue : "N/A"}
@@ -130,12 +132,18 @@ export default function CalculationResults() {
             </Stat>
             <Stat label="XP / Action">{result.xpPerAction.toFixed(2)}</Stat>
             <Stat label="Time / Action">
-              {instant ? "Instant" : `${result.secondsPerAction.toFixed(2)}s`}
+              {instant ? noTimer : `${result.secondsPerAction.toFixed(2)}s`}
             </Stat>
             <Stat label="Gold / Action">
               {sellsForGold ? result.goldPerAction.toFixed(1) : "N/A"}
             </Stat>
           </div>
+          {isRitual && (
+            <p className="mt-3 text-xs text-gray-400">
+              A ritual is a fight, so its time depends on your combat gear. XP
+              counts only when you win.
+            </p>
+          )}
           {dailyBoost && (
             <p className="mt-3 text-xs text-gray-400">
               {result.xpPerActionBoosted.toFixed(2)} XP per action while the
@@ -180,7 +188,7 @@ export default function CalculationResults() {
               </Row>
             )}
             <Row label={dailyBoost ? "Time (8h boosted a day)" : "Time"}>
-              {instant ? "Instant" : formatTime(result.totalSeconds)}
+              {instant ? noTimer : formatTime(result.totalSeconds)}
             </Row>
             {dailyBoost && !instant && (
               <Row label="Time without Daily Boost">

@@ -93,6 +93,7 @@ export const MAX_OUTFIT_PIECES: Record<string, number> = {
     fishing: 3,
     plundering: 3,
     brewing: 3,
+    invocation: 0,
 };
 
 // Consumables
@@ -151,6 +152,9 @@ export const PLUNDERING_TOOLS: ToolTier[] = [...STANDARD_TOOLS];
 // Tool Tiers - Brewing
 export const BREWING_TOOLS: ToolTier[] = [...STANDARD_TOOLS];
 
+// Tool Tiers - Invocation
+export const INVOCATION_TOOLS: ToolTier[] = [...STANDARD_TOOLS];
+
 // All Tool Options by Skill
 export const TOOLS_BY_SKILL: Record<string, ToolTier[]> = {
     crafting: CRAFTING_TOOLS,
@@ -165,6 +169,7 @@ export const TOOLS_BY_SKILL: Record<string, ToolTier[]> = {
     fishing: FISHING_TOOLS,
     plundering: PLUNDERING_TOOLS,
     brewing: BREWING_TOOLS,
+    invocation: INVOCATION_TOOLS,
 };
 
 // All Boost Options
@@ -206,6 +211,12 @@ export const BOOST_OPTIONS: BoostOption[] = [
     },
 ];
 
+// Skills without a consumable that raises XP
+export const SKILLS_WITHOUT_CONSUMABLE: SkillType[] = ['enchanting', 'invocation'];
+
+// Skills that give nothing to sell
+export const SKILLS_WITHOUT_SALES: SkillType[] = ['enchanting', 'invocation'];
+
 // Skills whose items count for the gatherers clan upgrade and the trickery potion
 export const GATHERING_SKILLS: SkillType[] = [
     'woodcutting',
@@ -226,7 +237,7 @@ export const GUARDIANS_TOOLS: Partial<
     },
     woodcutting: {
         name: "Guardian's Mallet",
-        effect: '10% chance for planks, 3.33% on Ignis',
+        effect: '10% chance for planks, 3.33% on Ignis and Arcane',
     },
     brewing: { name: "Guardian's Brewspoon", effect: '10% fewer ingredients' },
 };

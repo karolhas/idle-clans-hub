@@ -15,7 +15,7 @@ import { getLevelFromXp } from './level';
 export const ALL_SKILLS: SkillType[] = [
     'crafting', 'mining', 'smithing', 'carpentry', 'farming',
     'foraging', 'cooking', 'enchanting', 'woodcutting', 'agility',
-    'fishing', 'plundering', 'brewing',
+    'fishing', 'plundering', 'brewing', 'invocation',
 ];
 
 type ScrollCounts = Pick<SkillBoosts, 't1Scrolls' | 't2Scrolls' | 't3Scrolls'>;

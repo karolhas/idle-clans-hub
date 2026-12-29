@@ -91,4 +91,13 @@ export const FORAGING_ITEMS: SkillItem[] = [
         goldValue: 85,
         goldPerSecond: 3.89,
     },
+    {
+        name: 'Arcane Root',
+        level: 115,
+        exp: 305,
+        seconds: 30,
+        expPerSecond: 10.17,
+        goldValue: 110,
+        goldPerSecond: 3.67,
+    },
 ];

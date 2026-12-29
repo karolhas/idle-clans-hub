@@ -122,6 +122,16 @@ export const FISH_ITEMS: SkillItem[] = [
         goldPerSecond: 2.13,
         category: 'Fish',
     },
+    {
+        name: 'Sea Serpent',
+        level: 105,
+        exp: 446,
+        seconds: 39.375,
+        expPerSecond: 11.33,
+        goldValue: 750,
+        goldPerSecond: 19.05,
+        category: 'Fish',
+    },
 ];
 
 // Meat category
@@ -189,6 +199,7 @@ export const DISHES_ITEMS: SkillItem[] = [
         goldValue: 35,
         goldPerSecond: 14,
         category: 'Dishes',
+        ingredients: { Potato: 3 },
     },
     {
         name: 'Meat Burger',
@@ -199,6 +210,7 @@ export const DISHES_ITEMS: SkillItem[] = [
         goldValue: 40,
         goldPerSecond: 10,
         category: 'Dishes',
+        ingredients: { 'Cooked Meat': 2, Onion: 1 },
     },
     {
         name: 'Cod Soup',
@@ -209,6 +221,7 @@ export const DISHES_ITEMS: SkillItem[] = [
         goldValue: 55,
         goldPerSecond: 10,
         category: 'Dishes',
+        ingredients: { 'Cooked Cod': 2, Potato: 3, Onion: 1 },
     },
     {
         name: 'Blueberry Pie',
@@ -219,6 +232,7 @@ export const DISHES_ITEMS: SkillItem[] = [
         goldValue: 70,
         goldPerSecond: 11.7,
         category: 'Dishes',
+        ingredients: { Blueberry: 10, 'Magical Flax': 1 },
     },
     {
         name: 'Salmon Salad',
@@ -229,6 +243,7 @@ export const DISHES_ITEMS: SkillItem[] = [
         goldValue: 105,
         goldPerSecond: 15,
         category: 'Dishes',
+        ingredients: { 'Cooked Salmon': 2, Potato: 2, Onion: 1 },
     },
     {
         name: 'Porcini Soup',
@@ -239,6 +254,7 @@ export const DISHES_ITEMS: SkillItem[] = [
         goldValue: 175,
         goldPerSecond: 21.9,
         category: 'Dishes',
+        ingredients: { Porcini: 5, Potato: 4, Onion: 2 },
     },
     {
         name: 'Beef Stew',
@@ -249,6 +265,7 @@ export const DISHES_ITEMS: SkillItem[] = [
         goldValue: 225,
         goldPerSecond: 25.0,
         category: 'Dishes',
+        ingredients: { Potato: 2, Carrot: 4, 'Cooked Quality Meat': 1 },
     },
     {
         name: 'Power Pizza',
@@ -259,6 +276,19 @@ export const DISHES_ITEMS: SkillItem[] = [
         goldValue: 525,
         goldPerSecond: 52.5,
         category: 'Dishes',
+        ingredients: { 'Cooked Zander': 3, 'Cooked Pufferfish': 1, 'Cooked Quality Meat': 2, Onion: 1 },
+    },
+    {
+        name: 'Miraculous Turkey Soup',
+        level: 115,
+        exp: 1100,
+        seconds: 12,
+        expPerSecond: 91.67,
+        goldValue: 4500,
+        goldPerSecond: 375,
+        category: 'Dishes',
+        amount: 5,
+        ingredients: { 'Turkey Bones': 1, Potato: 6, 'Raw Sea Serpent': 1, Papaya: 5 },
     },
 ];
 

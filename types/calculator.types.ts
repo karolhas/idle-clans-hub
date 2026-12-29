@@ -11,7 +11,8 @@ export type SkillType =
     | 'agility'
     | 'fishing'
     | 'plundering'
-    | 'brewing';
+    | 'brewing'
+    | 'invocation';
 
 export interface ToolTier {
     name: string;
@@ -73,8 +74,10 @@ export interface SkillItem {
     amount?: number;
     /** Extra materials used per action. */
     ingredients?: Record<string, number>;
-    /** Carpentry: gold paid per plank. */
+    /** Gold paid per action. */
     goldCost?: number;
+    /** Carpentry: logs per plank when it is more than one. */
+    logsNeeded?: number;
     /** Fishing: Cooking XP when the fish is cooked automatically. */
     cookingExp?: number;
     /** Crafting: flax used per action. */
@@ -86,7 +89,10 @@ export interface SkillItem {
     /** Plundering: success chance in % before skill levels count. */
     baseSuccess?: number;
     /** Plundering: skills that raise the success chance and the level they cap at. */
-    successSkills?: Partial<Record<SkillType, number>>;
+    successSkills?: Partial<Record<SkillType | 'magic', number>>;
+    /** Invocation: relic found at the site and its chance in %. */
+    relic?: string;
+    relicChance?: number;
 }
 
 export type Gloves = 'none' | 'skilling' | 'agility' | 'treasureHunter';

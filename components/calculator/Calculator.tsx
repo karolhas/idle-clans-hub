@@ -28,6 +28,7 @@ const NON_COMBAT_SKILLS: SkillType[] = [
   "fishing",
   "plundering",
   "brewing",
+  "invocation",
 ];
 
 function SkillCards({
@@ -38,7 +39,7 @@ function SkillCards({
   selectedSkill?: SkillType | null;
 }): React.ReactElement {
   return (
-    <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-13 gap-3 mb-8">
+    <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 gap-3 mb-8">
       {NON_COMBAT_SKILLS.map((skill) => (
         <div
           key={skill}

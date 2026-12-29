@@ -120,5 +120,16 @@ export const FISHING_ITEMS: SkillItem[] = [
         goldValue: 120,
         goldPerSecond: 1.33,
         cookingExp: 892,
+        ingredients: { 'Bloodmoon Worm': 1 },
+    },
+    {
+        name: 'Sea Serpent',
+        level: 110,
+        exp: 1065,
+        seconds: 180,
+        expPerSecond: 5.92,
+        goldValue: 500,
+        goldPerSecond: 2.78,
+        cookingExp: 446,
     },
 ];

@@ -17,6 +17,7 @@ const SKILL_OPTIONS: Array<{ value: SkillType; label: string }> = [
   { value: "fishing", label: "Fishing" },
   { value: "plundering", label: "Plundering" },
   { value: "brewing", label: "Brewing" },
+  { value: "invocation", label: "Invocation" },
 ];
 
 export default function SkillSelector() {

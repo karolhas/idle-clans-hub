@@ -12,6 +12,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 40,
         goldPerSecond: 5.33,
         category: 'Leather gear',
+        ingredients: { Leather: 2 },
     },
     {
         name: 'Leather Coat',
@@ -22,6 +23,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 55,
         goldPerSecond: 7.33,
         category: 'Leather gear',
+        ingredients: { Leather: 3 },
     },
     {
         name: 'Orange Trousers',
@@ -32,6 +34,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 150,
         goldPerSecond: 20.0,
         category: 'Leather gear',
+        ingredients: { 'Orange Leather': 2 },
     },
     {
         name: 'Orange Coat',
@@ -42,6 +45,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 175,
         goldPerSecond: 23.33,
         category: 'Leather gear',
+        ingredients: { 'Orange Leather': 3 },
     },
     {
         name: 'Green Trousers',
@@ -52,6 +56,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 250,
         goldPerSecond: 33.33,
         category: 'Leather gear',
+        ingredients: { 'Green Leather': 2 },
     },
     {
         name: 'Green Coat',
@@ -62,6 +67,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 275,
         goldPerSecond: 36.67,
         category: 'Leather gear',
+        ingredients: { 'Green Leather': 3 },
     },
     {
         name: 'Red Trousers',
@@ -72,6 +78,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 350,
         goldPerSecond: 46.67,
         category: 'Leather gear',
+        ingredients: { 'Red Leather': 2 },
     },
     {
         name: 'Red Coat',
@@ -82,6 +89,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 375,
         goldPerSecond: 50.0,
         category: 'Leather gear',
+        ingredients: { 'Red Leather': 3 },
     },
     {
         name: 'Black Trousers',
@@ -92,6 +100,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 500,
         goldPerSecond: 66.67,
         category: 'Leather gear',
+        ingredients: { 'Black Leather': 2 },
     },
     {
         name: 'Black Coat',
@@ -102,6 +111,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 600,
         goldPerSecond: 80.0,
         category: 'Leather gear',
+        ingredients: { 'Black Leather': 3 },
     },
     {
         name: 'Basilisk Scale Trousers',
@@ -112,6 +122,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 25000,
         goldPerSecond: 3333.33,
         category: 'Leather gear',
+        ingredients: { 'Basilisk Scale': 2, 'Black Trousers': 1 },
     },
     {
         name: 'Basilisk Scale Coat',
@@ -122,6 +133,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 25000,
         goldPerSecond: 3333.33,
         category: 'Leather gear',
+        ingredients: { 'Basilisk Scale': 3, 'Black Coat': 1 },
     },
     {
         name: 'Astronomical Leather Trousers',
@@ -132,6 +144,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 80000,
         goldPerSecond: 5333.33,
         category: 'Leather gear',
+        ingredients: { 'Astronomical Leather': 4 },
     },
     {
         name: 'Astronomical Leather Coat',
@@ -142,6 +155,29 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 80000,
         goldPerSecond: 5333.33,
         category: 'Leather gear',
+        ingredients: { 'Astronomical Leather': 6 },
+    },
+    {
+        name: 'Otherworldly Leather Trousers',
+        level: 110,
+        exp: 2500,
+        seconds: 15,
+        expPerSecond: 166.67,
+        goldValue: 160000,
+        goldPerSecond: 10666.7,
+        category: 'Leather gear',
+        ingredients: { 'Otherworldly Leather': 4, 'Astronomical Leather Trousers': 1 },
+    },
+    {
+        name: 'Otherworldly Leather Coat',
+        level: 115,
+        exp: 2500,
+        seconds: 15,
+        expPerSecond: 166.67,
+        goldValue: 160000,
+        goldPerSecond: 10666.7,
+        category: 'Leather gear',
+        ingredients: { 'Otherworldly Leather': 6, 'Astronomical Leather Coat': 1 },
     },
 
     // Ammunition
@@ -155,6 +191,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldPerSecond: 10.0,
         category: 'Ammunition',
         amount: 10,
+        ingredients: { 'Bronze Bar': 1, 'Spruce Log': 1 },
     },
     {
         name: 'Iron Arrow',
@@ -166,6 +203,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldPerSecond: 15.0,
         category: 'Ammunition',
         amount: 10,
+        ingredients: { 'Iron Bar': 1, 'Pine Log': 1 },
     },
     {
         name: 'Steel Arrow',
@@ -177,6 +215,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldPerSecond: 25.0,
         category: 'Ammunition',
         amount: 10,
+        ingredients: { 'Steel Bar': 1, 'Oak Log': 1 },
     },
     {
         name: 'Platinum Arrow',
@@ -188,6 +227,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldPerSecond: 41.67,
         category: 'Ammunition',
         amount: 10,
+        ingredients: { 'Platinum Bar': 1, 'Maple Log': 1 },
     },
     {
         name: 'Meteorite Arrow',
@@ -199,6 +239,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldPerSecond: 58.33,
         category: 'Ammunition',
         amount: 10,
+        ingredients: { 'Meteorite Bar': 1, 'Teak Log': 1 },
     },
     {
         name: 'Titanium Arrow',
@@ -210,6 +251,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldPerSecond: 83.33,
         category: 'Ammunition',
         amount: 10,
+        ingredients: { 'Titanium Bar': 1, 'Mahogany Log': 1 },
     },
     {
         name: 'Astronomical Arrow',
@@ -221,6 +263,31 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldPerSecond: 13333.33,
         category: 'Ammunition',
         amount: 1000,
+        ingredients: { 'Astronomical Bar': 1, 'Yew Log': 1 },
+    },
+    {
+        name: 'Obsidian Arrow',
+        level: 95,
+        exp: 98,
+        seconds: 6,
+        expPerSecond: 16.33,
+        goldValue: 600,
+        goldPerSecond: 100,
+        category: 'Ammunition',
+        amount: 10,
+        ingredients: { 'Tempered Obsidian': 1, 'Magical Log': 1 },
+    },
+    {
+        name: 'Astrothyst Arrow',
+        level: 115,
+        exp: 160,
+        seconds: 6,
+        expPerSecond: 26.67,
+        goldValue: 3000,
+        goldPerSecond: 500,
+        category: 'Ammunition',
+        amount: 25,
+        ingredients: { 'Astronomical Arrow': 25, 'Amethyst Dust': 5, 'Arcane Log': 1, 'Arcane Plume': 1 },
     },
 
     // Fabric
@@ -290,6 +357,100 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         category: 'Fabric',
         flaxNeeded: 10,
     },
+    {
+        name: 'Mystical Feathery Trousers',
+        level: 80,
+        exp: 500,
+        seconds: 15,
+        expPerSecond: 33.33,
+        goldValue: 16000,
+        goldPerSecond: 1066.67,
+        category: 'Fabric',
+        flaxNeeded: 4,
+    },
+    {
+        name: 'Mystical Feathery Robe',
+        level: 85,
+        exp: 600,
+        seconds: 15,
+        expPerSecond: 40,
+        goldValue: 20000,
+        goldPerSecond: 1333.33,
+        category: 'Fabric',
+        flaxNeeded: 6,
+    },
+    {
+        name: 'Astronomical Trousers',
+        level: 90,
+        exp: 1000,
+        seconds: 15,
+        expPerSecond: 66.67,
+        goldValue: 80000,
+        goldPerSecond: 5333.33,
+        category: 'Fabric',
+        flaxNeeded: 4,
+    },
+    {
+        name: 'Astronomical Robe',
+        level: 95,
+        exp: 1000,
+        seconds: 15,
+        expPerSecond: 66.67,
+        goldValue: 80000,
+        goldPerSecond: 5333.33,
+        category: 'Fabric',
+        flaxNeeded: 6,
+    },
+    {
+        name: 'Otherworldly Trousers',
+        level: 110,
+        exp: 2500,
+        seconds: 15,
+        expPerSecond: 166.67,
+        goldValue: 160000,
+        goldPerSecond: 10666.7,
+        category: 'Fabric',
+        flaxNeeded: 4,
+        ingredients: { 'Astronomical Trousers': 1 },
+    },
+    {
+        name: 'Otherworldly Robe',
+        level: 115,
+        exp: 2500,
+        seconds: 15,
+        expPerSecond: 166.67,
+        goldValue: 160000,
+        goldPerSecond: 10666.7,
+        category: 'Fabric',
+        flaxNeeded: 6,
+        ingredients: { 'Astronomical Robe': 1 },
+    },
+
+    // Ingredients
+    {
+        name: 'Obsidian Powder',
+        level: 105,
+        exp: 508,
+        seconds: 30,
+        expPerSecond: 16.93,
+        goldValue: 300,
+        goldPerSecond: 10,
+        category: 'Ingredients',
+        amount: 10,
+        ingredients: { 'Tempered Obsidian': 1 },
+    },
+    {
+        name: 'Sea Serpent Scale',
+        level: 110,
+        exp: 652,
+        seconds: 37.5,
+        expPerSecond: 17.39,
+        goldValue: 300,
+        goldPerSecond: 8,
+        category: 'Ingredients',
+        amount: 10,
+        ingredients: { 'Raw Sea Serpent': 1 },
+    },
 
     // Refinement
     {
@@ -301,6 +462,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 7500,
         goldPerSecond: 7500.0,
         category: 'Refinement',
+        ingredients: { 'Refined Gemstone': 1 },
     },
     {
         name: 'Great (T2) Gem',
@@ -311,6 +473,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 15000,
         goldPerSecond: 15000.0,
         category: 'Refinement',
+        ingredients: { 'Great Gemstone': 1 },
     },
     {
         name: 'Elite (T3) Gem',
@@ -321,6 +484,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 35000,
         goldPerSecond: 35000.0,
         category: 'Refinement',
+        ingredients: { 'Elite Gemstone': 1 },
     },
     {
         name: 'Superior (T4) Gem',
@@ -331,6 +495,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 80000,
         goldPerSecond: 80000.0,
         category: 'Refinement',
+        ingredients: { 'Superior Gemstone': 1 },
     },
     {
         name: 'Outstanding (T5) Gem',
@@ -341,6 +506,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 175000,
         goldPerSecond: 175000.0,
         category: 'Refinement',
+        ingredients: { 'Outstanding Gemstone': 1 },
     },
     {
         name: 'Godlike (T6) Gem',
@@ -351,6 +517,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 350000,
         goldPerSecond: 350000.0,
         category: 'Refinement',
+        ingredients: { 'Godlike Gemstone': 1 },
     },
     {
         name: 'Otherworldly (T7) Gem',
@@ -361,6 +528,7 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         goldValue: 1150000,
         goldPerSecond: 1150000.0,
         category: 'Refinement',
+        ingredients: { 'Otherworldly Gemstone': 3 },
     },
 ];
 

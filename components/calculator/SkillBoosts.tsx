@@ -14,6 +14,8 @@ import {
   MAX_OUTFIT_PIECES,
   GATHERING_SKILLS,
   GUARDIANS_TOOLS,
+  SKILLS_WITHOUT_CONSUMABLE,
+  SKILLS_WITHOUT_SALES,
 } from "@/utils/gamedata/calculator-constants";
 
 export default function SkillBoosts() {
@@ -30,8 +32,10 @@ export default function SkillBoosts() {
       option.name !== "t1Scrolls" &&
       option.name !== "t2Scrolls" &&
       option.name !== "t3Scrolls" &&
-      // There is no consumable for Enchanting
-      !(option.name === "consumable" && currentSkill === "enchanting")
+      !(
+        option.name === "consumable" &&
+        SKILLS_WITHOUT_CONSUMABLE.includes(currentSkill)
+      )
   );
   const isEnchanting = currentSkill === "enchanting";
   const guardiansTool = GUARDIANS_TOOLS[currentSkill];
@@ -432,27 +436,29 @@ export default function SkillBoosts() {
           </div>
 
           {/* Negotiation Potion */}
-          <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-            <input
-              id="negotiationPotion"
-              type="checkbox"
-              checked={currentBoosts.negotiationPotion}
-              onChange={(e) =>
-                setSkillBoost(
-                  currentSkill,
-                  "negotiationPotion",
-                  e.target.checked
-                )
-              }
-              className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-            />
-            <label
-              htmlFor="negotiationPotion"
-              className="ml-3 block text-sm text-gray-300"
-            >
-              Negotiation Potion (+5% gold)
-            </label>
-          </div>
+          {!SKILLS_WITHOUT_SALES.includes(currentSkill) && (
+            <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
+              <input
+                id="negotiationPotion"
+                type="checkbox"
+                checked={currentBoosts.negotiationPotion}
+                onChange={(e) =>
+                  setSkillBoost(
+                    currentSkill,
+                    "negotiationPotion",
+                    e.target.checked
+                  )
+                }
+                className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
+              />
+              <label
+                htmlFor="negotiationPotion"
+                className="ml-3 block text-sm text-gray-300"
+              >
+                Negotiation Potion (+5% gold)
+              </label>
+            </div>
+          )}
 
           {/* Trickery Potion - gathering skills only */}
           {GATHERING_SKILLS.includes(currentSkill) && (

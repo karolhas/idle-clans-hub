@@ -12,6 +12,7 @@ import { PLUNDERING_ITEMS } from './plundering-items';
 import { BREWING_ITEMS } from './brewing-items';
 import { COOKING_ITEMS } from './cooking-items';
 import { SMITHING_ITEMS } from './smithing-items';
+import { INVOCATION_ITEMS } from './invocation-items';
 
 // Map of skill types to their items
 export const SKILL_ITEMS_MAP: Record<SkillType, SkillItem[]> = {
@@ -28,4 +29,5 @@ export const SKILL_ITEMS_MAP: Record<SkillType, SkillItem[]> = {
     smithing: SMITHING_ITEMS,
     cooking: COOKING_ITEMS,
     brewing: BREWING_ITEMS,
+    invocation: INVOCATION_ITEMS,
 };

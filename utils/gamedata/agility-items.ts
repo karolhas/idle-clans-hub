@@ -82,4 +82,14 @@ export const AGILITY_ITEMS: SkillItem[] = [
         goldValue: 175,
         goldPerSecond: 0.67,
     },
+    {
+        name: 'Tower Ascent',
+        level: 115,
+        exp: 1100,
+        seconds: 60,
+        expPerSecond: 18.33,
+        goldValue: 0,
+        goldPerSecond: 0,
+        ingredients: { Ginseng: 1 },
+    },
 ];
