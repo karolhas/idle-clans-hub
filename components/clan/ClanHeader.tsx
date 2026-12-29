@@ -9,7 +9,6 @@ interface ClanHeaderProps {
   clanName: string;
   memberCount: number;
   clanData: ClanData;
-  onSearchClan?: (clanName: string) => void;
   onClose?: () => void;
 }
 
@@ -17,7 +16,6 @@ export default function ClanHeader({
   clanName,
   memberCount,
   clanData,
-  onSearchClan,
   onClose,
 }: ClanHeaderProps) {
   const router = useRouter();
@@ -34,13 +32,8 @@ export default function ClanHeader({
         <h2
           className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 cursor-pointer hover:opacity-80 transition-opacity flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-3"
           onClick={() => {
-            if (onSearchClan) {
-              onSearchClan(clanName);
-              if (onClose) onClose();
-            } else {
-              router.push(`/clan/${encodeURIComponent(clanName)}`);
-              if (onClose) onClose();
-            }
+            router.push(`/clan/${encodeURIComponent(clanName)}`);
+            onClose?.();
           }}
         >
           <div className="flex items-center gap-3">

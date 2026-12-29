@@ -5,6 +5,9 @@ import { useState, useEffect, useCallback } from "react";
 const STORAGE_KEYS = {
     player: "recentPlayerSearches",
     clan: "recentClanSearches",
+    logsPlayer: "recentLogsPlayerSearches",
+    logsClan: "recentLogsClanSearches",
+    nextSkill: "playerSavedSearches",
 } as const;
 
 const isStringArray = (value: unknown): value is string[] =>
@@ -17,7 +20,7 @@ interface UseRecentSearchesResult {
 }
 
 export function useRecentSearches(
-    type: "player" | "clan",
+    type: keyof typeof STORAGE_KEYS,
     limit = 5
 ): UseRecentSearchesResult {
     const key = STORAGE_KEYS[type];

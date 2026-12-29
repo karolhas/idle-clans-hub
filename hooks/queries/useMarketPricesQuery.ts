@@ -17,6 +17,9 @@ import type {
     UnderpricedRow,
 } from "@/types/market.types";
 
+// Returning to the page sooner than this reuses the loaded prices
+const PRICES_STALE_TIME = 60 * 1000;
+
 interface UseMarketPricesQueryResult {
     loading: boolean;
     error: string | null;
@@ -37,9 +40,7 @@ export function useMarketPricesQuery(
     const { data: latest = [], isFetching, error, refetch } = useQuery<LatestPriceEntry[], Error>({
         queryKey: ["market", "prices"],
         queryFn: () => fetchLatestMarketPrices(true),
-        // Market data has no stale time — always refetch on mount for real-time prices
-        staleTime: 0,
-        gcTime: 60 * 1000,
+        staleTime: PRICES_STALE_TIME,
     });
 
     const autoPotionCost = useMemo(() => {

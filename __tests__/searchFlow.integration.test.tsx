@@ -9,11 +9,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as apiService from "@/lib/api/apiService";
 
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
+let mockParams: Record<string, string> = {};
 
 jest.mock("next/navigation", () => ({
-    useRouter: () => ({ push: mockPush }),
+    useRouter: () => ({ push: mockPush, replace: mockReplace }),
     useSearchParams: () => ({
-        get: (key: string) => (key === "q" ? null : null),
+        get: (key: string) => mockParams[key] ?? null,
     }),
 }));
 
@@ -44,6 +46,7 @@ function TestWrapper({ children }: { children: React.ReactNode }) {
 describe("SearchInterface — search flow", () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        mockParams = {};
         mockedFetchPlayer.mockResolvedValue({} as never);
     });
 
@@ -69,5 +72,24 @@ describe("SearchInterface — search flow", () => {
                 expect.stringContaining("TestPlayer")
             );
         });
+    });
+
+    it.each([
+        [{ q: "Some One" }, "/player/Some%20One"],
+        [{ q: "BDP", type: "clan" }, "/clan/BDP"],
+    ])("sends old /search links to the full page", async (params, path) => {
+        mockParams = params as Record<string, string>;
+        const { default: SearchInterface } = await import(
+            "@/components/search/SearchInterface"
+        );
+
+        render(
+            <TestWrapper>
+                <SearchInterface />
+            </TestWrapper>
+        );
+
+        expect(mockReplace).toHaveBeenCalledWith(path);
+        expect(mockedFetchPlayer).not.toHaveBeenCalled();
     });
 });

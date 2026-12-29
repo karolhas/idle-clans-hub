@@ -8,14 +8,8 @@ export const fetchLatestMarketPrices = async (
   const url = `${API_BASE_URL}/PlayerMarket/items/prices/latest`;
   try {
     const response = await axios.get(url, {
-      params: { includeAveragePrice, _: Date.now() },
+      params: { includeAveragePrice, _: Date.now() }, // skips the browser cache
       timeout: MARKET_TIMEOUT,
-      headers: {
-        // bypass browser cache for real-time prices
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        Pragma: 'no-cache',
-        Expires: '0',
-      },
     });
     return (response.data ?? []) as LatestPricesResponse;
   } catch (error) {
@@ -39,13 +33,7 @@ export const fetchItemComprehensive = async (
   try {
     const response = await axios.get(url, {
       timeout: MARKET_TIMEOUT,
-      params: { _: Date.now() },
-      headers: {
-        // bypass browser cache for real-time prices
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        Pragma: 'no-cache',
-        Expires: '0',
-      },
+      params: { _: Date.now() }, // skips the browser cache
     });
     return (response.data ?? { itemId }) as ItemComprehensive;
   } catch (error) {

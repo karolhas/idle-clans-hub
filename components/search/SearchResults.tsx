@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  fetchClanByName,
-  fetchLeaderboardProfile,
-} from "@/lib/api/apiService";
+import { useClanQuery } from "@/hooks/queries/useClanQuery";
+import { usePlayerLeaderboardQuery } from "@/hooks/queries/useLeaderboardProfileQuery";
 import PvmStatsDisplay from "@/components/pvmstats/PvmStatsDisplay";
 import SkillDisplay from "@/components/skills/SkillDisplay";
 import UpgradesDisplay from "@/components/upgrades/UpgradesDisplay";
@@ -14,8 +12,7 @@ import ClanInfoModal from "@/components/modals/ClanInfoModal";
 import LeaderboardDisplay from "@/components/leaderboard/LeaderboardDisplay";
 
 import { Player } from "@/types/player.types";
-import { ClanData } from "@/types/clan.types";
-import { LeaderboardProfile, GameMode } from "@/types/leaderboard.types";
+import { GameMode } from "@/types/leaderboard.types";
 
 import {
   FaGamepad,
@@ -38,41 +35,12 @@ import {
 } from "@/utils/player/profileDetails";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
 
-const LEADERBOARD_CACHE_DURATION = 5 * 60 * 1000;
-
-function getCachedLeaderboard(
-  username: string,
-  gameMode: string,
-): LeaderboardProfile | null {
-  try {
-    const raw = localStorage.getItem(`leaderboard_${username}_${gameMode}`);
-    if (!raw) return null;
-    const { data, timestamp }: { data: LeaderboardProfile; timestamp: number } =
-      JSON.parse(raw);
-    if (Date.now() - timestamp > LEADERBOARD_CACHE_DURATION) {
-      localStorage.removeItem(`leaderboard_${username}_${gameMode}`);
-      return null;
-    }
-    return data;
-  } catch {
-    return null;
-  }
-}
-
-function setCachedLeaderboard(
-  username: string,
-  gameMode: string,
-  data: LeaderboardProfile,
-): void {
-  try {
-    localStorage.setItem(
-      `leaderboard_${username}_${gameMode}`,
-      JSON.stringify({ data, timestamp: Date.now() }),
-    );
-  } catch {
-    // storage quota exceeded or SSR — ignore
-  }
-}
+const toLeaderboardMode = (gameMode: string | undefined): GameMode => {
+  if (gameMode === "ironman") return "ironman";
+  if (gameMode === "groupironman" || gameMode === "group_ironman")
+    return "groupironman";
+  return "default";
+};
 
 const PLAYER_TAGS: Record<string, { label: string; color: string; icon: string; border: string }> = {
   Temsei: {
@@ -117,74 +85,23 @@ interface SearchResultsProps {
   player?: Player | null;
   error?: string;
   onSearchMember?: (memberName: string) => void;
-  onSearchClan?: (clanName: string) => void;
 }
 
 export default function SearchResults({
   player,
   error,
   onSearchMember,
-  onSearchClan,
 }: SearchResultsProps) {
-  const [memberCount, setMemberCount] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [clanData, setClanData] = useState<ClanData | null>(null);
-  const [leaderboardProfile, setLeaderboardProfile] =
-    useState<LeaderboardProfile | null>(null);
-  const [isFetchingLeaderboard, setIsFetchingLeaderboard] = useState(false);
+  const { data: clanData } = useClanQuery(player?.guildName ?? undefined);
+  const { data: leaderboardProfile, isLoading: isFetchingLeaderboard } =
+    usePlayerLeaderboardQuery(
+      player?.username,
+      toLeaderboardMode(player?.gameMode),
+    );
+  const memberCount = clanData?.memberlist?.length ?? 0;
 
   const router = useRouter();
-
-  useEffect(() => {
-    const fetchMembers = async () => {
-      if (player?.guildName) {
-        try {
-          const data = await fetchClanByName(player.guildName);
-          setMemberCount(data.memberlist?.length || 0);
-          setClanData(data);
-        } catch (err) {
-          console.error("Failed to fetch clan members:", err);
-        }
-      }
-    };
-
-    fetchMembers();
-  }, [player?.guildName]);
-
-  useEffect(() => {
-    const fetchLeaderboard = async () => {
-      if (!player?.username || !player?.gameMode) return;
-
-      const validGameMode: GameMode =
-        player.gameMode === "ironman" ? "ironman"
-        : player.gameMode === "groupironman" ? "groupironman"
-        : player.gameMode === "group_ironman" ? "groupironman"
-        : "default";
-
-      const cached = getCachedLeaderboard(player.username, validGameMode);
-      if (cached) {
-        setLeaderboardProfile(cached);
-        return;
-      }
-
-      setIsFetchingLeaderboard(true);
-      setLeaderboardProfile(null);
-      try {
-        const profile = await fetchLeaderboardProfile(
-          player.username,
-          validGameMode,
-        );
-        if (profile) {
-          setCachedLeaderboard(player.username, validGameMode, profile);
-          setLeaderboardProfile(profile);
-        }
-      } finally {
-        setIsFetchingLeaderboard(false);
-      }
-    };
-
-    fetchLeaderboard();
-  }, [player?.username, player?.gameMode]);
 
   if (error) {
     return (
@@ -478,7 +395,6 @@ export default function SearchResults({
           }
         }
         onSearchMember={onSearchMember}
-        onSearchClan={onSearchClan}
       />
     </div>
   );

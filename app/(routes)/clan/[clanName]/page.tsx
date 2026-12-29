@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import ClanHeader from "@/components/clan/ClanHeader";
 import ClanMembersList from "@/components/clan/ClanMembersList";
@@ -14,9 +14,8 @@ import { useSearchStore } from "@/lib/store/searchStore";
 import UnifiedSearch from "@/components/search/UnifiedSearch";
 import { useClanQuery } from "@/hooks/queries/useClanQuery";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
-import { fetchClanLeaderboardProfile } from "@/lib/api/apiService";
-
-import { PvmStats } from "@/types/pvm.types";
+import { useClanLeaderboardQuery } from "@/hooks/queries/useLeaderboardProfileQuery";
+import { parseClanRanking } from "@/utils/clan/clanRanking";
 
 export default function ClanPage() {
   const { clanName } = useParams<{ clanName: string }>();
@@ -42,69 +41,11 @@ export default function ClanPage() {
     error,
   } = useClanQuery(decodedClanName);
 
-  const [skillRanks, setSkillRanks] = useState<Record<string, number>>({});
-  const [clanPvmStats, setClanPvmStats] = useState<PvmStats | null>(null);
-
-  useEffect(() => {
-    if (!decodedClanName) return;
-
-    const fetchProfileData = async () => {
-      try {
-        const profile = await fetchClanLeaderboardProfile(decodedClanName);
-
-        if (!profile?.fields) return;
-
-        const ranks: Record<string, number> = {};
-
-        Object.entries(profile.fields).forEach(([key, value]: any) => {
-          ranks[key.toLowerCase()] = value.rank;
-        });
-
-        setSkillRanks(ranks);
-
-        // PvM stats
-        const pvmStats: PvmStats = {
-          Griffin: profile.fields?.griffin?.score || 0,
-          Devil: profile.fields?.devil?.score || 0,
-          Hades: profile.fields?.hades?.score || 0,
-          Zeus: profile.fields?.zeus?.score || 0,
-          Medusa: profile.fields?.medusa?.score || 0,
-          Chimera: profile.fields?.chimera?.score || 0,
-
-          Kronos: profile.fields?.kronos?.score || 0,
-          Sobek: profile.fields?.sobek?.score || 0,
-          Mesines: profile.fields?.mesines?.score || 0,
-
-          ReckoningOfTheGods:
-            profile.fields?.reckoning_of_the_gods?.score || 0,
-
-          GuardiansOfTheCitadel:
-            profile.fields?.guardians_of_the_citadel?.score || 0,
-
-          MalignantSpider:
-            profile.fields?.malignant_spider?.score || 0,
-
-          SkeletonWarrior:
-            profile.fields?.skeleton_warrior?.score || 0,
-
-          OtherworldlyGolem:
-            profile.fields?.otherworldly_golem?.score || 0,
-
-          BloodmoonMassacre:
-            profile.fields?.bloodmoon_massacre?.score || 0,
-
-          ArcaneTowerHighestFloor:
-            profile.fields?.arcane_tower_highest_floor?.score || 0,
-        };
-
-        setClanPvmStats(pvmStats);
-      } catch (err) {
-        console.error("Failed to fetch clan leaderboard profile:", err);
-      }
-    };
-
-    fetchProfileData();
-  }, [decodedClanName]);
+  const { data: leaderboardProfile } = useClanLeaderboardQuery(decodedClanName);
+  const { skillRanks, clanPvmStats } = useMemo(
+    () => parseClanRanking(leaderboardProfile),
+    [leaderboardProfile],
+  );
 
   useEffect(() => {
     if (decodedClanName) {

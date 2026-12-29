@@ -8,6 +8,8 @@ const analyticsClient = new BetaAnalyticsDataClient({
   },
 });
 
+const CACHE_SECONDS = 15 * 60;
+
 export async function GET() {
   try {
     const now = new Date();
@@ -28,7 +30,10 @@ export async function GET() {
 
     const views = response.rows?.[0]?.metricValues?.[0]?.value ?? "0";
 
-    return NextResponse.json({ views: parseInt(views, 10) });
+    return NextResponse.json(
+      { views: parseInt(views, 10) },
+      { headers: { "Cache-Control": `public, s-maxage=${CACHE_SECONDS}` } },
+    );
   } catch (error) {
     console.error("GA4 Error:", error);
     return NextResponse.json(

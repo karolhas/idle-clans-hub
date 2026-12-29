@@ -28,3 +28,10 @@ export interface ClanData {
         [skillName: string]: number;
     };
 }
+
+export interface ClanLog {
+    timestamp: string;
+    message: string;
+    memberUsername?: string;
+    clanName?: string;
+}
