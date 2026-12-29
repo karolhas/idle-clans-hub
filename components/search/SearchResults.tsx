@@ -8,6 +8,7 @@ import PvmStatsDisplay from "@/components/pvmstats/PvmStatsDisplay";
 import SkillDisplay from "@/components/skills/SkillDisplay";
 import UpgradesDisplay from "@/components/upgrades/UpgradesDisplay";
 import EquipmentDisplay from "@/components/player/EquipmentDisplay";
+import { RoleBadge, TitleBadge } from "@/components/player/ProfileBadges";
 import ClanInfoModal from "@/components/modals/ClanInfoModal";
 import LeaderboardDisplay from "@/components/leaderboard/LeaderboardDisplay";
 
@@ -29,7 +30,6 @@ import {
 import { GiSwordsEmblem, GiAlarmClock, GiWoodAxe } from "react-icons/gi";
 import {
   formatProfileDate,
-  formatRole,
   formatTitle,
   getPreviousNames,
 } from "@/utils/player/profileDetails";
@@ -120,7 +120,7 @@ export default function SearchResults({
     });
   }
 
-  const title = formatTitle(player.equippedTitle);
+  const title = formatTitle(player.equippedTitle) && player.equippedTitle;
   const roles = player.roles ?? [];
   const previousNames = getPreviousNames(player.previousNames, player.username);
   const creationDate = formatProfileDate(player.creationDate);
@@ -195,9 +195,7 @@ export default function SearchResults({
             {title && (
               <p className="flex items-center mb-3 font-light text-gray-300">
                 <FaMedal className="mr-2 text-emerald-500" /> Title:
-                <span className="text-white ml-2 font-semibold tracking-wide">
-                  {title}
-                </span>
+                <TitleBadge title={title} />
               </p>
             )}
             {roles.length > 0 && (
@@ -206,12 +204,7 @@ export default function SearchResults({
                 <span className="flex-shrink-0">Roles:</span>
                 <span className="ml-2 flex flex-wrap gap-1.5">
                   {roles.map((role) => (
-                    <span
-                      key={role}
-                      className="text-xs px-2 py-1 rounded-md bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 font-semibold"
-                    >
-                      {formatRole(role)}
-                    </span>
+                    <RoleBadge key={role} role={role} />
                   ))}
                 </span>
               </p>
