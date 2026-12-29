@@ -8,62 +8,21 @@ export interface WikiPage {
 export const getWikiPageUrl = (title: string): string =>
   `${WIKI_URL}/w/${encodeURIComponent(title.replace(/ /g, "_"))}`;
 
-const PET_PAGES: Record<string, string> = {
-  magic: "Lil' wizard",
-  melee: "Lil' fighter",
-  archery: "Lil' archer",
-  defence: "Lil' eclipse",
-  gilded_pet_1: "Lil' companion",
-  gilded_pet_2: "Lil' swagger",
-  agility: "Lil' runner",
-  brewing: "Lil' brewer",
-  carpentry: "Lil' carpenter",
-  crafting: "Lil' crafter",
-  chef: "Lil' chef",
-  enchanting: "Lil' enchanter",
-  farming: "Lil' farmer",
-  foraging: "Lil' forager",
-  mining: "Lil' miner",
-  plundering: "Lil' plunderer",
-  smithing: "Lil' smither",
-  woodcutting: "Lil' chopper",
-};
-
-// Items whose wiki title is spelled differently than in the game data
+// Differences between item names in the game and page titles on the wiki
 const RESPELLINGS: [RegExp, string][] = [
-  [/battle_axe/i, "battleaxe"],
-  [/philosopher_stone/i, "philosopher's_stone"],
-  [/^(orange|green|red|black)_leather_(coat|trousers)$/i, "$1_$2"],
-  [/^archery_boots$/i, "Archer's_boots"],
-  [/^guardians_brewspoon$/i, "Guardian's_brewing_spoon"],
-  [/^otherworldly_dragon_slayer_crossbow$/i, "Otherworldly_DS_crossbow"],
-  [/^rigour_cape/i, "Attack_cape"],
-  [/_of_sobek$/i, "_of_Sobek"],
-  [/_\(?tier_(\d+)\)?$/i, "_(Tier_$1)"],
-  [
-    /(^|_)(archer|artisan|brewer|centaur|chef|fury|gatherer|guardian|knight|mage|minotaur|naga|necromancer|novice|sobek|warrior|wizard)s_/i,
-    "$1$2's_",
-  ],
+  [/_\(tier_(\d+)\)$/, "_(Tier_$1)"],
+  [/_of_sobek$/, "_of_Sobek"],
+  [/_dragon_slayer_crossbow$/, "_DS_crossbow"],
 ];
 
-/** Other titles the wiki may use for a page, in the order they are tried. */
-export const getAlternativeNames = (page: string): string[] => {
-  const names: string[] = [];
-  const lowerPage = page.toLowerCase();
-
-  const pet = Object.keys(PET_PAGES).find(
-    (type) => lowerPage === type || lowerPage.startsWith(`${type} `),
-  );
-  if (pet) names.push(PET_PAGES[pet]);
-
+/** The wiki's spelling of a page name, or null when there is no known one. */
+export const getAlternativeName = (page: string): string | null => {
   const pageName = page.replace(/ /g, "_");
   const respelled = RESPELLINGS.reduce(
     (name, [pattern, replacement]) => name.replace(pattern, replacement),
     pageName,
   );
-  if (respelled !== pageName) names.push(respelled);
-
-  return names;
+  return respelled === pageName ? null : respelled;
 };
 
 const queryWiki = async (
@@ -94,10 +53,8 @@ export const findWikiPage = async (
     return data.parse ? data : null;
   };
 
-  for (const name of [page, ...getAlternativeNames(page)]) {
-    const data = await parsePage(name);
-    if (data) return data;
-  }
+  const exactMatch = await parsePage(getAlternativeName(page) ?? page);
+  if (exactMatch) return exactMatch;
 
   const search = await queryWiki(
     { action: "query", list: "search", srsearch: page.replace(/_/g, " ") },

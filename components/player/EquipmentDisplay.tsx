@@ -4,11 +4,12 @@ import { Tooltip } from "react-tooltip";
 import { Equipment } from "@/types/player.types";
 import {
   equipmentNames,
-  getDisplayItemName,
-  createSafeImagePath,
-  getItemName,
+  getItemImage,
+  getItemWikiName,
+  isEnchanted,
 } from "@/utils/equipmentHelper";
-import { getItemStats, ItemStats } from "@/utils/itemStats";
+import { getItem } from "@/utils/gamedata/items";
+import { sumItemStats } from "@/utils/itemStats";
 import { FaFistRaised } from "react-icons/fa";
 import { GiMagicSwirl, GiBowman } from "react-icons/gi";
 import { WikiModal } from "../modals/WikiModal";
@@ -29,141 +30,64 @@ interface StatRowProps {
 export default function EquipmentDisplay({ equipment }: EquipmentDisplayProps) {
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
 
-  const equipmentData = useMemo(() => {
-    const defaultStats: ItemStats = {
-      strength: 0,
-      accuracy: 0,
-      defence: 0,
-      archeryStrength: 0,
-      archeryAccuracy: 0,
-      archeryDefence: 0,
-      magicStrength: 0,
-      magicAccuracy: 0,
-      magicDefence: 0,
-    };
+  const [failedImages, setFailedImages] = useState<string[]>([]);
 
-    if (!equipment) return { stats: defaultStats, items: {} };
-
-    const totalStats = { ...defaultStats };
-    const items: {
-      [key: string]: {
-        name: string | null;
-        image: string | null;
-        rawName: string | null;
-      };
-    } = {};
-
-    Object.keys(equipmentNames).forEach((slot) => {
-      const id = equipment[slot];
-      const numericId =
-        typeof id === "string" ? parseInt(id, 10) : (id as number);
-
-      if (
-        numericId !== null &&
-        numericId !== undefined &&
-        numericId !== 0 &&
-        numericId !== -1
-      ) {
-        // Stats
-        const itemStats = getItemStats(numericId);
-        totalStats.strength += itemStats.strength;
-        totalStats.accuracy += itemStats.accuracy;
-        totalStats.defence += itemStats.defence;
-        totalStats.archeryStrength += itemStats.archeryStrength;
-        totalStats.archeryAccuracy += itemStats.archeryAccuracy;
-        totalStats.archeryDefence += itemStats.archeryDefence;
-        totalStats.magicStrength += itemStats.magicStrength;
-        totalStats.magicAccuracy += itemStats.magicAccuracy;
-        totalStats.magicDefence += itemStats.magicDefence;
-
-        // Display info
-        const rawName = getItemName(numericId);
-        const displayName = getDisplayItemName(rawName, slot);
-        const image = createSafeImagePath(rawName);
-
-        items[slot] = { name: displayName, image, rawName };
-      } else {
-        items[slot] = { name: null, image: null, rawName: null };
-      }
-    });
-
-    return { stats: totalStats, items };
-  }, [equipment]);
-
-  const handleItemClick = (slot: string) => {
-    const item = equipmentData.items[slot];
-    if (!item || !item.rawName) return;
-
-    let searchName = item.rawName;
-
-    // Special handling for pets to remove tier info
-    if (slot === "pet" && item.name) {
-      searchName = item.name.replace(/ \(Tier \d+\)/, "");
-    }
-
-    if (searchName) {
-      // Handle enchanted items by redirecting to Enchanting page
-      if (/enchanted/i.test(searchName)) {
-        setSelectedItem("Enchanting");
-        return;
-      }
-
-      // Handle special item name mappings
-      if (searchName === "Belt of the Moon") {
-        setSelectedItem("Lunar Belt");
-      } else {
-        setSelectedItem(searchName);
-      }
-    }
-  };
+  const stats = useMemo(
+    () =>
+      sumItemStats(
+        Object.keys(equipmentNames).map((slot) => equipment?.[slot]),
+      ),
+    [equipment],
+  );
 
   const handleCloseWiki = () => {
     setSelectedItem(null);
   };
 
   const renderSlot = (slot: string) => {
-    const item = equipmentData.items[slot];
-    const hasItem = !!item?.name;
+    const item = getItem(equipment?.[slot]);
     const tooltipId = `tooltip-equip-${slot}`;
-    const isEnchanted = /enchanted/i.test(item.rawName || "");
+    const enchanted = item !== null && isEnchanted(item);
+    const image = item && getItemImage(item);
 
     return (
       <div className="flex flex-col items-center gap-1">
         <div className="relative group">
           <div
             className={`sm:w-[72px] sm:h-[72px] w-14 h-14 bg-black/30 border border-white/10 rounded-xl flex items-center justify-center relative transition-all duration-300 ${
-              hasItem
+              item
                 ? "hover:border-emerald-500/50 cursor-pointer"
                 : "hover:border-white/20"
-            } ${isEnchanted ? "ring-1 ring-blue-400/30" : ""}`}
+            } ${enchanted ? "ring-1 ring-blue-400/30" : ""}`}
             data-tooltip-id={tooltipId}
-            onClick={() => hasItem && handleItemClick(slot)}
+            onClick={() => item && setSelectedItem(getItemWikiName(item))}
           >
-            {hasItem && item.image ? (
+            {item && image && !failedImages.includes(image) && (
               <Image
-                src={item.image}
-                alt={item.name || slot}
+                src={image}
+                alt={item.name}
                 width={40}
                 height={40}
                 className={`w-8 h-8 sm:w-10 sm:h-10 object-contain ${
-                  isEnchanted
+                  enchanted
                     ? "animate-pulse drop-shadow-[0_0_5px_rgba(59,130,246,0.5)]"
                     : ""
                 }`}
                 style={{
-                  filter: /gold/i.test(item.rawName || "")
+                  filter: /gold/i.test(item.name)
                     ? "drop-shadow(0 0 8px rgba(255, 215, 0, 0.6))"
-                    : isEnchanted
+                    : enchanted
                     ? "drop-shadow(0 0 8px rgba(0, 191, 255, 0.6))"
                     : "none",
                 }}
                 unoptimized
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
+                onError={() => setFailedImages((failed) => [...failed, image])}
               />
-            ) : (
-              <></>
+            )}
+            {item && image && failedImages.includes(image) && (
+              <span className="px-1 text-center text-[9px] leading-tight text-gray-300 break-words min-w-0">
+                {item.name}
+              </span>
             )}
           </div>
 
@@ -257,25 +181,25 @@ export default function EquipmentDisplay({ equipment }: EquipmentDisplayProps) {
         <StatRow
           label="Melee"
           icon={FaFistRaised}
-          strength={equipmentData.stats.strength}
-          accuracy={equipmentData.stats.accuracy}
-          defence={equipmentData.stats.defence}
+          strength={stats.strength}
+          accuracy={stats.accuracy}
+          defence={stats.defence}
           colorClass="text-orange-400 border-orange-500/20 bg-orange-900/20"
         />
         <StatRow
           label="Ranged"
           icon={GiBowman}
-          strength={equipmentData.stats.archeryStrength}
-          accuracy={equipmentData.stats.archeryAccuracy}
-          defence={equipmentData.stats.archeryDefence}
+          strength={stats.archeryStrength}
+          accuracy={stats.archeryAccuracy}
+          defence={stats.archeryDefence}
           colorClass="text-cyan-400 border-cyan-500/20 bg-cyan-900/20"
         />
         <StatRow
           label="Magic"
           icon={GiMagicSwirl}
-          strength={equipmentData.stats.magicStrength}
-          accuracy={equipmentData.stats.magicAccuracy}
-          defence={equipmentData.stats.magicDefence}
+          strength={stats.magicStrength}
+          accuracy={stats.magicAccuracy}
+          defence={stats.magicDefence}
           colorClass="text-fuchsia-400 border-fuchsia-500/20 bg-fuchsia-900/20"
         />
       </div>

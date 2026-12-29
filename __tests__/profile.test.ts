@@ -10,7 +10,7 @@ import {
 import { categorizeUpgrades } from "@/utils/upgrades/calculations/upgradeCategorizer";
 import { MAX_TIERS } from "@/utils/upgrades/constants/upgradeTiers";
 import { cleanWikiHtml } from "@/utils/wiki/cleanWikiHtml";
-import { findWikiPage, getAlternativeNames, getWikiPageUrl } from "@/utils/wiki/wikiPage";
+import { findWikiPage, getAlternativeName, getWikiPageUrl } from "@/utils/wiki/wikiPage";
 import { PvmStats } from "@/types/pvm.types";
 import { Upgrades } from "@/types/upgrades.types";
 
@@ -98,41 +98,36 @@ describe("wiki", () => {
   });
 
   it.each([
-    ["Godlike_battle_axe", "Godlike_battleaxe"],
-    ["Archers_hat", "Archer's_hat"],
-    ["Dark_mages_hat", "Dark_mage's_hat"],
-    ["Agility_cape_tier_4", "Agility_cape_(Tier_4)"],
-    ["Rigour_cape_tier_1", "Attack_cape_(Tier_1)"],
-    ["Green_leather_coat", "Green_coat"],
+    ["Agility_cape_(tier_4)", "Agility_cape_(Tier_4)"],
+    ["Arrow_of_sobek", "Arrow_of_Sobek"],
+    ["Otherworldly_dragon_slayer_crossbow", "Otherworldly_DS_crossbow"],
+    ["Iron_bar", null],
   ])("knows how the wiki spells %s", (name, wikiName) => {
-    expect(getAlternativeNames(name)).toEqual([wikiName]);
-  });
-
-  it("does not respell names that already match", () => {
-    expect(getAlternativeNames("Iron_bar")).toEqual([]);
+    expect(getAlternativeName(name)).toBe(wikiName);
   });
 
   it("builds page addresses", () => {
     expect(getWikiPageUrl("Iron bar")).toBe("https://idleclans.wiki/w/Iron_bar");
   });
 
-  it("tries other spellings, then the wiki search", async () => {
-    const page = { parse: { title: "Lil' wizard", text: { "*": "" } } };
+  it("falls back to the wiki search", async () => {
+    const page = { parse: { title: "Iron bar", text: { "*": "" } } };
     const reply = (body: unknown) => ({ ok: true, json: async () => body });
     const fetchMock = jest.fn(async (url: string) => {
       const params = new URL(url).searchParams;
       if (params.get("list") === "search") {
-        return reply({ query: { search: [{ title: "Lil' wizard" }] } });
+        return reply({ query: { search: [{ title: "Iron bar" }] } });
       }
-      return reply(params.get("page") === "Lil' wizard" ? page : { error: { code: "missingtitle" } });
+      return reply(params.get("page") === "Iron bar" ? page : { error: { code: "missingtitle" } });
     });
     const originalFetch = global.fetch;
     global.fetch = fetchMock as unknown as typeof fetch;
     try {
-      expect(await findWikiPage("Magic")).toBe(page);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(await findWikiPage("Wizrd pet", { fromBrowser: true })).toBe(page);
-      expect(fetchMock.mock.calls.every(([url], i) => i < 2 || url.includes("origin="))).toBe(true);
+      expect(await findWikiPage("Iron bar")).toBe(page);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(await findWikiPage("Irn bar", { fromBrowser: true })).toBe(page);
+      expect(fetchMock.mock.calls[0][0]).not.toContain("origin=");
+      expect(fetchMock.mock.calls[1][0]).toContain("origin=");
     } finally {
       global.fetch = originalFetch;
     }

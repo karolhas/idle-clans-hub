@@ -29,12 +29,11 @@ export interface ItemComprehensive {
   tradeVolume1d?: number | null;
 }
 
-// Local index of items coming from simplified_game_data.json
+// Local index of items from utils/gamedata/items.json
 export interface IndexedItem {
   id: number;
   name: string;
   value: number; // in-game sell value
-  categoryPath: string[]; // where in the json it was found
   canSellToGame?: boolean;
 }
 

@@ -136,7 +136,7 @@ export default function UnderpricedItemsTable({ items }: Props) {
                   className="hover:bg-white/5 transition-colors group"
                 >
                   <td className="px-4 py-3 text-sm text-emerald-100 font-medium">
-                    {it.name.replace(/_/g, " ")}
+                    {it.name}
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-300 text-right">
                     {formatNum(it.averagePrice1d)}

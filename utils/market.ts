@@ -1,50 +1,25 @@
-import fullGameData from '@/utils/idleclans_game_data.json';
+import { getAllItems } from '@/utils/gamedata/items';
 import type { IndexedItem, PriceLevel } from '@/types/market.types';
 
 let cachedIndex: Map<number, IndexedItem> | null = null;
 
-type JsonValue = any;
-
 export const getItemsIndex = (): Map<number, IndexedItem> => {
   if (cachedIndex) return cachedIndex;
-  const map = new Map<number, IndexedItem>();
-  // The new game data file has structure: { Items: { Items: [ { ItemId, Name, BaseValue, CanNotBeSoldToGameShop, ... } ] } }
-  const items: JsonValue[] = fullGameData?.Items?.Items ?? [];
-  for (const it of items) {
-    if (it && typeof it.ItemId === 'number' && typeof it.Name === 'string' && typeof it.BaseValue === 'number') {
-      map.set(it.ItemId, {
-        id: it.ItemId,
-        name: it.Name,
-        value: it.BaseValue,
-        categoryPath: ['Items'],
-        canSellToGame: it.CanNotBeSoldToGameShop ? false : true,
-      });
-    }
-  }
-  cachedIndex = map;
-  return map;
+  cachedIndex = new Map(
+    getAllItems().map(({ id, name, value, notSellable }) => [
+      id,
+      { id, name, value, canSellToGame: !notSellable },
+    ])
+  );
+  return cachedIndex;
 };
 
 export const getIndexedItem = (itemId: number): IndexedItem | undefined => {
   return getItemsIndex().get(itemId);
 };
 
-let cachedNegotiationPotionId: number | null = null;
-export const getNegotiationPotionId = (): number | null => {
-  if (cachedNegotiationPotionId !== null) return cachedNegotiationPotionId;
-  const items: JsonValue[] = fullGameData?.Items?.Items ?? [];
-  for (const it of items) {
-    if (typeof it?.Name === 'string' && it.Name === 'potion_of_negotiation') {
-      cachedNegotiationPotionId = typeof it.ItemId === 'number' ? it.ItemId : null;
-      break;
-    }
-  }
-  return cachedNegotiationPotionId;
-};
-
-export const toDisplayName = (rawName: string): string => {
-  return rawName.replace(/_/g, ' ');
-};
+export const getNegotiationPotionId = (): number | null =>
+  getAllItems().find(({ key }) => key === 'potion_of_negotiation')?.id ?? null;
 
 export const computeGameSell = (
   baseValue: number,
@@ -62,5 +37,3 @@ export const findVolumeAtLowest = (levels?: PriceLevel[]): number | null => {
   if (typeof first?.volume === 'number') return first.volume;
   return null;
 };
-
-

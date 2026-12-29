@@ -26,6 +26,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "update-game-data": "node scripts/update-game-data.mjs",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"

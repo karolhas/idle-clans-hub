@@ -12,9 +12,6 @@ interface WikiError {
 }
 
 const toPageName = (itemName: string): string => {
-  // Names with underscores are already formatted (like "Godlike_battleaxe")
-  if (itemName.includes("_")) return itemName;
-
   const lowerCase = itemName.toLowerCase().replace(/ /g, "_");
   return lowerCase.charAt(0).toUpperCase() + lowerCase.slice(1);
 };
