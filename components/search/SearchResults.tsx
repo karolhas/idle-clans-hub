@@ -200,9 +200,10 @@ export default function SearchResults({
             )}
             {roles.length > 0 && (
               <p className="flex items-start mb-3 font-light text-gray-300">
-                <FaUserTag className="mr-2 mt-1 flex-shrink-0 text-emerald-500" />
-                <span className="flex-shrink-0">Roles:</span>
-                <span className="ml-2 flex flex-wrap gap-1.5">
+                <span className="flex items-center h-8 flex-shrink-0">
+                  <FaUserTag className="mr-2 text-emerald-500" /> Roles:
+                </span>
+                <span className="ml-2 flex flex-wrap gap-2">
                   {roles.map((role) => (
                     <RoleBadge key={role} role={role} />
                   ))}
