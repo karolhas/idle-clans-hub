@@ -3,14 +3,9 @@
 import { useCalculator } from "../CalculatorContext";
 import { SKILL_ITEMS_MAP } from "@/utils/gamedata/skill-items";
 import { LEVEL_TO_XP } from "@/utils/gamedata/calculator-constants";
-import { SkillItem } from "@/types/calculator.types";
+import { getPlunderSuccessChance } from "@/utils/calculator/plundering";
 import { useState } from "react";
 import React from "react";
-
-// Extended interface for plundering items
-interface PlunderingItem extends SkillItem {
-  successRate: number;
-}
 
 export default function PlunderingItems() {
   const { state, setSelectedItem } = useCalculator();
@@ -18,8 +13,19 @@ export default function PlunderingItems() {
   const [sortBy, setSortBy] = useState<"level" | "exp" | "gold">("level");
 
   // Get the plundering items
-  const plunderingItems =
-    (SKILL_ITEMS_MAP[currentSkill] as PlunderingItem[]) || [];
+  const plunderingItems = SKILL_ITEMS_MAP[currentSkill].map((item) => {
+    const successChance = getPlunderSuccessChance(
+      item,
+      state.playerSkillExperiences,
+      state.generalBuffs.groupEffort
+    );
+    // Failed plunders give nothing
+    return {
+      ...item,
+      successChance,
+      expPerSecond: (item.expPerSecond * successChance) / 100,
+    };
+  });
 
   // Sort items based on selected criterion
   const sortedItems = [...plunderingItems].sort((a, b) => {
@@ -113,7 +119,7 @@ export default function PlunderingItems() {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
-            {sortedItems.map((item: PlunderingItem) => {
+            {sortedItems.map((item) => {
               const canPlunder = currentLevel >= item.level;
               const isSelected = selectedItem === item.name;
 
@@ -155,7 +161,7 @@ export default function PlunderingItems() {
                     {item.expPerSecond.toFixed(2)}
                   </td>
                   <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-300 font-mono">
-                    {item.successRate}%
+                    {item.successChance.toFixed(1)}%
                   </td>
                 </tr>
               );

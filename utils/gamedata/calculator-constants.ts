@@ -5,7 +5,9 @@ import {
     OutfitPieces,
     PersonalHouseTier,
     ScrollTier,
+    SkillBoosts,
     SkillCapeTier,
+    SkillType,
     ToolTier,
 } from '@/types/calculator.types';
 import { XP_TABLE } from '@/utils/common/constants/xpTable';
@@ -84,13 +86,13 @@ export const MAX_OUTFIT_PIECES: Record<string, number> = {
     carpentry: 0,
     farming: 0,
     foraging: 3,
-    cooking: 0,
+    cooking: 3,
     enchanting: 0,
     woodcutting: 3,
     agility: 3,
     fishing: 3,
     plundering: 3,
-    brewing: 0,
+    brewing: 3,
 };
 
 // Consumables
@@ -134,9 +136,6 @@ export const FORAGING_TOOLS: ToolTier[] = [...STANDARD_TOOLS];
 // Tool Tiers - Cooking
 export const COOKING_TOOLS: ToolTier[] = [...STANDARD_TOOLS];
 
-// Tool Tiers - Enchanting
-export const ENCHANTING_TOOLS: ToolTier[] = [...STANDARD_TOOLS];
-
 // Tool Tiers - Woodcutting
 export const WOODCUTTING_TOOLS: ToolTier[] = [...STANDARD_TOOLS];
 
@@ -161,7 +160,6 @@ export const TOOLS_BY_SKILL: Record<string, ToolTier[]> = {
     farming: FARMING_TOOLS,
     foraging: FORAGING_TOOLS,
     cooking: COOKING_TOOLS,
-    enchanting: ENCHANTING_TOOLS,
     woodcutting: WOODCUTTING_TOOLS,
     agility: AGILITY_TOOLS,
     fishing: FISHING_TOOLS,
@@ -208,6 +206,42 @@ export const BOOST_OPTIONS: BoostOption[] = [
     },
 ];
 
+// Skills whose items count for the gatherers clan upgrade and the trickery potion
+export const GATHERING_SKILLS: SkillType[] = [
+    'woodcutting',
+    'fishing',
+    'mining',
+    'foraging',
+];
+
+// Rare tools dropped by the Guardians of the Citadel
+export const GUARDIANS_TOOLS: Partial<
+    Record<SkillType, { name: string; effect: string }>
+> = {
+    farming: { name: "Guardian's Trowel", effect: '+5% speed' },
+    crafting: { name: "Guardian's Chisel", effect: '+10% XP from gemstones' },
+    mining: {
+        name: "Guardian's Lamp",
+        effect: '20% chance for coal from gold ore and better',
+    },
+    woodcutting: {
+        name: "Guardian's Mallet",
+        effect: '10% chance for planks, 3.33% on Ignis',
+    },
+    brewing: { name: "Guardian's Brewspoon", effect: '10% fewer ingredients' },
+};
+
+// Holiday event milestones (XP boost in %)
+export const HOLIDAY_EVENT_BOOSTS = [0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 25];
+
+// Clan upgrade ids as used in the API's serializedUpgrades
+export const CLAN_UPGRADE_IDS = {
+    potioneering: 18,
+    groupEffort: 19,
+    offerTheyCanRefuse: 20,
+    gatherers: 23,
+} as const;
+
 // Level to XP Mapping
 export const LEVEL_TO_XP: Record<number, number> = {
     ...XP_TABLE,
@@ -215,10 +249,8 @@ export const LEVEL_TO_XP: Record<number, number> = {
 };
 
 // Initial calculator state
-export const INITIAL_SKILL_BOOSTS = {
+export const INITIAL_SKILL_BOOSTS: SkillBoosts = {
     tool: 'none',
-    clanHouse: 'none',
-    personalHouse: 'none',
     t3Scrolls: '0',
     t2Scrolls: '0',
     t1Scrolls: '0',
@@ -229,9 +261,7 @@ export const INITIAL_SKILL_BOOSTS = {
     negotiationPotion: false,
     trickeryPotion: false,
     knowledgePotion: false,
-    guardiansChisel: false,
     forgeryPotion: false,
-    guardiansTrowel: false,
-    eventBoost: false,
-    eventBoostValue: 0,
+    guardiansTool: false,
+    gloves: 'none',
 };

@@ -78,8 +78,8 @@ export const AGILITY_ITEMS: SkillItem[] = [
         level: 105,
         exp: 2520,
         seconds: 262.5,
-        expPerSecond: 9.6,
-        goldValue: 0,
-        goldPerSecond: 0,
+        expPerSecond: 9.60,
+        goldValue: 175,
+        goldPerSecond: 0.67,
     },
 ];

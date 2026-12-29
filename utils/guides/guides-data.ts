@@ -871,7 +871,7 @@ export const guides: Guide[] = [
     description:
       "How to load your profile, read the results, and plan your path to any skill level target.",
     category: "using-the-hub",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 2,
     content: `
       <h2>What is the XP Calculator?</h2>
@@ -882,7 +882,11 @@ export const guides: Guide[] = [
       <p>If you have recently looked up your profile on the Search page, the Calculator may automatically pre-load your username from your search history, saving you an extra step.</p>
 
       <h2>Selecting a Skill</h2>
-      <p>Once your profile is loaded, select any skill from the skill list. The calculator displays your current level, current XP, and XP required to reach each subsequent level milestone. You can set a target level and the calculator will display the total XP difference, estimated number of actions needed, and approximate time to completion based on default action speeds.</p>
+      <p>Once your profile is loaded, select any skill from the skill list. The calculator displays your current level, current XP, and XP required to reach each subsequent level milestone. You can set a target level and the calculator will display the total XP difference, estimated number of actions needed, and time to completion with your boosts applied.</p>
+
+      <h2>Setting Your Boosts</h2>
+      <p>Houses, enchantments, market upgrades and clan upgrades are filled in from your profile. Your tool is a guess based on your level, so check it, and add what the profile does not show: capes, outfit, consumables, gloves, potions and a running event.</p>
+      <p>The Daily XP Boost counts 8 of every 24 hours: four 2 hour boosts with a 2 hour cooldown after each. The results show your time with and without it.</p>
 
       <h2>Reading the Results</h2>
       <p>The calculator output shows:</p>

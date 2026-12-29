@@ -12,6 +12,8 @@ import {
   T2_SCROLLS,
   T3_SCROLLS,
   MAX_OUTFIT_PIECES,
+  GATHERING_SKILLS,
+  GUARDIANS_TOOLS,
 } from "@/utils/gamedata/calculator-constants";
 
 export default function SkillBoosts() {
@@ -27,8 +29,26 @@ export default function SkillBoosts() {
       option.name !== "personalHouse" &&
       option.name !== "t1Scrolls" &&
       option.name !== "t2Scrolls" &&
-      option.name !== "t3Scrolls"
+      option.name !== "t3Scrolls" &&
+      // There is no consumable for Enchanting
+      !(option.name === "consumable" && currentSkill === "enchanting")
   );
+  const isEnchanting = currentSkill === "enchanting";
+  const guardiansTool = GUARDIANS_TOOLS[currentSkill];
+
+  // Double loot gloves exist for every skill here except Enchanting and Agility
+  const gloveOptions = [
+    { value: "none", name: "None" },
+    ...(currentSkill === "agility"
+      ? [
+          {
+            value: "treasureHunter",
+            name: "Treasure Hunter Gloves (+50% chest chance)",
+          },
+        ]
+      : [{ value: "skilling", name: "Skilling Gloves (5% double loot)" }]),
+    { value: "agility", name: "Agility Gloves (boss keys instead of chests)" },
+  ];
 
   // Handler for scroll selection with updated logic - max 4 scrolls total
   const handleScrollChange = (
@@ -102,29 +122,31 @@ export default function SkillBoosts() {
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        {/* Tool */}
-        <div>
-          <label
-            htmlFor="tool"
-            className="block text-sm font-medium text-gray-400 mb-2"
-          >
-            Tool
-          </label>
-          <select
-            id="tool"
-            value={currentBoosts.tool}
-            onChange={(e) =>
-              setSkillBoost(currentSkill, "tool", e.target.value)
-            }
-            className="w-full px-4 py-2.5 bg-black/90 border border-white/5 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
-          >
-            {tools.map((tool) => (
-              <option key={tool.value} value={tool.value}>
-                {tool.name} {tool.boost > 0 ? `(+${tool.boost}%)` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* Tool - Enchanting has none */}
+        {!isEnchanting && (
+          <div>
+            <label
+              htmlFor="tool"
+              className="block text-sm font-medium text-gray-400 mb-2"
+            >
+              Tool
+            </label>
+            <select
+              id="tool"
+              value={currentBoosts.tool}
+              onChange={(e) =>
+                setSkillBoost(currentSkill, "tool", e.target.value)
+              }
+              className="w-full px-4 py-2.5 bg-black/90 border border-white/5 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
+            >
+              {tools.map((tool) => (
+                <option key={tool.value} value={tool.value}>
+                  {tool.name} {tool.boost > 0 ? `(+${tool.boost}%)` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* T1 Scrolls */}
         <div>
@@ -341,6 +363,32 @@ export default function SkillBoosts() {
             </select>
           </div>
         ))}
+
+        {/* Gloves */}
+        {!isEnchanting && (
+          <div>
+            <label
+              htmlFor="gloves"
+              className="block text-sm font-medium text-gray-400 mb-2"
+            >
+              Gloves
+            </label>
+            <select
+              id="gloves"
+              value={currentBoosts.gloves}
+              onChange={(e) =>
+                setSkillBoost(currentSkill, "gloves", e.target.value)
+              }
+              className="w-full px-4 py-2.5 bg-black/90 border border-white/5 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
+            >
+              {gloveOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Checkboxes - full width section */}
@@ -364,7 +412,7 @@ export default function SkillBoosts() {
               htmlFor="xpBoost"
               className="ml-3 block text-sm text-gray-300"
             >
-              XP Boost (+30%)
+              Daily XP Boost (+30%)
               <BsInfoCircleFill
                 className="inline-block ml-1 text-gray-400 cursor-help"
                 size={14}
@@ -374,7 +422,7 @@ export default function SkillBoosts() {
             <Tooltip
               id="xp-boost-tooltip"
               place="top"
-              content="Will only account for 8 hours out of every 24 hours, +30% in your total time required."
+              content="Counts 8 of every 24 hours: four 2 hour boosts with a 2 hour cooldown after each. Instant tasks get it in full."
               style={{
                 backgroundColor: "#003030",
                 color: "#fff",
@@ -406,24 +454,26 @@ export default function SkillBoosts() {
             </label>
           </div>
 
-          {/* Trickery Potion */}
-          <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-            <input
-              id="trickeryPotion"
-              type="checkbox"
-              checked={currentBoosts.trickeryPotion}
-              onChange={(e) =>
-                setSkillBoost(currentSkill, "trickeryPotion", e.target.checked)
-              }
-              className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-            />
-            <label
-              htmlFor="trickeryPotion"
-              className="ml-3 block text-sm text-gray-300"
-            >
-              Trickery Potion (+15% gold)
-            </label>
-          </div>
+          {/* Trickery Potion - gathering skills only */}
+          {GATHERING_SKILLS.includes(currentSkill) && (
+            <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
+              <input
+                id="trickeryPotion"
+                type="checkbox"
+                checked={currentBoosts.trickeryPotion}
+                onChange={(e) =>
+                  setSkillBoost(currentSkill, "trickeryPotion", e.target.checked)
+                }
+                className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
+              />
+              <label
+                htmlFor="trickeryPotion"
+                className="ml-3 block text-sm text-gray-300"
+              >
+                Trickery Potion (25% chance for the sell price)
+              </label>
+            </div>
+          )}
 
           {/* Knowledge Potion */}
           <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
@@ -444,52 +494,23 @@ export default function SkillBoosts() {
             </label>
           </div>
 
-          {/* Guardian's Trowel for Farming skill */}
-          {currentSkill === "farming" && (
+          {/* Guardian's tool of the current skill */}
+          {guardiansTool && (
             <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
               <input
-                id="guardiansTrowel"
+                id="guardiansTool"
                 type="checkbox"
-                checked={currentBoosts.guardiansTrowel}
+                checked={currentBoosts.guardiansTool}
                 onChange={(e) =>
-                  setSkillBoost(
-                    currentSkill,
-                    "guardiansTrowel",
-                    e.target.checked
-                  )
+                  setSkillBoost(currentSkill, "guardiansTool", e.target.checked)
                 }
                 className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
               />
               <label
-                htmlFor="guardiansTrowel"
+                htmlFor="guardiansTool"
                 className="ml-3 block text-sm text-gray-300"
               >
-                Guardian&apos;s Trowel (+5% skill boost)
-              </label>
-            </div>
-          )}
-
-          {/* Guardian&apos;s Chisel for Crafting skill */}
-          {currentSkill === "crafting" && (
-            <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-              <input
-                id="guardiansChisel"
-                type="checkbox"
-                checked={currentBoosts.guardiansChisel}
-                onChange={(e) =>
-                  setSkillBoost(
-                    currentSkill,
-                    "guardiansChisel",
-                    e.target.checked
-                  )
-                }
-                className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-              />
-              <label
-                htmlFor="guardiansChisel"
-                className="ml-3 block text-sm text-gray-300"
-              >
-                Guardian&apos;s Chisel (+10% XP to Refinement)
+                {guardiansTool.name} ({guardiansTool.effect})
               </label>
             </div>
           )}
@@ -510,55 +531,10 @@ export default function SkillBoosts() {
                 htmlFor="forgeryPotion"
                 className="ml-3 block text-sm text-gray-300"
               >
-                Forgery Potion (+10% to save bars)
+                Forgery Potion (10% chance to save bars)
               </label>
             </div>
           )}
-
-          {/* Event Boost */}
-          <div className="flex items-center gap-3 p-3 bg-black/90 rounded-lg border border-white/5">
-            <input
-              id="eventBoost"
-              type="checkbox"
-              checked={currentBoosts.eventBoost}
-              onChange={(e) =>
-                setSkillBoost(currentSkill, "eventBoost", e.target.checked)
-              }
-              className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90 shrink-0"
-            />
-            <label
-              htmlFor="eventBoost"
-              className="block text-sm text-gray-300 shrink-0"
-            >
-              Event Boost
-            </label>
-            <div className="flex items-center gap-1 ml-auto">
-              <input
-                type="number"
-                min={0}
-                max={999}
-                value={currentBoosts.eventBoostValue}
-                disabled={!currentBoosts.eventBoost}
-                onChange={(e) =>
-                  setSkillBoost(
-                    currentSkill,
-                    "eventBoostValue",
-                    Math.max(0, parseInt(e.target.value) || 0)
-                  )
-                }
-                className={`w-16 px-2 py-1 text-sm text-center border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all ${
-                  currentBoosts.eventBoost
-                    ? "bg-black/90 border-white/10 text-white"
-                    : "bg-black/20 border-white/5 text-gray-600 cursor-not-allowed"
-                }`}
-              />
-              <span
-                className={`text-sm ${currentBoosts.eventBoost ? "text-gray-300" : "text-gray-600"}`}
-              >
-                %
-              </span>
-            </div>
-          </div>
         </div>
       </div>
     </div>

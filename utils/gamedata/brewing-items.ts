@@ -9,6 +9,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 13.64,
         goldValue: 250,
         goldPerSecond: 4.18,
+        ingredients: { 'Tomato': 10, 'Nettle': 5, 'Pine Log': 2 },
     },
     {
         name: 'Negotiation',
@@ -18,6 +19,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 16.08,
         goldValue: 350,
         goldPerSecond: 5.4,
+        ingredients: { 'Tomato': 10, 'Magical Flax': 15, 'Oak Log': 2 },
     },
     {
         name: 'Resurrection',
@@ -27,6 +29,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 16.76,
         goldValue: 425,
         goldPerSecond: 5.9,
+        ingredients: { 'Cabbage': 15, 'Enchanted Flax': 10, 'Chestnut Log': 2 },
     },
     {
         name: 'Forgery',
@@ -36,6 +39,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 17.82,
         goldValue: 575,
         goldPerSecond: 6.8,
+        ingredients: { 'Strawberry': 10, 'Enchanted Flax': 15, 'Mahogany Log': 2 },
     },
     {
         name: 'Great Sight',
@@ -45,6 +49,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 20.0,
         goldValue: 650,
         goldPerSecond: 6.7,
+        ingredients: { 'Watermelon': 10, 'Magical Flax': 15, 'Teak Log': 2 },
     },
     {
         name: 'Trickery',
@@ -54,6 +59,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 21.26,
         goldValue: 725,
         goldPerSecond: 6.3,
+        ingredients: { 'Grapes': 10, 'Porcini': 15, 'Yew Log': 2 },
     },
     {
         name: 'Dark Magic',
@@ -63,6 +69,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 22.26,
         goldValue: 800,
         goldPerSecond: 6,
+        ingredients: { 'Papaya': 10, 'Cursed Flax': 15, 'Redwood Log': 2 },
     },
     {
         name: 'Pure Power',
@@ -72,6 +79,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 24.19,
         goldValue: 900,
         goldPerSecond: 6,
+        ingredients: { 'Papaya': 15, 'Seaweed': 20, 'Magical Log': 2 },
     },
     {
         name: 'Ancient Knowledge',
@@ -81,6 +89,7 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 27.92,
         goldValue: 1000,
         goldPerSecond: 5.6,
+        ingredients: { 'Dragon Fruit': 20, 'Seaweed': 50, 'Magical Log': 10 },
     },
     {
         name: 'Dragonfire Potion',
@@ -90,5 +99,6 @@ export const BREWING_ITEMS: SkillItem[] = [
         expPerSecond: 32.78,
         goldValue: 2500,
         goldPerSecond: 27.78,
+        ingredients: { 'Sunfire Berry': 10, 'Smoldering Mushroom': 30, 'Ignis Heartwood': 5, 'Otherworldly Essence': 100 },
     },
 ];

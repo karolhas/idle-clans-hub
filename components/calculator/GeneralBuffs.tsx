@@ -1,53 +1,29 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useCalculator } from "./CalculatorContext";
 import {
   CLAN_HOUSE_TIERS,
+  HOLIDAY_EVENT_BOOSTS,
   PERSONAL_HOUSE_TIERS,
+  SKILL_CAPES,
 } from "@/utils/gamedata/calculator-constants";
-import { fetchClanByName } from "@/lib/api/apiService";
+
+const CLAN_UPGRADES = [
+  { key: "offerTheyCanRefuse", label: "An Offer They Can't Refuse (+10% gold)" },
+  {
+    key: "gatherers",
+    label: "Gatherers (+5% speed in woodcutting, fishing, mining, foraging)",
+  },
+  { key: "groupEffort", label: "Group Effort (+10% plundering success)" },
+  { key: "potioneering", label: "Potioneering (potions last 25% longer)" },
+] as const;
+
+const FIELD_CLASS =
+  "w-full px-4 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all";
 
 export default function GeneralBuffs() {
   const { state, setGeneralBuff } = useCalculator();
   const { generalBuffs } = state;
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const checkClanUpgrades = async () => {
-      // Don't make the API call if user is not in a clan
-      if (!state.clanName) {
-        return;
-      }
-
-      try {
-        setLoading(true);
-        const clanData = await fetchClanByName(state.clanName);
-
-        // Check if the clan has serializedUpgrades property
-        if (clanData && clanData.serializedUpgrades) {
-          // Check if the clan has the "Offer They Can't Refuse" upgrade (ID 20)
-          const hasOfferUpgrade = clanData.serializedUpgrades.includes("20");
-
-          if (hasOfferUpgrade && !generalBuffs.offerTheyCanRefuse) {
-            setGeneralBuff("offerTheyCanRefuse", true);
-          }
-        }
-
-        // Set clan housing tier from houseId
-        if (clanData?.houseId !== undefined) {
-          const houseTier = CLAN_HOUSE_TIERS[clanData.houseId + 1];
-          setGeneralBuff("clanHouse", houseTier.value);
-        }
-      } catch (error) {
-        console.error("Error fetching clan upgrades:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkClanUpgrades();
-  }, [state.clanName, setGeneralBuff, generalBuffs.offerTheyCanRefuse]);
 
   return (
     <div className="bg-black/60 p-6 rounded-2xl border-2 border-white/10 relative backdrop-blur-md shadow-xl hover:border-teal-500/50 hover:shadow-teal-900/20 transition-all duration-300 group">
@@ -69,7 +45,7 @@ export default function GeneralBuffs() {
             id="clanHouse"
             value={generalBuffs.clanHouse}
             onChange={(e) => setGeneralBuff("clanHouse", e.target.value)}
-            className="w-full px-4 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
+            className={FIELD_CLASS}
           >
             {CLAN_HOUSE_TIERS.map((tier) => (
               <option key={tier.value} value={tier.value}>
@@ -91,7 +67,7 @@ export default function GeneralBuffs() {
             id="personalHouse"
             value={generalBuffs.personalHouse}
             onChange={(e) => setGeneralBuff("personalHouse", e.target.value)}
-            className="w-full px-4 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
+            className={FIELD_CLASS}
           >
             {PERSONAL_HOUSE_TIERS.map((tier) => (
               <option key={tier.value} value={tier.value}>
@@ -101,29 +77,98 @@ export default function GeneralBuffs() {
           </select>
         </div>
 
-        {/* Offer They Can't Refuse */}
-        <div className="flex items-center p-3 bg-black/60 rounded-lg border border-white/5">
-          <input
-            id="offerTheyCanRefuse"
-            type="checkbox"
-            checked={generalBuffs.offerTheyCanRefuse}
-            onChange={(e) =>
-              setGeneralBuff("offerTheyCanRefuse", e.target.checked)
-            }
-            className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/60"
-          />
+        {/* Completionist Cape */}
+        <div>
           <label
-            htmlFor="offerTheyCanRefuse"
-            className="ml-3 block text-sm text-gray-300"
+            htmlFor="completionistCape"
+            className="block text-sm font-medium text-gray-400 mb-2"
           >
-            Offer They Can&apos;t Refuse (+10% gold)
-            {loading && (
-              <span className="ml-2 italic text-xs text-teal-500/70 animate-pulse">
-                Checking...
-              </span>
-            )}
+            Completionist Cape (counts as the cape of every skill)
           </label>
+          <select
+            id="completionistCape"
+            value={generalBuffs.completionistCape}
+            onChange={(e) =>
+              setGeneralBuff("completionistCape", e.target.value)
+            }
+            className={FIELD_CLASS}
+          >
+            {SKILL_CAPES.map((tier) => (
+              <option key={tier.value} value={tier.value}>
+                {tier.name} {tier.boost > 0 ? `(+${tier.boost}%)` : ""}
+              </option>
+            ))}
+          </select>
         </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Holiday Event */}
+          <div>
+            <label
+              htmlFor="holidayEvent"
+              className="block text-sm font-medium text-gray-400 mb-2"
+            >
+              Holiday Event XP
+            </label>
+            <select
+              id="holidayEvent"
+              value={generalBuffs.holidayEvent}
+              onChange={(e) =>
+                setGeneralBuff("holidayEvent", Number(e.target.value))
+              }
+              className={FIELD_CLASS}
+            >
+              {HOLIDAY_EVENT_BOOSTS.map((boost) => (
+                <option key={boost} value={boost}>
+                  {boost === 0 ? "None" : `+${boost}%`}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Bonus Experience */}
+          <div>
+            <label
+              htmlFor="bonusExperience"
+              className="block text-sm font-medium text-gray-400 mb-2"
+            >
+              Bonus Experience (%)
+            </label>
+            <input
+              id="bonusExperience"
+              type="number"
+              min={0}
+              max={999}
+              value={generalBuffs.bonusExperience}
+              onChange={(e) =>
+                setGeneralBuff(
+                  "bonusExperience",
+                  Math.max(0, parseInt(e.target.value, 10) || 0)
+                )
+              }
+              className={FIELD_CLASS}
+            />
+          </div>
+        </div>
+
+        {/* Clan upgrades */}
+        {CLAN_UPGRADES.map(({ key, label }) => (
+          <div
+            key={key}
+            className="flex items-center p-3 bg-black/60 rounded-lg border border-white/5"
+          >
+            <input
+              id={key}
+              type="checkbox"
+              checked={generalBuffs[key]}
+              onChange={(e) => setGeneralBuff(key, e.target.checked)}
+              className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/60"
+            />
+            <label htmlFor={key} className="ml-3 block text-sm text-gray-300">
+              {label}
+            </label>
+          </div>
+        ))}
       </div>
     </div>
   );

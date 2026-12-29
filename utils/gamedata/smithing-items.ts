@@ -1,13 +1,6 @@
 import { SkillItem } from '@/types/calculator.types';
 
-// Extended type to include materials requirements
-interface SmithingItem extends SkillItem {
-    oreBarsNeeded?: number;
-    coalNeeded?: number;
-    tinNeeded?: number;
-}
-
-export const SMITHING_ITEMS: SmithingItem[] = [
+export const SMITHING_ITEMS: SkillItem[] = [
     // Bars
     {
         name: 'Bronze Bar',
@@ -70,10 +63,10 @@ export const SMITHING_ITEMS: SmithingItem[] = [
         name: 'Platinum Bar',
         level: 55,
         exp: 50,
-        seconds: 9,
-        expPerSecond: 4.2,
-        goldValue: 125,
-        goldPerSecond: 13.9,
+        seconds: 12,
+        expPerSecond: 4.17,
+        goldValue: 195,
+        goldPerSecond: 16.25,
         category: 'Bars',
         oreBarsNeeded: 3, // Ore bars needed
         coalNeeded: 3, // Coal needed
@@ -135,7 +128,7 @@ export const SMITHING_ITEMS: SmithingItem[] = [
         goldPerSecond: 1666.67,
         category: 'Bars',
         oreBarsNeeded: 1, // Otherworldly ore needed
-        coalNeeded: 10000, // Coal needed
+        ingredients: { 'Astronomical Ore': 2, 'Meteorite Ore': 10000, 'Titanium Ore': 5000 },
     },
 
     // Bronze Equipment
@@ -190,9 +183,9 @@ export const SMITHING_ITEMS: SmithingItem[] = [
         level: 20,
         exp: 75,
         seconds: 9,
-        expPerSecond: 8,
-        goldValue: 95,
-        goldPerSecond: 11,
+        expPerSecond: 8.33,
+        goldValue: 96,
+        goldPerSecond: 10.67,
         category: 'Iron Equipment',
         oreBarsNeeded: 6, // Iron bars needed
     },
@@ -394,11 +387,11 @@ export const SMITHING_ITEMS: SmithingItem[] = [
     {
         name: 'Platinum Helmet',
         level: 55,
-        exp: 60,
+        exp: 50,
         seconds: 9,
-        expPerSecond: 6.6,
+        expPerSecond: 5.56,
         goldValue: 780,
-        goldPerSecond: 87,
+        goldPerSecond: 86.67,
         category: 'Platinum Equipment',
         oreBarsNeeded: 2, // Platinum bars needed
     },
@@ -609,6 +602,7 @@ export const SMITHING_ITEMS: SmithingItem[] = [
         goldPerSecond: 33333.33,
         category: 'Otherworldly Equipment',
         oreBarsNeeded: 2, // Otherworldly bars needed
+        ingredients: { 'Astronomical Helmet': 1 },
     },
     {
         name: 'Otherworldly Shield',
@@ -620,6 +614,7 @@ export const SMITHING_ITEMS: SmithingItem[] = [
         goldPerSecond: 66666.67,
         category: 'Otherworldly Equipment',
         oreBarsNeeded: 4, // Otherworldly bars needed
+        ingredients: { 'Astronomical Shield': 1 },
     },
     {
         name: 'Otherworldly Platelegs',
@@ -631,6 +626,7 @@ export const SMITHING_ITEMS: SmithingItem[] = [
         goldPerSecond: 66666.67,
         category: 'Otherworldly Equipment',
         oreBarsNeeded: 4, // Otherworldly bars needed
+        ingredients: { 'Astronomical Platelegs': 1 },
     },
     {
         name: 'Otherworldly Platebody',
@@ -642,5 +638,6 @@ export const SMITHING_ITEMS: SmithingItem[] = [
         goldPerSecond: 100000,
         category: 'Otherworldly Equipment',
         oreBarsNeeded: 6, // Otherworldly bars needed
+        ingredients: { 'Astronomical Platebody': 1 },
     },
 ];

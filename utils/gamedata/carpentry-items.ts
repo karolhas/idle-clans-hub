@@ -1,11 +1,6 @@
 import { SkillItem } from '@/types/calculator.types';
 
-// Add goldCost field manually for carpentry items
-interface CarpentryItem extends SkillItem {
-    goldCost: number;
-}
-
-export const CARPENTRY_ITEMS: CarpentryItem[] = [
+export const CARPENTRY_ITEMS: SkillItem[] = [
     {
         name: 'Spruce',
         level: 1,

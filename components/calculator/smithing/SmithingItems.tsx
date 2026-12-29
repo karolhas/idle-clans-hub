@@ -7,29 +7,22 @@ import { SkillItem } from "@/types/calculator.types";
 import { useState } from "react";
 import React from "react";
 
-// Extended interface for smithing items with material requirements
-interface SmithingItem extends SkillItem {
-  oreBarsNeeded?: number;
-  coalNeeded?: number;
-  tinNeeded?: number;
-}
-
 export default function SmithingItems() {
   const { state, setSelectedItem } = useCalculator();
   const { currentSkill, selectedItem } = state;
   const [sortBy, setSortBy] = useState<"level" | "exp" | "gold">("level");
 
   // Get the smithing items
-  const smithingItems = SKILL_ITEMS_MAP[currentSkill] || ([] as SmithingItem[]);
+  const smithingItems = SKILL_ITEMS_MAP[currentSkill] || [];
 
   // Group items by category
-  const groupedItems: Record<string, SmithingItem[]> = {};
+  const groupedItems: Record<string, SkillItem[]> = {};
   smithingItems.forEach((item) => {
     const category = item.category || "Other";
     if (!groupedItems[category]) {
       groupedItems[category] = [];
     }
-    groupedItems[category].push(item as SmithingItem);
+    groupedItems[category].push(item);
   });
 
   // Sort items within each category based on selected criterion
@@ -56,7 +49,7 @@ export default function SmithingItems() {
   };
 
   // Helper to display material requirements
-  const getMaterialText = (item: SmithingItem, category: string): string => {
+  const getMaterialText = (item: SkillItem, category: string): string => {
     const parts = [];
 
     if (item.oreBarsNeeded) {
@@ -75,6 +68,10 @@ export default function SmithingItems() {
     if (item.tinNeeded) {
       parts.push(`${item.tinNeeded} Tin`);
     }
+
+    Object.entries(item.ingredients ?? {}).forEach(([name, amount]) =>
+      parts.push(`${amount.toLocaleString()} ${name}`)
+    );
 
     return parts.length > 0 ? parts.join(", ") : "";
   };
@@ -172,7 +169,7 @@ export default function SmithingItems() {
                     {category}
                   </td>
                 </tr>
-                {groupedItems[category].map((item: SmithingItem) => {
+                {groupedItems[category].map((item: SkillItem) => {
                   const canCraft = currentLevel >= item.level;
                   const isSelected = selectedItem === item.name;
                   const materialsText = getMaterialText(item, category);

@@ -9,6 +9,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 2.5,
         goldValue: 250,
         goldPerSecond: 8.3,
+        amount: 5,
     },
     {
         name: 'Carrot',
@@ -18,6 +19,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 5.0,
         goldValue: 375,
         goldPerSecond: 9.4,
+        amount: 5,
     },
     {
         name: 'Tomato',
@@ -27,6 +29,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 6.0,
         goldValue: 550,
         goldPerSecond: 9.2,
+        amount: 5,
     },
     {
         name: 'Cabbage',
@@ -36,6 +39,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 5.42,
         goldValue: 750,
         goldPerSecond: 12.5,
+        amount: 5,
     },
     {
         name: 'Strawberry',
@@ -45,6 +49,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 5.56,
         goldValue: 1250,
         goldPerSecond: 13.9,
+        amount: 5,
     },
     {
         name: 'Watermelon',
@@ -54,6 +59,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 7.08,
         goldValue: 2000,
         goldPerSecond: 16.7,
+        amount: 5,
     },
     {
         name: 'Grapes',
@@ -63,6 +69,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 7.33,
         goldValue: 2500,
         goldPerSecond: 16.7,
+        amount: 5,
     },
     {
         name: 'Papaya',
@@ -72,6 +79,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 7.58,
         goldValue: 3250,
         goldPerSecond: 19.7,
+        amount: 5,
     },
     {
         name: 'Dragon Fruit',
@@ -81,6 +89,7 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 8.33,
         goldValue: 4000,
         goldPerSecond: 22.2,
+        amount: 5,
     },
     {
         name: 'Sunfire Berry',
@@ -90,5 +99,6 @@ export const FARMING_ITEMS: SkillItem[] = [
         expPerSecond: 9.05,
         goldValue: 7500,
         goldPerSecond: 23.81,
+        amount: 5,
     },
 ];
