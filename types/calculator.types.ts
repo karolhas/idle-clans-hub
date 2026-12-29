@@ -90,6 +90,8 @@ export interface SkillItem {
     baseSuccess?: number;
     /** Plundering: skills that raise the success chance and the level they cap at. */
     successSkills?: Partial<Record<SkillType | 'magic', number>>;
+    /** Plundering: success chance in % for the current player. */
+    successChance?: number;
     /** Invocation: relic found at the site and its chance in %. */
     relic?: string;
     relicChance?: number;

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { getXpForLevel } from '@/utils/common/calculations/xpCalculations';
+import { MAX_LEVEL } from '@/utils/common/constants/xpTable';
 import {
     getSkillColor,
     getTrueMasteryColor,
@@ -12,7 +13,6 @@ import {
 // =======================================
 // Constants
 // =======================================
-const MAX_LEVEL = 120;
 const TRUE_MASTERY_XP = 500000000;
 const STAR_COUNT = 15; // Reduced from 40 for better performance
 

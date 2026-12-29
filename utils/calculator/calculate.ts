@@ -23,7 +23,7 @@ import {
     DAILY_BOOST_SHARE,
     secondsWithDailyBoost,
 } from './dailyBoost';
-import { getLevelFromXp } from './level';
+import { getLevel } from '@/utils/common/calculations/xpCalculations';
 import { getPlunderSuccessChance } from './plundering';
 
 // Boost values follow https://idleclans.wiki/w/Boosts
@@ -145,7 +145,7 @@ export function calculateResults(
     const isTopTier = /^(Astronomical|Otherworldly)/.test(item.name);
     const isBar = skill === 'smithing' && item.category === 'Bars';
     const levelOf = (s: SkillType) =>
-        getLevelFromXp(playerSkillExperiences[s] || 0);
+        getLevel(playerSkillExperiences[s] || 0);
 
     // --- Gear: speed for timed tasks, XP for instant ones ---
     const gearBoost =

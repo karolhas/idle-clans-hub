@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
+import { useModalDismiss } from "@/hooks/useModalDismiss";
 import { useWikiContent } from "@/hooks/useWikiContent";
 import { getWikiPageUrl } from "@/utils/wiki/wikiPage";
 
@@ -14,30 +15,7 @@ export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
   const { content, error, isLoading } = useWikiContent(itemName);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        modalRef.current &&
-        !modalRef.current.contains(event.target as Node)
-      ) {
-        onClose();
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  useModalDismiss(modalRef, onClose, isOpen);
 
   // Scoped wiki styles injected here to avoid global CSS conflicts
   useEffect(() => {

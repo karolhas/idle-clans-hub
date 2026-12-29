@@ -1,5 +1,5 @@
 import { SkillItem } from '@/types/calculator.types';
-import { getLevelFromXp } from './level';
+import { getLevel } from '@/utils/common/calculations/xpCalculations';
 
 const GROUP_EFFORT_BONUS = 10;
 
@@ -16,7 +16,7 @@ export function getPlunderSuccessChance(
     const skills = Object.entries(item.successSkills ?? {});
     const progress = skills.length
         ? skills.reduce((sum, [skill, cap]) => {
-              const level = getLevelFromXp(skillExperiences[skill] || 0);
+              const level = getLevel(skillExperiences[skill] || 0);
               return sum + Math.min(level, cap) / cap;
           }, 0) / skills.length
         : 0;

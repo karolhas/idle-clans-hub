@@ -3,12 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
+import { getSearchPath, type SearchTab } from "@/utils/search/searchPath";
 import UnifiedSearch from "./UnifiedSearch";
-
-type SearchTab = "player" | "clan";
-
-const getResultPath = (tab: SearchTab, name: string) =>
-  `/${tab}/${encodeURIComponent(name)}`;
 
 export default function SearchInterface() {
   const router = useRouter();
@@ -25,7 +21,7 @@ export default function SearchInterface() {
   const linkedTab = searchParams.get("type") === "clan" ? "clan" : "player";
 
   useEffect(() => {
-    if (linkedName) router.replace(getResultPath(linkedTab, linkedName));
+    if (linkedName) router.replace(getSearchPath(linkedTab, linkedName));
   }, [linkedName, linkedTab, router]);
 
   const handleTabChange = (tab: SearchTab) => {
@@ -34,7 +30,7 @@ export default function SearchInterface() {
   };
 
   const handleSearch = (query: string) =>
-    router.push(getResultPath(activeTab, query));
+    router.push(getSearchPath(activeTab, query));
 
   return (
     <div className="w-full">

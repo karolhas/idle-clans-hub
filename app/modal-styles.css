@@ -47,58 +47,15 @@
 }
 
 /* =================================================================
-   STATISTICS SECTION STYLES
-   ================================================================= */
-
-.wiki-content .stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.wiki-content .stat-item {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 0.375rem;
-  padding: 0.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.wiki-content .stat-label {
-  font-weight: 500;
-  color: #94a3b8;
-}
-
-.wiki-content .stat-value {
-  font-weight: 600;
-  color: #2dd4bf;
-}
-
-/* =================================================================
    REQUIREMENTS SECTION STYLES
    ================================================================= */
 
-.wiki-content .requirements-section {
+.wiki-content .wiki-section {
   background: rgba(15, 23, 42, 0.4);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 0.5rem;
   padding: 1rem;
   margin-bottom: 1rem;
-}
-
-.wiki-content .requirements-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.wiki-content .requirement-item {
-  background: rgba(15, 23, 42, 0.6);
-  border-radius: 0.375rem;
-  padding: 0.5rem;
 }
 
 .wiki-content .requirement-label {
@@ -119,21 +76,7 @@
    COMBAT SECTION STYLES
    ================================================================= */
 
-.wiki-content .combat-section {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 0.5rem;
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
-
-.wiki-content .combat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.15rem;
-}
-
-.wiki-content .combat-item {
+.wiki-content .wiki-wave {
   background: rgba(15, 23, 42, 0.6);
   border-radius: 0.25rem;
   padding: 0.1rem;
@@ -141,50 +84,9 @@
   min-height: auto;
 }
 
-.wiki-content .combat-label {
-  font-size: 0.6rem;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.1rem;
-}
-
-.wiki-content .combat-value {
-  font-weight: 600;
-  color: #fbbf24;
-  font-size: 0.7rem;
-}
-
 /* =================================================================
    BONUSES SECTION STYLES
    ================================================================= */
-
-.wiki-content .bonuses-section {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 0.5rem;
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
-
-.wiki-content .bonuses-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.5rem;
-}
-
-.wiki-content .bonus-category {
-  background: rgba(15, 23, 42, 0.6);
-  border-radius: 0.375rem;
-  padding: 0.75rem;
-}
-
-.wiki-content .bonus-title {
-  font-weight: 600;
-  color: #fbbf24;
-  margin-bottom: 0.5rem;
-  text-align: center;
-}
 
 .wiki-content .bonus-grid {
   display: grid;
@@ -217,14 +119,6 @@
    DROPS SECTION STYLES
    ================================================================= */
 
-.wiki-content .drops-section {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 0.5rem;
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
-
 .wiki-content .drop-item {
   background: rgba(15, 23, 42, 0.6);
   border-radius: 0.375rem;
@@ -233,12 +127,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.wiki-content .drop-info {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .wiki-content .drop-name {
@@ -255,12 +143,6 @@
 /* =================================================================
    BLOODMOON MASSACRE DROP STYLING
    ================================================================= */
-
-.wiki-content .bloodmoon-quantity {
-  font-size: 0.75rem;
-  color: #94a3b8;
-  margin-top: 0.125rem;
-}
 
 .wiki-content .drop-rarity {
   font-weight: 600;
@@ -328,12 +210,4 @@
 
 .modal-open {
   overflow: hidden;
-}
-
-/* =================================================================
-   IMAGE ERROR HANDLING
-   ================================================================= */
-
-.image-error {
-  display: none;
 }

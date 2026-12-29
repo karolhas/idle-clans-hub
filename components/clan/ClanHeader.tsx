@@ -4,6 +4,7 @@ import { FaShieldAlt, FaUsers, FaHome } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { ClanData } from "@/types/clan.types";
 import { CLAN_HOUSE_TIERS } from "@/utils/gamedata/calculator-constants";
+import { getSearchPath } from "@/utils/search/searchPath";
 
 interface ClanHeaderProps {
   clanName: string;
@@ -32,7 +33,7 @@ export default function ClanHeader({
         <h2
           className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 cursor-pointer hover:opacity-80 transition-opacity flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-3"
           onClick={() => {
-            router.push(`/clan/${encodeURIComponent(clanName)}`);
+            router.push(getSearchPath("clan", clanName));
             onClose?.();
           }}
         >

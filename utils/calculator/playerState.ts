@@ -10,7 +10,7 @@ import {
     INITIAL_SKILL_BOOSTS,
     PERSONAL_HOUSE_TIERS,
 } from '@/utils/gamedata/calculator-constants';
-import { getLevelFromXp } from './level';
+import { getLevel } from '@/utils/common/calculations/xpCalculations';
 
 export const ALL_SKILLS: SkillType[] = [
     'crafting', 'mining', 'smithing', 'carpentry', 'farming',
@@ -40,7 +40,7 @@ export function scrollsFromBoost(boost: number): ScrollCounts | null {
 
 function buildSkillBoosts(player: Player): Record<SkillType, SkillBoosts> {
     return ALL_SKILLS.reduce((acc, skill) => {
-        const level = getLevelFromXp(player.skillExperiences?.[skill] || 0);
+        const level = getLevel(player.skillExperiences?.[skill] || 0);
         const tool =
             skill === 'enchanting' || level < 90
                 ? 'none'

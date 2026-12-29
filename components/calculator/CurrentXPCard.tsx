@@ -1,6 +1,7 @@
 "use client";
 
 import { useCalculator } from "./CalculatorContext";
+import { getLevel } from "@/utils/common/calculations/xpCalculations";
 import { LEVEL_TO_XP } from "@/utils/gamedata/calculator-constants";
 import { useState } from "react";
 
@@ -10,17 +11,7 @@ export default function CurrentXPCard() {
   const [showCustomXpInput, setShowCustomXpInput] = useState(false);
   const [customXp, setCustomXp] = useState("");
 
-  // Find current level based on XP
-  const getCurrentLevel = (exp: number): number => {
-    for (let level = 150; level >= 1; level--) {
-      if (exp >= LEVEL_TO_XP[level]) {
-        return level;
-      }
-    }
-    return 1;
-  };
-
-  const currentLevel = getCurrentLevel(currentExp);
+  const currentLevel = getLevel(currentExp);
 
   // Calculate XP required
   const targetXp = LEVEL_TO_XP[targetLevel] || 0;

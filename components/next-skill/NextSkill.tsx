@@ -5,12 +5,11 @@ import Image from "next/image";
 import { useSearchParams, usePathname } from "next/navigation";
 
 
-import { XP_TABLE } from "@/utils/common/constants/xpTable";
+import { MAX_LEVEL, XP_TABLE } from "@/utils/common/constants/xpTable";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
 import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
 
-const MAX_LEVEL = 120; // <-- use a constant instead of XP_TABLE.length
 
 type SkillRow = {
 

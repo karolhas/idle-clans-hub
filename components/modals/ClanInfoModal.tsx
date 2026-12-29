@@ -2,6 +2,7 @@
 
 import { FaTimes } from "react-icons/fa";
 import { useEffect, useRef } from "react";
+import { useModalDismiss } from "@/hooks/useModalDismiss";
 import { ClanData } from "@/types/clan.types";
 import ClanHeader from "@/components/clan/ClanHeader";
 import ClanMembersList from "@/components/clan/ClanMembersList";
@@ -26,31 +27,11 @@ export default function ClanInfoModal({
 }: ClanInfoModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
 
+  useModalDismiss(modalRef, onClose, isOpen);
+
   useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        modalRef.current &&
-        !modalRef.current.contains(event.target as Node)
-      ) {
-        onClose();
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    modalRef.current?.focus();
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+    if (isOpen) modalRef.current?.focus();
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

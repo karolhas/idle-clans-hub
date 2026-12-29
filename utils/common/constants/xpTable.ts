@@ -1,3 +1,5 @@
+export const MAX_LEVEL = 120;
+
 export const XP_TABLE: { [key: number]: number } = {
   1: 0,
   2: 75,
