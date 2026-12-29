@@ -7,6 +7,7 @@ export const UPGRADE_CATEGORIES = {
     "extraLoadouts",
     "offlineProgress",
     "toolbeltUpgrade",
+    "theTaskmaster",
   ],
   skilling: [
     "ancientWisdom",
@@ -30,7 +31,13 @@ export const UPGRADE_CATEGORIES = {
     "pickyEater",
     "ammo-saver",
     "teamwork",
-    "upgrade_bounty_hunter",
+    "upgrade_loadouts_combat",
+  ],
+  pets: [
+    "upgrade_pet_here_fishy_fishy",
+    "upgrade_pet_theyre_not_rocks_theyre_minerals",
+    "upgrade_pet_whos_a_good_boy",
+    "upgrade_pet_how_to_train_your_demon_pet",
   ],
   unlockedWithItems: [
     "arrowCrafter",
@@ -48,6 +55,8 @@ export const UPGRADE_CATEGORIES = {
     "upgrade_bloodmoon_helmet_upgrade",
     "upgrade_bloodmoon_preparation",
     "upgrade_skilling_ticket_boost",
+    "upgrade_principles_of_combat",
+    "questingTactics",
     "upgrade_bounty_hunter",
   ],
 };

@@ -92,6 +92,9 @@ export default function ClanPage() {
 
           BloodmoonMassacre:
             profile.fields?.bloodmoon_massacre?.score || 0,
+
+          ArcaneTowerHighestFloor:
+            profile.fields?.arcane_tower_highest_floor?.score || 0,
         };
 
         setClanPvmStats(pvmStats);
@@ -216,7 +219,7 @@ export default function ClanPage() {
               <div className="mt-8 space-y-8 animate-fade-in">
                 <div className="relative bg-white/5 p-6 md:p-8 rounded-2xl border-2 border-white/10 hover:border-teal-500/50 hover:shadow-teal-900/20 transition-all duration-300 group w-full shadow-2xl backdrop-blur-xl animate-fade-in">
                   <ClanHeader
-                    clanName={decodedClanName}
+                    clanName={clanData.clanName || decodedClanName}
                     memberCount={
                       clanData.memberlist?.length || 0
                     }
@@ -257,6 +260,9 @@ export default function ClanPage() {
                     <ClanUpgradesGrid
                       serializedUpgrades={
                         clanData.serializedUpgrades
+                      }
+                      repeatableUpgradeCounts={
+                        clanData.repeatableUpgradeCounts
                       }
                     />
                   )}

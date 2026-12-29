@@ -9,12 +9,14 @@ import { calculateBossStats } from "@/utils/bosses/calculations/bossStatsCalcula
 import { getBossColor } from "@/utils/bosses/calculations/bossColor";
 import { formatBossName } from "@/utils/bosses/formatters/bossNameFormatter";
 
+const ARCANE_TOWER_FLOORS = 50;
+
 interface PvmStatsDisplayProps {
   stats: PvmStats;
 }
 
 export default function PvmStatsDisplay({ stats }: PvmStatsDisplayProps) {
-  const { categorizedBosses, raidTotal, bossTotal, clanBossTotal, eliteBossTotal } =
+  const { categorizedBosses, raidTotal, bossTotal, clanBossTotal, eliteBossTotal, arcaneTowerFloor } =
     calculateBossStats(stats);
 
   const hasRaids = Object.keys(categorizedBosses.raids).length > 0;
@@ -25,7 +27,7 @@ export default function PvmStatsDisplay({ stats }: PvmStatsDisplayProps) {
   return (
     <div className="space-y-4">
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3">
         {raidTotal > 0 && (
           <div className="bg-gradient-to-r from-purple-900/20 to-purple-800/20 border border-purple-500/20 rounded-lg p-3 text-center">
             <div className="text-lg font-bold text-purple-300">{raidTotal.toLocaleString()}</div>
@@ -48,6 +50,15 @@ export default function PvmStatsDisplay({ stats }: PvmStatsDisplayProps) {
           <div className="bg-gradient-to-r from-emerald-900/20 to-emerald-800/20 border border-emerald-500/20 rounded-lg p-3 text-center">
             <div className="text-lg font-bold text-emerald-300">{bossTotal.toLocaleString()}</div>
             <div className="text-xs text-emerald-400">Boss Kills</div>
+          </div>
+        )}
+        {arcaneTowerFloor > 0 && (
+          <div className="bg-gradient-to-r from-sky-900/20 to-sky-800/20 border border-sky-500/20 rounded-lg p-3 text-center">
+            <div className="text-lg font-bold text-sky-300">
+              {arcaneTowerFloor}
+              <span className="text-sm font-normal text-sky-400">/{ARCANE_TOWER_FLOORS}</span>
+            </div>
+            <div className="text-xs text-sky-400">Highest Arcane Tower Floor</div>
           </div>
         )}
       </div>

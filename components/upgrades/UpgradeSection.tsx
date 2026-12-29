@@ -15,6 +15,8 @@ export function UpgradeSection({
   getImagePath,
   formatUpgradeName,
 }: UpgradeSectionProps) {
+  if (Object.keys(upgrades).length === 0) return null;
+
   return (
     <div>
       <h2 className="text-xl font-bold text-emerald-400 mb-4">{title}</h2>

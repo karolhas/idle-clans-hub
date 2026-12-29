@@ -23,9 +23,19 @@ import {
   FaUser,
   FaUsers,
   FaInfoCircle,
+  FaCalendarAlt,
+  FaHistory,
+  FaMedal,
+  FaUserTag,
   FaTrophy,
 } from "react-icons/fa";
 import { GiSwordsEmblem, GiAlarmClock, GiWoodAxe } from "react-icons/gi";
+import {
+  formatProfileDate,
+  formatRole,
+  formatTitle,
+  getPreviousNames,
+} from "@/utils/player/profileDetails";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
 
 const LEADERBOARD_CACHE_DURATION = 5 * 60 * 1000;
@@ -193,6 +203,15 @@ export default function SearchResults({
     });
   }
 
+  const title = formatTitle(player.equippedTitle);
+  const roles = player.roles ?? [];
+  const previousNames = getPreviousNames(player.previousNames, player.username);
+  const creationDate = formatProfileDate(player.creationDate);
+  const clanName = player.guildDisplayName || player.guildName || "No Clan";
+  const clanJoinDate = player.guildName
+    ? formatProfileDate(player.guildJoinDate)
+    : null;
+
   const tag = PLAYER_TAGS[player.username] ?? null;
 
   return (
@@ -233,7 +252,8 @@ export default function SearchResults({
                     e.stopPropagation();
                     router.push(
                       `/logs?mode=player&q=${encodeURIComponent(
-                        player.username,
+                        // Clan logs don't recognise names changed later
+                        player.userId || player.username,
                       )}`,
                     );
                   }}
@@ -246,6 +266,39 @@ export default function SearchResults({
               )}
             </p>
 
+            {previousNames.length > 0 && (
+              <p className="flex items-start mb-3 font-light text-gray-300">
+                <FaHistory className="mr-2 mt-1 flex-shrink-0 text-emerald-500" />
+                <span className="flex-shrink-0">Previous Names:</span>
+                <span className="text-white ml-2 font-semibold tracking-wide break-words min-w-0">
+                  {previousNames.join(", ")}
+                </span>
+              </p>
+            )}
+            {title && (
+              <p className="flex items-center mb-3 font-light text-gray-300">
+                <FaMedal className="mr-2 text-emerald-500" /> Title:
+                <span className="text-white ml-2 font-semibold tracking-wide">
+                  {title}
+                </span>
+              </p>
+            )}
+            {roles.length > 0 && (
+              <p className="flex items-start mb-3 font-light text-gray-300">
+                <FaUserTag className="mr-2 mt-1 flex-shrink-0 text-emerald-500" />
+                <span className="flex-shrink-0">Roles:</span>
+                <span className="ml-2 flex flex-wrap gap-1.5">
+                  {roles.map((role) => (
+                    <span
+                      key={role}
+                      className="text-xs px-2 py-1 rounded-md bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 font-semibold"
+                    >
+                      {formatRole(role)}
+                    </span>
+                  ))}
+                </span>
+              </p>
+            )}
             <p className="flex items-center mb-3 font-light text-gray-300">
               <FaGamepad className="mr-2 text-emerald-500" /> Game Mode:
               <span className="text-white ml-2 font-semibold tracking-wide">
@@ -274,6 +327,14 @@ export default function SearchResults({
                 )}
               </span>
             </p>
+            {creationDate && (
+              <p className="flex items-center mb-3 font-light text-gray-300">
+                <FaCalendarAlt className="mr-2 text-emerald-500" /> Created:
+                <span className="text-white ml-2 font-semibold tracking-wide">
+                  {creationDate}
+                </span>
+              </p>
+            )}
             <p className="flex items-center mb-3 font-light text-gray-300">
               <GiAlarmClock className="mr-2 text-emerald-500" /> Time Offline:
               <span className="text-white ml-2 font-semibold tracking-wide">
@@ -313,9 +374,17 @@ export default function SearchResults({
             <p className="flex items-center mb-3 font-light text-gray-300">
               <FaShieldAlt className="mr-2 text-emerald-500" /> Clan:
               <span className="text-white ml-2 font-semibold tracking-wide group-hover:text-emerald-300 transition-colors">
-                {player.guildName || "No Clan"}
+                {clanName}
               </span>
             </p>
+            {clanJoinDate && (
+              <p className="flex items-center mb-3 font-light text-gray-300">
+                <FaCalendarAlt className="mr-2 text-emerald-500" /> Joined:
+                <span className="text-white ml-2 font-semibold tracking-wide">
+                  {clanJoinDate}
+                </span>
+              </p>
+            )}
             <p className="flex items-center font-light text-gray-300">
               <FaUsers className="mr-2 text-emerald-500" /> Members:
               <span className="text-white ml-2 font-semibold tracking-wide group-hover:text-emerald-300 transition-colors">
@@ -396,7 +465,7 @@ export default function SearchResults({
       <ClanInfoModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        clanName={player.guildName || "No Clan"}
+        clanName={clanName}
         memberCount={memberCount}
         clanData={
           clanData || {

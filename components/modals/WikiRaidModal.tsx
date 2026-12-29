@@ -843,7 +843,7 @@ export function WikiRaidModal({ isOpen, onClose, raidName }: WikiRaidModalProps)
               <FaSkull className="w-5 h-5 text-teal-400" />
               <span className="text-slate-300 text-sm">Data from</span>
               <a
-                href="https://wiki.idleclans.com/index.php/Main_Page"
+                href="https://idleclans.wiki/w/Main_Page"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-teal-400 hover:text-teal-300 text-sm underline transition-colors"

@@ -14,6 +14,7 @@ export interface PvmStats {
   MalignantSpider: number;
   SkeletonWarrior: number;
   OtherworldlyGolem: number;
+  ArcaneTowerHighestFloor?: number;
 }
 
 export type BossCategory = "raids" | "bosses" | "clanBosses" | "eliteBosses";
@@ -31,4 +32,5 @@ export interface BossStatsResult {
   bossTotal: number;
   clanBossTotal: number;
   eliteBossTotal: number;
+  arcaneTowerFloor: number;
 }

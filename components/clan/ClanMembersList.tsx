@@ -101,7 +101,7 @@ export default function ClanMembersList({
                     className="cursor-pointer hover:text-emerald-400 transition-colors"
                     onClick={() => handleMemberClick(member.memberName)}
                   >
-                    {member.memberName}
+                    {member.memberDisplayName || member.memberName}
                   </span>
                   <span className="text-xs text-gray-500 ml-2 font-normal hidden sm:inline-block">
                     {getRankTitle(member.rank)}
