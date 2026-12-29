@@ -27,6 +27,51 @@ interface StatRowProps {
   colorClass: string;
 }
 
+function StatRow({
+  label,
+  icon: Icon,
+  strength,
+  accuracy,
+  defence,
+  colorClass,
+}: StatRowProps) {
+  return (
+    <div
+      className={`p-2 rounded-lg bg-white/5 border border-white/5 ${colorClass}`}
+    >
+      <div className="flex items-center gap-2 mb-2 text-xs font-bold opacity-90 border-b border-white/5 pb-1">
+        <Icon className="text-sm" /> {label}
+      </div>
+      <div className="grid grid-cols-3 gap-1.5">
+        <div className="flex flex-col items-center bg-black/20 rounded p-1">
+          <span className="text-[8px] uppercase tracking-wider opacity-60 mb-0.5 font-semibold">
+            Str
+          </span>
+          <span className="font-mono font-medium text-xs sm:text-sm">
+            {strength}
+          </span>
+        </div>
+        <div className="flex flex-col items-center bg-black/20 rounded p-1">
+          <span className="text-[8px] uppercase tracking-wider opacity-60 mb-0.5 font-semibold">
+            Acc
+          </span>
+          <span className="font-mono font-medium text-xs sm:text-sm">
+            {accuracy}
+          </span>
+        </div>
+        <div className="flex flex-col items-center bg-black/20 rounded p-1">
+          <span className="text-[8px] uppercase tracking-wider opacity-60 mb-0.5 font-semibold">
+            Def
+          </span>
+          <span className="font-mono font-medium text-xs sm:text-sm">
+            {defence}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function EquipmentDisplay({ equipment }: EquipmentDisplayProps) {
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
 
@@ -101,49 +146,6 @@ export default function EquipmentDisplay({ equipment }: EquipmentDisplayProps) {
       </div>
     );
   };
-
-  const StatRow = ({
-    label,
-    icon: Icon,
-    strength,
-    accuracy,
-    defence,
-    colorClass,
-  }: StatRowProps) => (
-    <div
-      className={`p-2 rounded-lg bg-white/5 border border-white/5 ${colorClass}`}
-    >
-      <div className="flex items-center gap-2 mb-2 text-xs font-bold opacity-90 border-b border-white/5 pb-1">
-        <Icon className="text-sm" /> {label}
-      </div>
-      <div className="grid grid-cols-3 gap-1.5">
-        <div className="flex flex-col items-center bg-black/20 rounded p-1">
-          <span className="text-[8px] uppercase tracking-wider opacity-60 mb-0.5 font-semibold">
-            Str
-          </span>
-          <span className="font-mono font-medium text-xs sm:text-sm">
-            {strength}
-          </span>
-        </div>
-        <div className="flex flex-col items-center bg-black/20 rounded p-1">
-          <span className="text-[8px] uppercase tracking-wider opacity-60 mb-0.5 font-semibold">
-            Acc
-          </span>
-          <span className="font-mono font-medium text-xs sm:text-sm">
-            {accuracy}
-          </span>
-        </div>
-        <div className="flex flex-col items-center bg-black/20 rounded p-1">
-          <span className="text-[8px] uppercase tracking-wider opacity-60 mb-0.5 font-semibold">
-            Def
-          </span>
-          <span className="font-mono font-medium text-xs sm:text-sm">
-            {defence}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div className="flex flex-col md:flex-row gap-6">

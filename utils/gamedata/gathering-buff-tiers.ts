@@ -44,31 +44,31 @@ function getUpgradeTiersFromMarket(upgradeName: string): UpgradeTierInfo[] {
 }
 
 // The Fisherman Tiers
-export const THE_FISHERMAN_TIERS: UpgradeTierInfo[] =
+const THE_FISHERMAN_TIERS: UpgradeTierInfo[] =
     getUpgradeTiersFromMarket('The fisherman');
 
 // Power Forager Tiers
-export const POWER_FORAGER_TIERS: UpgradeTierInfo[] =
+const POWER_FORAGER_TIERS: UpgradeTierInfo[] =
     getUpgradeTiersFromMarket('Power forager');
 
 // The Lumberjack Tiers
-export const THE_LUMBERJACK_TIERS: UpgradeTierInfo[] =
+const THE_LUMBERJACK_TIERS: UpgradeTierInfo[] =
     getUpgradeTiersFromMarket('The lumberjack');
 
 // Efficient Fisherman Tiers
-export const EFFICIENT_FISHERMAN_TIERS: UpgradeTierInfo[] =
+const EFFICIENT_FISHERMAN_TIERS: UpgradeTierInfo[] =
     getUpgradeTiersFromMarket('Most efficient fisherman');
 
 // Farming Trickery Tiers
-export const FARMING_TRICKERY_TIERS: UpgradeTierInfo[] =
+const FARMING_TRICKERY_TIERS: UpgradeTierInfo[] =
     getUpgradeTiersFromMarket('Farming trickery');
 
 // Smelting Magic Tiers
-export const SMELTING_MAGIC_TIERS: UpgradeTierInfo[] =
+const SMELTING_MAGIC_TIERS: UpgradeTierInfo[] =
     getUpgradeTiersFromMarket('Smelting magic');
 
 // Plank Bargain Tiers
-export const PLANK_BARGAIN_TIERS: UpgradeTierInfo[] =
+const PLANK_BARGAIN_TIERS: UpgradeTierInfo[] =
     getUpgradeTiersFromMarket('Plank bargain');
 
 // Map for easier lookup

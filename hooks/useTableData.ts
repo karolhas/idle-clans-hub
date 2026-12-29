@@ -95,15 +95,14 @@ export function useTableData<T>(items: T[], config: UseTableDataConfig<T>) {
   const end = start + pageSize;
   const pageItems = filteredItems.slice(start, end);
 
-  // Reset page when query changes
-  useMemo(() => {
-    if (page !== 1) setPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  const changeQuery = (newQuery: string) => {
+    setQuery(newQuery);
+    setPage(1);
+  };
 
   return {
     query,
-    setQuery,
+    setQuery: changeQuery,
     page: currentPage,
     setPage,
     sort,

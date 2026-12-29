@@ -1,17 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useCallback } from "react";
-import { fetchLatestMarketPrices, fetchItemComprehensive } from "@/lib/api/market";
+import { useMemo } from "react";
+import { fetchLatestMarketPrices } from "@/lib/api/market";
 import {
     computeGameSell,
     getIndexedItem,
     getItemsIndex,
-    findVolumeAtLowest,
     getNegotiationPotionId,
 } from "@/utils/market";
 import type {
-    ItemComprehensive,
     LatestPriceEntry,
     ProfitableRow,
     UnderpricedRow,
@@ -26,10 +24,6 @@ interface UseMarketPricesQueryResult {
     profitable: ProfitableRow[];
     underpriced: UnderpricedRow[];
     refresh: () => void;
-    fetchVolumeFor: (itemId: number) => Promise<{
-        volumeAtLowest: number | null;
-        details: ItemComprehensive | null;
-    }>;
     autoPotionCost: number;
 }
 
@@ -115,25 +109,12 @@ export function useMarketPricesQuery(
         return { profitable: profitableRows, underpriced: underpricedRows };
     }, [latest, clan10, potion5]);
 
-    const fetchVolumeFor = useCallback(async (itemId: number) => {
-        let data: ItemComprehensive | null = null;
-        try {
-            data = await fetchItemComprehensive(itemId);
-        } catch (err) {
-            console.error("Error fetching volume for item", itemId, err);
-            return { volumeAtLowest: null, details: null };
-        }
-        const volumeAtLowest = findVolumeAtLowest(data?.lowestPrices);
-        return { volumeAtLowest, details: data };
-    }, []);
-
     return {
         loading: isFetching,
         error: error?.message ?? null,
         profitable,
         underpriced,
         refresh: refetch,
-        fetchVolumeFor,
         autoPotionCost,
     };
 }

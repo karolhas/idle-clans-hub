@@ -531,9 +531,3 @@ export const CRAFTING_ITEMS: SkillItem[] = [
         ingredients: { 'Otherworldly Gemstone': 3 },
     },
 ];
-
-// Map of skills to their items
-export const SKILL_ITEMS_MAP: Record<string, SkillItem[]> = {
-    crafting: CRAFTING_ITEMS,
-    // Add other skills as they are implemented
-};

@@ -24,7 +24,6 @@ jest.mock("@/lib/store/searchStore", () => ({
     useSearchStore: jest.fn(() => ({
         playerSearchQuery: "",
         clanSearchQuery: "",
-        latestPlayerLookup: null,
         setPlayerSearchQuery: jest.fn(),
         setClanSearchQuery: jest.fn(),
     })),

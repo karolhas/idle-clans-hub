@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes, FaSkull, FaTrophy, FaShieldAlt, FaHeart, FaCoins, FaStar, FaMapMarkerAlt, FaKey, FaClock, FaCrosshairs, FaExclamationTriangle, FaBolt, FaDumbbell, FaMagic } from "react-icons/fa";
+import { FaTimes, FaSkull, FaTrophy, FaShieldAlt, FaHeart, FaCoins, FaClock, FaCrosshairs, FaExclamationTriangle, FaBolt } from "react-icons/fa";
 import Image from "next/image";
-import { getClanBossData, getAttackStyleName, getWeaknessName, ProcessedBossData } from "../../utils/bosses/bossData";
+import { getClanBossData } from "../../utils/bosses/bossData";
+import { getBossStats, type BossStats } from "../../utils/bosses/bossStats";
 
 interface WikiClanBossModalProps {
   isOpen: boolean;
@@ -10,58 +11,20 @@ interface WikiClanBossModalProps {
   bossName: string;
 }
 
-interface BossStats {
-  hp?: string;
-  xp?: string;
-  location?: string;
-  level?: string;
-  keyRequired?: string;
-  attackInterval?: string;
-  attackStyle?: string;
-  weakness?: string;
-  maxHit?: string;
-  attackLevel?: string;
-  strengthLevel?: string;
-  defenceLevel?: string;
-  magicLevel?: string;
-  archeryLevel?: string;
-  meleeStrength?: string;
-  meleeAccuracy?: string;
-  meleeDefence?: string;
-  archeryStrength?: string;
-  archeryAccuracy?: string;
-  archeryDefence?: string;
-  magicStrength?: string;
-  magicAccuracy?: string;
-  magicDefence?: string;
-}
-
 interface BossDrop {
   item: string;
   quantity?: string;
   rarity?: string;
-  dropRate?: string;
-  conditions?: string;
-  additionalInfo?: string[];
-}
-
-interface ClanRequirements {
-  normal: Record<string, number>;
-  ironman: Record<string, number>;
 }
 
 export function WikiClanBossModal({ isOpen, onClose, bossName }: WikiClanBossModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [bossStats, setBossStats] = useState<BossStats>({});
-  const [bossDrops, setBossDrops] = useState<BossDrop[]>([]);
-  const [clanRequirements, setClanRequirements] = useState<ClanRequirements | null>(null);
-  const [bossData, setBossData] = useState<ProcessedBossData | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
+  const bossData = getClanBossData(bossName);
+  const bossStats: BossStats = bossData ? getBossStats(bossData) : {};
+  const bossDrops: BossDrop[] = (bossData?.drops ?? []).map(
+    ({ item, quantity, chance }) => ({ item, quantity, rarity: chance })
+  );
+  const clanRequirements = bossData?.requirements ?? null;
 
   useEffect(() => {
     if (isOpen) {
@@ -74,64 +37,6 @@ export function WikiClanBossModal({ isOpen, onClose, bossName }: WikiClanBossMod
       document.body.classList.remove('modal-open');
     };
   }, [isOpen]);
-
-  // Load clan boss data from local JSON
-  useEffect(() => {
-    if (isOpen && bossName) {
-      const data = getClanBossData(bossName);
-      setBossData(data);
-
-      if (data) {
-        // Convert boss data to the expected BossStats format
-        const stats: BossStats = {
-          hp: data.health.toString(),
-          attackInterval: data.attackInterval.toString(),
-          attackStyle: getAttackStyleName(data.attackStyle),
-          weakness: getWeaknessName(data.weakness),
-          maxHit: data.maxHit.toString(),
-          attackLevel: data.combatLevels.attack.toString(),
-          strengthLevel: data.combatLevels.strength.toString(),
-          defenceLevel: data.combatLevels.defence.toString(),
-          magicLevel: data.combatLevels.magic.toString(),
-          archeryLevel: data.combatLevels.archery.toString(),
-          meleeStrength: data.bonuses.melee.strength.toString(),
-          meleeAccuracy: data.bonuses.melee.accuracy.toString(),
-          meleeDefence: data.bonuses.melee.defence.toString(),
-          archeryStrength: data.bonuses.archery.strength.toString(),
-          archeryAccuracy: data.bonuses.archery.accuracy.toString(),
-          archeryDefence: data.bonuses.archery.defence.toString(),
-          magicStrength: data.bonuses.magic.strength.toString(),
-          magicAccuracy: data.bonuses.magic.accuracy.toString(),
-          magicDefence: data.bonuses.magic.defence.toString(),
-        };
-        setBossStats(stats);
-
-        // Process requirements data
-        setClanRequirements(data.requirements ?? null);
-
-        const drops: BossDrop[] = data.drops.map((dropItem) => ({
-          item: dropItem.item,
-          quantity: dropItem.quantity,
-          rarity: dropItem.chance,
-          dropRate: dropItem.chance,
-        }));
-        setBossDrops(drops);
-      } else {
-        setBossStats({});
-        setBossDrops([]);
-        setClanRequirements(null);
-      }
-    }
-  }, [isOpen, bossName]);
-
-  // Helper function to get item name from ID
-  function getItemName(itemId: number): string {
-    // This is a simplified version - in a real implementation you'd have an item database
-    // For now, just return the ID as a string
-    return `Item ${itemId}`;
-  }
-
-  // Helper function to get item name from ID
 
   // Helper function to get item image path
   function getItemImagePath(itemName: string): string {
@@ -164,8 +69,6 @@ export function WikiClanBossModal({ isOpen, onClose, bossName }: WikiClanBossMod
     
     return `/gameimages/${otherMappings[cleanName] || fruitSeedMappings[cleanName] || pageMappings[cleanName] || cleanName}.png`;
   }
-
-  if (!mounted) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={onClose}>

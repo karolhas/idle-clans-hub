@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes, FaSkull, FaTrophy, FaShieldAlt, FaHeart, FaCoins, FaStar, FaMapMarkerAlt, FaKey, FaClock, FaCrosshairs, FaExclamationTriangle, FaBolt, FaDumbbell, FaMagic, FaChevronDown } from "react-icons/fa";
+import { FaTimes, FaSkull, FaTrophy, FaShieldAlt, FaHeart, FaCoins, FaStar, FaKey, FaClock, FaCrosshairs, FaExclamationTriangle, FaBolt, FaChevronDown } from "react-icons/fa";
 import Image from "next/image";
-import { getBossData, getAttackStyleName, getWeaknessName, ProcessedBossData } from "../../utils/bosses/bossData";
+import { getBossData } from "../../utils/bosses/bossData";
+import { getBossStats, type BossStats } from "../../utils/bosses/bossStats";
 
 interface WikiBossModalProps {
   isOpen: boolean;
@@ -10,55 +11,20 @@ interface WikiBossModalProps {
   bossName: string;
 }
 
-interface BossStats {
-  hp?: string;
-  xp?: string;
-  location?: string;
-  level?: string;
-  keyRequired?: string;
-  attackInterval?: string;
-  attackStyle?: string;
-  weakness?: string;
-  maxHit?: string;
-  attackLevel?: string;
-  strengthLevel?: string;
-  defenceLevel?: string;
-  magicLevel?: string;
-  archeryLevel?: string;
-  meleeStrength?: string;
-  meleeAccuracy?: string;
-  meleeDefence?: string;
-  archeryStrength?: string;
-  archeryAccuracy?: string;
-  archeryDefence?: string;
-  magicStrength?: string;
-  magicAccuracy?: string;
-  magicDefence?: string;
-}
-
 interface BossDrop {
   item: string;
   quantity?: string;
   rarity?: string;
-  dropRate?: string;
-  conditions?: string;
-  additionalInfo?: string[];
 }
 
 export function WikiBossModal({ isOpen, onClose, bossName }: WikiBossModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [bossStats, setBossStats] = useState<BossStats>({});
-  const [bossDrops, setBossDrops] = useState<BossDrop[]>([]);
-  const [bossData, setBossData] = useState<ProcessedBossData | null>(null);
+  const bossData = getBossData(bossName);
+  const bossStats: BossStats = bossData ? getBossStats(bossData) : {};
+  const bossDrops: BossDrop[] = (bossData?.drops ?? []).map(
+    ({ item, quantity, chance }) => ({ item, quantity, rarity: chance })
+  );
   const [expandedDrops, setExpandedDrops] = useState<Set<number>>(new Set());
-
-  // Helper function to parse rarity percentage
-  const parseRarityPercentage = (rarity: string | undefined): number => {
-    if (!rarity) return 0;
-    const match = rarity.match(/(\d+(?:\.\d+)?)/);
-    return match ? parseFloat(match[1]) : 0;
-  };
 
   // Helper function to check if drop should be collapsed by default
   const shouldCollapseDrop = (drop: BossDrop, index: number): boolean => {
@@ -74,22 +40,6 @@ export function WikiBossModal({ isOpen, onClose, bossName }: WikiBossModalProps)
     return true;
   };
 
-  // Toggle drop expansion
-  const toggleDropExpansion = (index: number) => {
-    const newExpanded = new Set(expandedDrops);
-    if (newExpanded.has(index)) {
-      newExpanded.delete(index);
-    } else {
-      newExpanded.add(index);
-    }
-    setExpandedDrops(newExpanded);
-  };
-
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
-
   useEffect(() => {
     if (isOpen) {
       document.body.classList.add('modal-open');
@@ -101,61 +51,6 @@ export function WikiBossModal({ isOpen, onClose, bossName }: WikiBossModalProps)
       document.body.classList.remove('modal-open');
     };
   }, [isOpen]);
-
-  // Load boss data from local JSON
-  useEffect(() => {
-    if (isOpen && bossName) {
-      const data = getBossData(bossName);
-      setBossData(data);
-
-      if (data) {
-        // Convert boss data to the expected BossStats format
-        const stats: BossStats = {
-          hp: data.health.toString(),
-          keyRequired: data.keyRequired,
-          attackInterval: data.attackInterval.toString(),
-          attackStyle: getAttackStyleName(data.attackStyle),
-          weakness: getWeaknessName(data.weakness),
-          maxHit: data.maxHit.toString(),
-          attackLevel: data.combatLevels.attack.toString(),
-          strengthLevel: data.combatLevels.strength.toString(),
-          defenceLevel: data.combatLevels.defence.toString(),
-          magicLevel: data.combatLevels.magic.toString(),
-          archeryLevel: data.combatLevels.archery.toString(),
-          meleeStrength: data.bonuses.melee.strength.toString(),
-          meleeAccuracy: data.bonuses.melee.accuracy.toString(),
-          meleeDefence: data.bonuses.melee.defence.toString(),
-          archeryStrength: data.bonuses.archery.strength.toString(),
-          archeryAccuracy: data.bonuses.archery.accuracy.toString(),
-          archeryDefence: data.bonuses.archery.defence.toString(),
-          magicStrength: data.bonuses.magic.strength.toString(),
-          magicAccuracy: data.bonuses.magic.accuracy.toString(),
-          magicDefence: data.bonuses.magic.defence.toString(),
-        };
-        setBossStats(stats);
-
-        const drops: BossDrop[] = data.drops.map((dropItem) => ({
-          item: dropItem.item,
-          quantity: dropItem.quantity,
-          rarity: dropItem.chance,
-          dropRate: dropItem.chance,
-        }));
-        setBossDrops(drops);
-      } else {
-        setBossStats({});
-        setBossDrops([]);
-      }
-    }
-  }, [isOpen, bossName]);
-
-  // Helper function to get item name from ID
-  function getItemName(itemId: number): string {
-    // This is a simplified version - in a real implementation you'd have an item database
-    // For now, just return the ID as a string
-    return `Item ${itemId}`;
-  }
-
-  // Helper function to get item image path
 
   // Helper function to get item image path
   function getItemImagePath(itemName: string): string {
@@ -188,8 +83,6 @@ export function WikiBossModal({ isOpen, onClose, bossName }: WikiBossModalProps)
     
     return `/gameimages/${otherMappings[cleanName] || fruitSeedMappings[cleanName] || pageMappings[cleanName] || cleanName}.png`;
   }
-
-  if (!mounted) return null;
 
   if (!bossData) {
     return createPortal(
@@ -287,24 +180,6 @@ export function WikiBossModal({ isOpen, onClose, bossName }: WikiBossModalProps)
                           <span className="text-sm text-slate-300">Health</span>
                         </div>
                         <span className="text-teal-400 font-bold">{bossStats.hp}</span>
-                      </div>
-                    )}
-                    {bossStats.xp && (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <FaCoins className="w-4 h-4 text-teal-400" />
-                          <span className="text-sm text-slate-300">XP</span>
-                        </div>
-                        <span className="text-teal-400 font-bold">{bossStats.xp}</span>
-                      </div>
-                    )}
-                    {bossStats.location && (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <FaMapMarkerAlt className="w-4 h-4 text-blue-400" />
-                          <span className="text-sm text-slate-300">Location</span>
-                        </div>
-                        <span className="text-teal-400 font-bold">{bossStats.location}</span>
                       </div>
                     )}
                     {bossStats.keyRequired && (

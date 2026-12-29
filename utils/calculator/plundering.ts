@@ -1,7 +1,7 @@
 import { SkillItem } from '@/types/calculator.types';
 import { getLevelFromXp } from './level';
 
-export const GROUP_EFFORT_BONUS = 10;
+const GROUP_EFFORT_BONUS = 10;
 
 /**
  * Chance in % that a plunder succeeds. Every listed skill fills an equal share

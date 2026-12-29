@@ -1,7 +1,7 @@
 import { SkillItem } from '@/types/calculator.types';
 
 // Fish category
-export const FISH_ITEMS: SkillItem[] = [
+const FISH_ITEMS: SkillItem[] = [
     {
         name: 'Piranha',
         level: 1,
@@ -135,7 +135,7 @@ export const FISH_ITEMS: SkillItem[] = [
 ];
 
 // Meat category
-export const MEAT_ITEMS: SkillItem[] = [
+const MEAT_ITEMS: SkillItem[] = [
     {
         name: 'Meat',
         level: 10,
@@ -189,7 +189,7 @@ export const MEAT_ITEMS: SkillItem[] = [
 ];
 
 // Dishes category
-export const DISHES_ITEMS: SkillItem[] = [
+const DISHES_ITEMS: SkillItem[] = [
     {
         name: 'Potato Soup',
         level: 15,

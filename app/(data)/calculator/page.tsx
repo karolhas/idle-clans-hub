@@ -1,14 +1,33 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { FaCalculator, FaSearch, FaTimes } from "react-icons/fa";
 import { fetchPlayerProfile, fetchClanByName } from "@/lib/api/apiService";
 import { parseClanSkills } from "@/utils/parseClanSkills";
 import { Player } from "@/types/player.types";
 import type { PlayerClan } from "@/types/player.types";
 import Calculator from "@/components/calculator/Calculator";
-import { useSearchStore } from "@/lib/store/searchStore";
 import { useQueryClient } from "@tanstack/react-query";
+
+const USERNAME_KEY = "idleclans_calculator_username";
+const USERNAME_MAX_AGE = 5 * 60 * 1000;
+
+function readSavedUsername(): string | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(USERNAME_KEY) ?? "null");
+    if (
+      typeof saved?.value === "string" &&
+      Date.now() - saved.timestamp < USERNAME_MAX_AGE
+    ) {
+      return saved.value;
+    }
+  } catch {
+    // broken data is removed below
+  }
+  localStorage.removeItem(USERNAME_KEY);
+  return null;
+}
 
 export default function CalculatorPage() {
   const [username, setUsername] = useState("");
@@ -16,37 +35,6 @@ export default function CalculatorPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
-  const { latestPlayerLookup } = useSearchStore();
-
-  useEffect(() => {
-    let shouldFetch = false;
-
-    if (latestPlayerLookup?.username) {
-      setUsername(latestPlayerLookup.username);
-      shouldFetch = true;
-    }
-
-    const saved = localStorage.getItem("idleclans_calculator_username");
-    if (saved) {
-      try {
-        const { value, timestamp } = JSON.parse(saved);
-        if (Date.now() - timestamp < 5 * 60 * 1000) {
-          setUsername(value);
-          shouldFetch = true;
-        } else {
-          localStorage.removeItem("idleclans_calculator_username");
-        }
-      } catch {
-        // fallback for legacy string format (no timestamp)
-        setUsername(saved);
-        shouldFetch = true;
-      }
-    }
-
-    if (shouldFetch) {
-      setTimeout(() => fetchProfile(), 100);
-    }
-  }, []);
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
@@ -57,7 +45,7 @@ export default function CalculatorPage() {
       }
       debounceTimeout.current = setTimeout(() => {
         localStorage.setItem(
-          "idleclans_calculator_username",
+          USERNAME_KEY,
           JSON.stringify({ value: username, timestamp: Date.now() })
         );
       }, 500);
@@ -71,19 +59,20 @@ export default function CalculatorPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await fetchProfile();
+    await fetchProfile(username);
   };
 
-  const fetchProfile = async () => {
-    if (!username.trim()) return;
+  const fetchProfile = async (nameInput: string) => {
+    const name = nameInput.trim();
+    if (!name) return;
 
     setLoading(true);
     setError(null);
 
     try {
       const player = await queryClient.fetchQuery({
-        queryKey: ["player", username],
-        queryFn: () => fetchPlayerProfile(username),
+        queryKey: ["player", name],
+        queryFn: () => fetchPlayerProfile(name),
         staleTime: 5 * 60 * 1000,
       });
 
@@ -115,6 +104,15 @@ export default function CalculatorPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const savedName = readSavedUsername();
+    if (!savedName) return;
+    // Saved data can only be read in the browser, after the first render
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUsername(savedName);
+    fetchProfile(savedName);
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#031111] py-12">
@@ -195,9 +193,9 @@ export default function CalculatorPage() {
           <h2 className="text-base font-semibold text-emerald-400 mb-2">About the XP Calculator</h2>
           <p className="text-gray-400 text-sm leading-relaxed">
             The XP Calculator helps you plan your skill progression in Idle Clans. Enter your username to load your current skill levels from the game, then select any skill to see exactly how many actions and resources you need to reach your target level. Calculations account for your current XP so results are always accurate to where you are right now. For tips on using this tool effectively, read our{' '}
-            <a href="/guides/how-to-use-xp-calculator" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
+            <Link href="/guides/how-to-use-xp-calculator" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
               XP Calculator guide
-            </a>.
+            </Link>.
           </p>
         </div>
 

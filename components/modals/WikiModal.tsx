@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
 import { useWikiContent } from "@/hooks/useWikiContent";
@@ -13,12 +13,6 @@ interface WikiModalProps {
 export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
   const { content, error, isLoading } = useWikiContent(itemName);
   const modalRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -246,7 +240,7 @@ export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
     };
   }, []);
 
-  if (!isOpen || !mounted) return null;
+  if (!isOpen) return null;
 
   let modalContent = null;
 

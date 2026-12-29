@@ -2,12 +2,11 @@
 
 import { useCalculator } from "./CalculatorContext";
 import { LEVEL_TO_XP } from "@/utils/gamedata/calculator-constants";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 export default function CurrentXPCard() {
   const { state, setTargetLevel, setCurrentExp } = useCalculator();
   const { currentExp, targetLevel, playerSkillExperiences } = state;
-  const [apiCurrentLevel, setApiCurrentLevel] = useState<number>(1);
   const [showCustomXpInput, setShowCustomXpInput] = useState(false);
   const [customXp, setCustomXp] = useState("");
 
@@ -22,11 +21,6 @@ export default function CurrentXPCard() {
   };
 
   const currentLevel = getCurrentLevel(currentExp);
-
-  // Store initial API values when component mounts
-  useEffect(() => {
-    setApiCurrentLevel(getCurrentLevel(currentExp));
-  }, [currentExp]);
 
   // Calculate XP required
   const targetXp = LEVEL_TO_XP[targetLevel] || 0;
@@ -62,7 +56,6 @@ export default function CurrentXPCard() {
     const currentSkill = state.currentSkill;
     const apiXp = playerSkillExperiences[currentSkill] || 0;
     setCurrentExp(apiXp);
-    setApiCurrentLevel(getCurrentLevel(apiXp));
   };
 
   return (
@@ -87,8 +80,8 @@ export default function CurrentXPCard() {
               onChange={(e) => handleCurrentLevelChange(Number(e.target.value))}
               className="w-full px-3 py-2.5 bg-black/90 border custom-scrollbar border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
             >
-              <option value={apiCurrentLevel}>
-                Current Level - {apiCurrentLevel}
+              <option value={currentLevel}>
+                Current Level - {currentLevel}
               </option>
               {Array.from({ length: 120 }, (_, i) => i + 1).map((level) => (
                 <option key={level} value={level}>

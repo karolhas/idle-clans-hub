@@ -12,7 +12,7 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 function mockIsAxiosError(): void {
     const ax = mockedAxios as { isAxiosError: (payload: unknown) => payload is AxiosError };
-    ax.isAxiosError = jest.fn((payload: unknown): payload is AxiosError => true) as unknown as (
+    ax.isAxiosError = jest.fn(() => true) as unknown as (
         payload: unknown
     ) => payload is AxiosError;
 }

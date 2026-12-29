@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes, FaSkull, FaTrophy, FaShieldAlt, FaHeart, FaCoins, FaStar, FaMapMarkerAlt, FaKey, FaClock, FaCrosshairs, FaExclamationTriangle, FaBolt, FaDumbbell, FaMagic, FaUsers, FaCrown, FaWaveSquare, FaCheckCircle, FaInfoCircle, FaChevronDown } from "react-icons/fa";
+import { FaTimes, FaSkull, FaTrophy, FaShieldAlt, FaHeart, FaCoins, FaStar, FaClock, FaCrosshairs, FaExclamationTriangle, FaUsers, FaCrown, FaWaveSquare, FaCheckCircle, FaInfoCircle, FaChevronDown } from "react-icons/fa";
 import Image from "next/image";
 import { getRaidData } from "../../utils/bosses/bossData";
 
@@ -10,38 +10,10 @@ interface WikiRaidModalProps {
   raidName: string;
 }
 
-interface RaidStats {
-  hp?: string;
-  xp?: string;
-  location?: string;
-  level?: string;
-  attackInterval?: string;
-  attackStyle?: string;
-  weakness?: string;
-  maxHit?: string;
-  attackLevel?: string;
-  strengthLevel?: string;
-  defenceLevel?: string;
-  magicLevel?: string;
-  archeryLevel?: string;
-  meleeStrength?: string;
-  meleeAccuracy?: string;
-  meleeDefence?: string;
-  archeryStrength?: string;
-  archeryAccuracy?: string;
-  archeryDefence?: string;
-  magicStrength?: string;
-  magicAccuracy?: string;
-  magicDefence?: string;
-}
-
 interface RaidDrop {
   item: string;
   quantity?: string;
   rarity?: string;
-  dropRate?: string;
-  conditions?: string;
-  additionalInfo?: string[];
 }
 
 interface RaidData {
@@ -98,17 +70,12 @@ interface RaidData {
 
 export function WikiRaidModal({ isOpen, onClose, raidName }: WikiRaidModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [raidStats, setRaidStats] = useState<RaidStats>({});
-  const [raidDrops, setRaidDrops] = useState<RaidDrop[]>([]);
-  const [raidRequirements, setRaidRequirements] = useState<{normal: Record<string, any>, ironman: Record<string, any>} | null>(null);
-  const [raidData, setRaidData] = useState<RaidData | null>(null);
+  const raidData = getRaidData(raidName) as unknown as RaidData | null;
+  const raidRequirements = raidData?.requirements ?? null;
+  const raidDrops: RaidDrop[] = (raidData?.drops ?? []).map(
+    ({ item, quantity, chance }) => ({ item, quantity, rarity: chance })
+  );
   const [expandedDrops, setExpandedDrops] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -121,35 +88,6 @@ export function WikiRaidModal({ isOpen, onClose, raidName }: WikiRaidModalProps)
       document.body.classList.remove('modal-open');
     };
   }, [isOpen]);
-
-  // Load raid data from local JSON
-  useEffect(() => {
-    if (isOpen && raidName) {
-      const rawData = getRaidData(raidName);
-
-      if (rawData) {
-        if (rawData.requirements) {
-          setRaidRequirements(rawData.requirements);
-        }
-
-        const drops: RaidDrop[] = (rawData.drops ?? []).map((dropItem) => ({
-          item: dropItem.item,
-          quantity: dropItem.quantity,
-          rarity: dropItem.chance,
-          dropRate: dropItem.chance,
-        }));
-        setRaidDrops(drops);
-        setRaidData(rawData as unknown as RaidData);
-      } else {
-        setRaidData(null);
-        setRaidStats({});
-        setRaidDrops([]);
-        setRaidRequirements(null);
-      }
-    }
-  }, [isOpen, raidName]);
-
-  // Helper function to get boss display name
 
   // Helper function to get boss display name
   function getBossDisplayName(bossKey: string): string {
@@ -309,8 +247,6 @@ export function WikiRaidModal({ isOpen, onClose, raidName }: WikiRaidModalProps)
     // Hide all other drops by default
     return 'other';
   };
-
-  if (!mounted) return null;
 
   return createPortal(
     <div className="fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center z-[9999] p-4 animate-in fade-in duration-200" onClick={onClose}>

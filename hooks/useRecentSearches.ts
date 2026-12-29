@@ -32,6 +32,8 @@ export function useRecentSearches(
             try {
                 const parsed: unknown = JSON.parse(saved);
                 if (!isStringArray(parsed)) throw new Error("Unexpected format");
+                // Saved data can only be read in the browser, after the first render
+                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setSearches(parsed);
             } catch {
                 localStorage.removeItem(key);

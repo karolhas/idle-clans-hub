@@ -27,7 +27,7 @@ import { getLevelFromXp } from './level';
 import { getPlunderSuccessChance } from './plundering';
 
 // Boost values follow https://idleclans.wiki/w/Boosts
-export const MAX_SPEED_BOOST = 80;
+const MAX_SPEED_BOOST = 80;
 const GATHERERS_SPEED = 5;
 const TROWEL_SPEED = 5;
 const CHISEL_XP = 10;

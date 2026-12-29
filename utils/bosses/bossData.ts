@@ -1,6 +1,6 @@
-const bossesData = require('./bosses.json');
-const clanBossesData = require('./clan_bosses.json');
-const raidsData = require('./raids.json');
+import bossesData from './bosses.json';
+import clanBossesData from './clan_bosses.json';
+import raidsData from './raids.json';
 
 export interface ProcessedBossData {
   name: string;

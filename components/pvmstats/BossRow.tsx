@@ -75,7 +75,7 @@ export function BossRow({
                 </div>
             </div>
 
-            {selectedBoss && !isClanBoss && (
+            {selectedBoss && !isClanBoss && !isRaid && (
                 <WikiBossModal
                     isOpen={!!selectedBoss}
                     onClose={handleCloseWiki}

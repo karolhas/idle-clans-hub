@@ -1,5 +1,5 @@
 import { getAllItems } from '@/utils/gamedata/items';
-import type { IndexedItem, PriceLevel } from '@/types/market.types';
+import type { IndexedItem } from '@/types/market.types';
 
 let cachedIndex: Map<number, IndexedItem> | null = null;
 
@@ -28,12 +28,4 @@ export const computeGameSell = (
 ): number => {
   const multiplier = 1 + (clan10 ? 0.1 : 0) + (potion5 ? 0.05 : 0);
   return Math.floor(baseValue * multiplier);
-};
-
-export const findVolumeAtLowest = (levels?: PriceLevel[]): number | null => {
-  if (!levels || levels.length === 0) return null;
-  // Assume first entry is the lowest price
-  const first = levels[0];
-  if (typeof first?.volume === 'number') return first.volume;
-  return null;
 };

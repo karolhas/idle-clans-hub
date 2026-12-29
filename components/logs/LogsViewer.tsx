@@ -1,8 +1,12 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { fetchClanLogs, fetchPlayerProfile } from "@/lib/api/apiService";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  MAX_LOGS,
+  useLogsQuery,
+  type LogsMode,
+} from "@/hooks/queries/useLogsQuery";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
 import type { ClanLog } from "@/types/clan.types";
 import {
@@ -16,111 +20,55 @@ import {
   FaTrash,
 } from "react-icons/fa";
 
-type Mode = "clan" | "player";
+const NO_LOGS: ClanLog[] = [];
 
-interface Props {
-  initialMode?: Mode;
-  initialQuery?: string;
-  autoSearch?: boolean;
-}
+export default function LogsViewer() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-const MAX_LOGS = 500;
+  // The URL decides which logs are shown, so a link always opens the same view
+  const mode: LogsMode = searchParams.get("mode") === "clan" ? "clan" : "player";
+  const urlQuery = searchParams.get("q")?.trim() ?? "";
 
-export default function LogsViewer({
-  initialMode = "player",
-  initialQuery = "",
-  autoSearch = false,
-}: Props) {
-  const [mode, setMode] = useState<Mode>(initialMode);
-  const [query, setQuery] = useState(initialQuery);
-  const [logs, setLogs] = useState<ClanLog[]>([]);
+  const [query, setQuery] = useState(urlQuery);
   const [searchTerm, setSearchTerm] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [isHistoryVisible, setIsHistoryVisible] = useState(false);
+
+  const {
+    data: logs = NO_LOGS,
+    error,
+    isFetching: loading,
+    refetch,
+  } = useLogsQuery(mode, urlQuery);
 
   const playerSearches = useRecentSearches("logsPlayer");
   const clanSearches = useRecentSearches("logsClan");
   const recentSearches = mode === "player" ? playerSearches : clanSearches;
-  const [isHistoryVisible, setIsHistoryVisible] = useState(false);
+  const { add: saveSearch } = recentSearches;
 
-  // URL & routing hooks
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  useEffect(() => {
+    if (urlQuery) saveSearch(urlQuery);
+  }, [urlQuery, saveSearch]);
 
-  const updateUrl = (nextQ: string, nextMode: Mode) => {
-    const params = new URLSearchParams(Array.from(searchParams.entries()));
-    if (nextQ) params.set("q", nextQ);
-    else params.delete("q");
-    params.set("mode", nextMode);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
-
-  const loadLogs = async (name: string, logsMode: Mode) => {
-    setLoading(true);
-    setError("");
-    setLogs([]);
-
-    try {
-      let clanName = name;
-      if (logsMode === "player") {
-        const { guildName } = await fetchPlayerProfile(name);
-        if (!guildName) {
-          setError("Player is not in a clan.");
-          return;
-        }
-        clanName = guildName;
-      }
-
-      const rows = await fetchClanLogs(
-        clanName,
-        MAX_LOGS,
-        logsMode === "player" ? name : undefined
-      );
-      setLogs(
-        rows.sort((a, b) => +new Date(b.timestamp) - +new Date(a.timestamp))
-      );
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to fetch logs.");
-    } finally {
-      setLoading(false);
-    }
+  const updateUrl = (nextQuery: string, nextMode: LogsMode) => {
+    const params = new URLSearchParams({ mode: nextMode });
+    if (nextQuery) params.set("q", nextQuery);
+    window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
   };
 
   const search = (name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return;
     setQuery(trimmed);
-    updateUrl(trimmed, mode);
-    recentSearches.add(trimmed);
-    loadLogs(trimmed, mode);
+    if (trimmed === urlQuery) refetch();
+    else updateUrl(trimmed, mode);
   };
 
-  useEffect(() => {
-    if (autoSearch && initialQuery) {
-      search(initialQuery);
-    }
-  }, []);
-
-  // keep state in sync with URL (back/forward/share)
-  useEffect(() => {
-    const urlQ = searchParams.get("q") ?? "";
-    const urlMode = (
-      searchParams.get("mode") === "clan" ? "clan" : "player"
-    ) as Mode;
-
-    if (urlQ === query && urlMode === mode) return;
-
-    setMode(urlMode);
-    setQuery(urlQ);
-    setLogs([]);
+  // The typed name stays, but is not searched until the user asks for it
+  const changeMode = (nextMode: LogsMode) => {
     setSearchTerm("");
-    setError("");
-
-    if (autoSearch && urlQ) {
-      loadLogs(urlQ, urlMode);
-    }
-  }, [searchParams]);
+    updateUrl("", nextMode);
+  };
 
   const filteredLogs = useMemo(() => {
     const term = searchTerm.toLowerCase();
@@ -158,13 +106,7 @@ export default function LogsViewer({
             <div className="bg-white/5 p-1.5 rounded-xl inline-flex border border-white/10 backdrop-blur-md shadow-inner">
               <button
                 type="button"
-                onClick={() => {
-                  setMode("player");
-                  setLogs([]);
-                  setSearchTerm("");
-                  setError("");
-                  updateUrl(query, "player");
-                }}
+                onClick={() => changeMode("player")}
                 className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 flex items-center gap-2 ${
                   mode === "player"
                     ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/50"
@@ -180,13 +122,7 @@ export default function LogsViewer({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setMode("clan");
-                  setLogs([]);
-                  setSearchTerm("");
-                  setError("");
-                  updateUrl(query, "clan");
-                }}
+                onClick={() => changeMode("clan")}
                 className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all duration-300 flex items-center gap-2 ${
                   mode === "clan"
                     ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/50"
@@ -349,7 +285,7 @@ export default function LogsViewer({
 
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-red-900/20 border border-red-500/30 text-red-200 text-center backdrop-blur-sm">
-              {error}
+              {error.message}
             </div>
           )}
 
@@ -452,10 +388,10 @@ export default function LogsViewer({
               </p>
               <p className="mt-2 text-sm text-gray-500">
                 {mode === "player"
-                  ? query
+                  ? urlQuery
                     ? "No clan logs found for this player."
                     : "Search a player above to see their clan history."
-                  : query
+                  : urlQuery
                   ? "No logs found for this clan."
                   : "Search a clan above to start viewing their activity logs."}
               </p>

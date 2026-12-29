@@ -14,21 +14,6 @@ export interface LatestPriceEntry {
 
 export type LatestPricesResponse = LatestPriceEntry[];
 
-export interface PriceLevel {
-  price: number;
-  volume: number;
-}
-
-export interface ItemComprehensive {
-  itemId: number;
-  lowestPrices?: PriceLevel[]; // ordered asc by price
-  highestPrices?: PriceLevel[]; // ordered desc by price
-  averagePrice1d?: number | null;
-  averagePrice7d?: number | null;
-  averagePrice30d?: number | null;
-  tradeVolume1d?: number | null;
-}
-
 // Local index of items from utils/gamedata/items.json
 export interface IndexedItem {
   id: number;
