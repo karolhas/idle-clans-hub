@@ -137,12 +137,12 @@ export default function MarketPage() {
           </h2>
           <p className="text-gray-400 text-sm leading-relaxed">
             Market Analytics pulls real-time price data from the Idle Clans
-            market API and surfaces two key opportunities: items that are
-            currently profitable to produce and sell, and items listed below
-            their typical market value. The profit calculation uses the 24-hour
-            daily average as a baseline and accounts for your clan&apos;s market
-            bonus and any active potions. Use the toggles above to match your
-            in-game setup. For a full walkthrough of this tool, read our{" "}
+            market API and surfaces two key opportunities: items you can buy
+            from players and sell to the game for more, and items listed below
+            their typical market value. Profit is the game&apos;s price,
+            including your clan and potion bonus, minus the lowest price on the
+            market. Underpriced items are compared with the 24-hour average. Use
+            the toggles above to match your in-game setup. For a full walkthrough of this tool, read our{" "}
             <Link
               href="/guides/how-to-use-market-analytics"
               className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2"

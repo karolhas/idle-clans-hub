@@ -7,6 +7,7 @@ export const MAX_TIERS = (upgradeName: string): number => {
     extraLoadouts: 15,
     offlineProgress: 6,
     toolbeltUpgrade: 7,
+    theTaskmaster: 10,
     ancientWisdom: 1,
     masterCrafter: 1,
     mostEfficientFisherman: 5,

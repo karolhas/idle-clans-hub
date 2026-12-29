@@ -1,274 +1,196 @@
 "use client";
 
 import { useCalculator } from "./CalculatorContext";
+import { SKILLS_WITHOUT_SALES } from "@/utils/gamedata/calculator-constants";
 import { BUFF_TIERS_MAP } from "@/utils/gamedata/gathering-buff-tiers";
+import {
+  GatheringBuffs as GatheringBuffsState,
+  SkillType,
+  UpgradeBuffs,
+} from "@/types/calculator.types";
 import { BsInfoCircleFill } from "react-icons/bs";
-import { Tooltip } from "react-tooltip";
-import "react-tooltip/dist/react-tooltip.css";
 
-// Wiki links for each buff
-const BUFF_WIKI_LINKS = {
-  theFisherman: "https://wiki.idleclans.com/index.php/The_fisherman",
-  powerForager: "https://wiki.idleclans.com/index.php/Power_forager",
-  theLumberjack: "https://wiki.idleclans.com/index.php/The_lumberjack",
-  efficientFisherman:
-    "https://wiki.idleclans.com/index.php/Most_efficient_fisherman",
-  farmingTrickery: "https://wiki.idleclans.com/index.php/Farming_trickery",
-  smeltingMagic: "https://wiki.idleclans.com/index.php/Smelting_magic",
-  plankBargain: "https://wiki.idleclans.com/index.php/Plank_bargain",
-  gatherers: "https://wiki.idleclans.com/index.php/Gatherers",
+const WIKI_URL = "https://idleclans.wiki/w/";
+
+interface TierUpgrade {
+  key: keyof GatheringBuffsState;
+  label: string;
+  page: string;
+}
+
+interface OwnedUpgrade {
+  key: keyof UpgradeBuffs;
+  label: string;
+  effect: string;
+  page: string;
+}
+
+const TIER_UPGRADES: Partial<Record<SkillType, TierUpgrade[]>> = {
+  fishing: [
+    { key: "theFisherman", label: "The Fisherman", page: "The_fisherman" },
+    {
+      key: "efficientFisherman",
+      label: "Most Efficient Fisherman",
+      page: "Most_efficient_fisherman",
+    },
+  ],
+  woodcutting: [
+    { key: "theLumberjack", label: "The Lumberjack", page: "The_lumberjack" },
+  ],
+  foraging: [
+    { key: "powerForager", label: "Power Forager", page: "Power_forager" },
+  ],
+  farming: [
+    {
+      key: "farmingTrickery",
+      label: "Farming Trickery",
+      page: "Farming_trickery",
+    },
+  ],
+  smithing: [
+    { key: "smeltingMagic", label: "Smelting Magic", page: "Smelting_magic" },
+  ],
+  carpentry: [
+    { key: "plankBargain", label: "Plank Bargain", page: "Plank_bargain" },
+  ],
 };
 
+const OWNED_UPGRADES: Partial<Record<SkillType, OwnedUpgrade[]>> = {
+  fishing: [
+    {
+      key: "betterFisherman",
+      label: "Better Fisherman",
+      effect: "25% XP from the extra fish of The Fisherman",
+      page: "Better_fisherman",
+    },
+  ],
+  woodcutting: [
+    {
+      key: "betterLumberjack",
+      label: "Better Lumberjack",
+      effect: "25% XP from the extra logs of The Lumberjack",
+      page: "Better_lumberjack",
+    },
+  ],
+  carpentry: [
+    {
+      key: "prestigiousWoodworking",
+      label: "Prestigious Woodworking",
+      effect: "+10% gold from planks",
+      page: "Prestigious_woodworking",
+    },
+  ],
+  crafting: [
+    {
+      key: "arrowCrafter",
+      label: "Arrow Crafter",
+      effect: "+10% arrows",
+      page: "Arrow_crafter",
+    },
+    {
+      key: "delicateManufacturing",
+      label: "Delicate Manufacturing",
+      effect: "20% less flax",
+      page: "Delicate_manufacturing",
+    },
+  ],
+};
+
+const SHARED_UPGRADES: OwnedUpgrade[] = [
+  {
+    key: "lastNegotiation",
+    label: "Last Negotiation",
+    effect: "+5% gold without the potion",
+    page: "Last_negotiation",
+  },
+  {
+    key: "responsibleDrinking",
+    label: "Responsible Drinking",
+    effect: "potions last 10% longer",
+    page: "Responsible_drinking",
+  },
+];
+
+function WikiLink({ page, label }: { page: string; label: string }) {
+  return (
+    <a
+      href={`${WIKI_URL}${page}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${label} on the wiki`}
+      className="inline-block ml-1 text-gray-400 hover:text-emerald-400 transition-colors"
+    >
+      <BsInfoCircleFill className="inline-block" size={14} />
+    </a>
+  );
+}
+
 export default function GatheringBuffs() {
-  const { state } = useCalculator();
+  const { state, setGatheringBuff, setUpgradeBuff } = useCalculator();
   const { gatheringBuffs, upgradeBuffs, currentSkill } = state;
 
-  // Check if current skill is eligible for gatherers bonus
-  const isGatherersSkill = [
-    "woodcutting",
-    "fishing",
-    "mining",
-    "foraging",
-  ].includes(currentSkill);
+  const tierUpgrades = TIER_UPGRADES[currentSkill] ?? [];
+  const ownedUpgrades = [
+    ...(OWNED_UPGRADES[currentSkill] ?? []),
+    ...SHARED_UPGRADES.filter(({ key }) =>
+      key === "lastNegotiation"
+        ? !SKILLS_WITHOUT_SALES.includes(currentSkill)
+        : currentSkill !== "enchanting", // Enchanting has no timer
+    ),
+  ];
 
-  // Helper function to get display text for a specific buff
-  const getBuffDisplayText = (buffKey: string, tier: number): string => {
-    if (tier <= 0) return "None";
-
-    // Special cases for buffs with custom descriptions
-    if (buffKey === "theLumberjack") {
-      const tierPercent = tier * 20; // T1=20%, T2=40%, etc.
-      return `T${tier} (+${tierPercent}% chance for bonus logs, no extra XP)`;
-    }
-
-    const tierInfo = BUFF_TIERS_MAP[buffKey].find(
-      (t) => t.value === tier.toString()
-    );
-    if (!tierInfo) return "None";
-
-    return `T${tier} ${tierInfo.effect ? `(${tierInfo.effect})` : ""}`;
-  };
-
-  // Helper function to render info icon with tooltip
-  const renderInfoIcon = (buffKey: string) => (
-    <>
-      <a
-        href={BUFF_WIKI_LINKS[buffKey as keyof typeof BUFF_WIKI_LINKS]}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-block ml-1"
-      >
-        <BsInfoCircleFill
-          className="inline-block text-gray-400 hover:text-emerald-400 transition-colors"
-          size={14}
-          data-tooltip-id={`${buffKey}-tooltip`}
-        />
-      </a>
-      <Tooltip
-        id={`${buffKey}-tooltip`}
-        place="top"
-        content="Click to view detailed information about this upgrade on the wiki"
-        style={{
-          backgroundColor: "#003030",
-          color: "#fff",
-          borderRadius: "6px",
-        }}
-      />
-    </>
-  );
+  if (tierUpgrades.length + ownedUpgrades.length === 0) return null;
 
   return (
     <div className="bg-black/60 p-6 rounded-2xl border-2 border-white/10 relative backdrop-blur-md shadow-xl hover:border-teal-500/50 hover:shadow-teal-900/20 transition-all duration-300 group">
       <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 group-hover:text-teal-400 transition-colors mb-6 flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-teal-500"></span>
-        Buffs
+        Player Upgrades
       </h2>
 
-      {/* Dividing into two sections as requested */}
-      <div className="mb-6">
-        <h3 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-4 border-b border-white/5 pb-2">
-          Gathering Buffs
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* The Fisherman */}
-          <div>
-            <label
-              htmlFor="theFisherman"
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              The Fisherman
-              {renderInfoIcon("theFisherman")}
-            </label>
-            <input
-              id="theFisherman"
-              type="text"
-              value={getBuffDisplayText(
-                "theFisherman",
-                gatheringBuffs.theFisherman
-              )}
-              readOnly
-              className="w-full px-3 py-2.5 bg-black/60 border border-white/5 rounded-lg text-gray-300 cursor-not-allowed focus:outline-none"
-            />
-          </div>
-
-          {/* Power Forager */}
-          <div>
-            <label
-              htmlFor="powerForager"
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              Power Forager
-              {renderInfoIcon("powerForager")}
-            </label>
-            <input
-              id="powerForager"
-              type="text"
-              value={getBuffDisplayText(
-                "powerForager",
-                gatheringBuffs.powerForager
-              )}
-              readOnly
-              className="w-full px-3 py-2.5 bg-black/60 border border-white/5 rounded-lg text-gray-300 cursor-not-allowed focus:outline-none"
-            />
-          </div>
-
-          {/* The Lumberjack */}
-          <div>
-            <label
-              htmlFor="theLumberjack"
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              The Lumberjack
-              {renderInfoIcon("theLumberjack")}
-            </label>
-            <input
-              id="theLumberjack"
-              type="text"
-              value={getBuffDisplayText(
-                "theLumberjack",
-                gatheringBuffs.theLumberjack
-              )}
-              readOnly
-              className="w-full px-3 py-2.5 bg-black/60 border border-white/5 rounded-lg text-gray-300 cursor-not-allowed focus:outline-none"
-            />
-          </div>
-
-          {/* Gatherers clan upgrade - only shown for eligible skills */}
-          {isGatherersSkill && (
-            <div>
-              <label
-                htmlFor="gatherers"
-                className="block text-sm font-medium text-gray-400 mb-2"
-              >
-                Gatherers
-                {renderInfoIcon("gatherers")}
-              </label>
-              <input
-                id="gatherers"
-                type="text"
-                value={
-                  upgradeBuffs.gatherers
-                    ? "Yes (+5% skill speed for all gathering skills)"
-                    : "No"
-                }
-                readOnly
-                className="w-full px-3 py-2.5 bg-black/60 border border-white/5 rounded-lg text-gray-300 cursor-not-allowed focus:outline-none"
-              />
+      <div className="space-y-4">
+        {tierUpgrades.map(({ key, label, page }) => (
+          <div key={key}>
+            <div className="mb-2 text-sm font-medium text-gray-400">
+              <label htmlFor={key}>{label}</label>
+              <WikiLink page={page} label={label} />
             </div>
-          )}
-        </div>
-      </div>
-
-      {/* Time and Money Buffs Section */}
-      <div>
-        <h3 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-4 border-b border-white/5 pb-2">
-          Time and Money Buffs
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Efficient Fisherman */}
-          <div>
-            <label
-              htmlFor="efficientFisherman"
-              className="block text-sm font-medium text-gray-400 mb-2"
+            <select
+              id={key}
+              value={gatheringBuffs[key]}
+              onChange={(e) => setGatheringBuff(key, Number(e.target.value))}
+              className="w-full px-4 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
             >
-              Efficient Fisherman
-              {renderInfoIcon("efficientFisherman")}
-            </label>
-            <input
-              id="efficientFisherman"
-              type="text"
-              value={getBuffDisplayText(
-                "efficientFisherman",
-                gatheringBuffs.efficientFisherman
-              )}
-              readOnly
-              className="w-full px-3 py-2.5 bg-black/60 border border-white/5 rounded-lg text-gray-300 cursor-not-allowed focus:outline-none"
-            />
+              {BUFF_TIERS_MAP[key].map((tier) => (
+                <option key={tier.value} value={tier.value}>
+                  {tier.value === "0" ? "None" : `T${tier.value}`}
+                  {tier.effect ? ` (${tier.effect})` : ""}
+                </option>
+              ))}
+            </select>
           </div>
+        ))}
 
-          {/* Farming Trickery */}
-          <div>
-            <label
-              htmlFor="farmingTrickery"
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              Farming Trickery
-              {renderInfoIcon("farmingTrickery")}
-            </label>
+        {ownedUpgrades.map(({ key, label, effect, page }) => (
+          <div
+            key={key}
+            className="flex items-center p-3 bg-black/60 rounded-lg border border-white/5"
+          >
             <input
-              id="farmingTrickery"
-              type="text"
-              value={getBuffDisplayText(
-                "farmingTrickery",
-                gatheringBuffs.farmingTrickery
-              )}
-              readOnly
-              className="w-full px-3 py-2.5 bg-black/60 border border-white/5 rounded-lg text-gray-300 cursor-not-allowed focus:outline-none"
+              id={key}
+              type="checkbox"
+              checked={upgradeBuffs[key]}
+              onChange={(e) => setUpgradeBuff(key, e.target.checked)}
+              className="h-4 w-4 shrink-0 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/60"
             />
+            <div className="ml-3 text-sm text-gray-300">
+              <label htmlFor={key}>
+                {label} ({effect})
+              </label>
+              <WikiLink page={page} label={label} />
+            </div>
           </div>
-
-          {/* Smelting Magic */}
-          <div>
-            <label
-              htmlFor="smeltingMagic"
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              Smelting Magic
-              {renderInfoIcon("smeltingMagic")}
-            </label>
-            <input
-              id="smeltingMagic"
-              type="text"
-              value={getBuffDisplayText(
-                "smeltingMagic",
-                gatheringBuffs.smeltingMagic
-              )}
-              readOnly
-              className="w-full px-3 py-2.5 bg-black/60 border border-white/5 rounded-lg text-gray-300 cursor-not-allowed focus:outline-none"
-            />
-          </div>
-
-          {/* Plank Bargain */}
-          <div>
-            <label
-              htmlFor="plankBargain"
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              Plank Bargain
-              {renderInfoIcon("plankBargain")}
-            </label>
-            <input
-              id="plankBargain"
-              type="text"
-              value={getBuffDisplayText(
-                "plankBargain",
-                gatheringBuffs.plankBargain
-              )}
-              readOnly
-              className="w-full px-3 py-2.5 bg-black/60 border border-white/5 rounded-lg text-gray-300 cursor-not-allowed focus:outline-none"
-            />
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

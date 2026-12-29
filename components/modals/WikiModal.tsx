@@ -1,7 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
+import { useModalDismiss } from "@/hooks/useModalDismiss";
 import { useWikiContent } from "@/hooks/useWikiContent";
+import { getWikiPageUrl } from "@/utils/wiki/wikiPage";
 
 interface WikiModalProps {
   isOpen: boolean;
@@ -12,37 +14,8 @@ interface WikiModalProps {
 export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
   const { content, error, isLoading } = useWikiContent(itemName);
   const modalRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        modalRef.current &&
-        !modalRef.current.contains(event.target as Node)
-      ) {
-        onClose();
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  useModalDismiss(modalRef, onClose, isOpen);
 
   // Scoped wiki styles injected here to avoid global CSS conflicts
   useEffect(() => {
@@ -56,11 +29,6 @@ export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
         font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       }
       
-      /* Hide the stray item title paragraph (text-only, no img) above the stats table */
-      .wiki-content > p:first-of-type:not(:has(img)) {
-        display: none;
-      }
-
       /* Base table styles */
       .wiki-content table {
         width: 100%;
@@ -96,43 +64,39 @@ export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
         font-size: 0.875rem;
       }
       
-      /* Force every wrapper inside the image cell to be centred block, no floats */
-      .wiki-content table:first-of-type th * {
-        float: none !important;
+      /* Main item image and its short description */
+      .wiki-content .wiki-hero img {
+        width: 128px;
+        height: 128px;
+        object-fit: contain;
         display: block;
-        margin-left: auto;
-        margin-right: auto;
+        margin: 0 auto;
+        filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
+      }
+
+      .wiki-content .wiki-summary {
         text-align: center;
       }
 
-      /* Main item image styling */
-      .wiki-content table:first-of-type th img {
-        width: 128px !important;
-        height: 128px !important;
-        object-fit: contain;
-        display: block;
-        margin: 0 auto;
-        filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
-      }
-
-      /* Main item image when it lives outside the table (e.g. ammo pages) */
-      .wiki-content > p img,
-      .wiki-content > p a.image img {
-        width: 128px !important;
-        height: 128px !important;
-        object-fit: contain;
-        display: block;
-        margin: 0 auto;
-        filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
+      /* Infobox section headings (Equipment, Stats, General...) */
+      .wiki-content .infobox-table-section td {
+        color: #38bdf8 !important;
+        font-weight: 600;
       }
 
       /* Inline images styling (small icons inside paragraphs that are NOT the hero image) */
-      .wiki-content p:not(.wiki-content table:first-of-type th p) img {
+      .wiki-content p:not(.wiki-hero) img {
         max-width: 20px;
         height: auto;
         vertical-align: middle;
         display: inline-block;
         margin: 0 4px;
+      }
+
+      .wiki-content th img {
+        max-width: 128px;
+        height: auto;
+        display: inline-block;
       }
 
       /* Icon images in stats table */
@@ -237,14 +201,15 @@ export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
         text-decoration: underline;
       }
 
-      /* Non-interactive links */
-      .wiki-content p a:not(.image),
-      .wiki-content td a:not(.image),
-      .wiki-content a[href*="index.php/"],
-      .wiki-content a[href*="index.php%2F"] {
-        color: inherit;
-        text-decoration: none;
-        pointer-events: none;
+      /* Wide tables scroll on their own instead of stretching the window */
+      @media (max-width: 640px) {
+        .wiki-content {
+          padding: 1rem;
+        }
+        .wiki-content table:not(.infobox-table) {
+          display: block;
+          overflow-x: auto;
+        }
       }
     `;
     document.head.appendChild(style);
@@ -253,7 +218,7 @@ export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
     };
   }, []);
 
-  if (!isOpen || !mounted) return null;
+  if (!isOpen) return null;
 
   let modalContent = null;
 
@@ -320,7 +285,7 @@ export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
 
             <div className="mt-8 mb-6 text-center">
               <a
-                href={`https://www.wiki.idleclans.com/index.php/${encodeURIComponent(content.wikiPageName)}`}
+                href={getWikiPageUrl(content.title)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 text-blue-400 text-xs font-semibold hover:bg-blue-500/20 transition-colors border border-blue-500/20"

@@ -24,6 +24,8 @@ export default function CookieBanner() {
       }, 2000);
       return () => clearTimeout(timer);
     } else if (stored === "accepted") {
+      // Consent can only be read in the browser, after the first render
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setConsented(true);
     }
   }, []);

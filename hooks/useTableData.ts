@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 
-interface SortConfig<T> {
-  key: keyof T | string | null;
+export interface SortConfig<T> {
+  key: keyof T | null;
   dir: "none" | "asc" | "desc";
 }
 
@@ -11,13 +11,6 @@ interface UseTableDataConfig<T> {
   searchFields: (keyof T)[];
   defaultSort?: SortConfig<T>;
   pageSize?: number;
-  customFilter?: (item: T) => boolean;
-  customSort?: (
-    a: T,
-    b: T,
-    key: keyof T | string | null,
-    dir: "asc" | "desc"
-  ) => number;
 }
 
 export function useTableData<T>(items: T[], config: UseTableDataConfig<T>) {
@@ -25,8 +18,6 @@ export function useTableData<T>(items: T[], config: UseTableDataConfig<T>) {
     searchFields,
     defaultSort = { key: null, dir: "none" },
     pageSize = 20,
-    customFilter,
-    customSort,
   } = config;
 
   const [query, setQuery] = useState("");
@@ -46,23 +37,9 @@ export function useTableData<T>(items: T[], config: UseTableDataConfig<T>) {
       );
     }
 
-    if (customFilter) {
-      result = result.filter(customFilter);
-    }
-
-    // 3. Sorting
-    if (sort.key && sort.dir !== "none") {
+    const { key } = sort;
+    if (key && sort.dir !== "none") {
       result = [...result].sort((a, b) => {
-        if (customSort) {
-          return customSort(
-            a,
-            b,
-            sort.key,
-            sort.dir === "asc" ? "asc" : "desc"
-          );
-        }
-
-        const key = sort.key as keyof T;
         const valA = a[key];
         const valB = b[key];
         const dir = sort.dir === "asc" ? 1 : -1;
@@ -84,7 +61,7 @@ export function useTableData<T>(items: T[], config: UseTableDataConfig<T>) {
     }
 
     return result;
-  }, [items, query, sort, searchFields, customFilter, customSort]);
+  }, [items, query, sort, searchFields]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
 
@@ -95,15 +72,14 @@ export function useTableData<T>(items: T[], config: UseTableDataConfig<T>) {
   const end = start + pageSize;
   const pageItems = filteredItems.slice(start, end);
 
-  // Reset page when query changes
-  useMemo(() => {
-    if (page !== 1) setPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  const changeQuery = (newQuery: string) => {
+    setQuery(newQuery);
+    setPage(1);
+  };
 
   return {
     query,
-    setQuery,
+    setQuery: changeQuery,
     page: currentPage,
     setPage,
     sort,

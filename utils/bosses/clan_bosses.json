@@ -143,24 +143,6 @@
         "magicDefence": 74
       },
       "maxHit": 15,
-      "requirements": {
-        "normal": {
-          "griffin": 25,
-          "devil": 25,
-          "hades": 25,
-          "zeus": 25,
-          "medusa": 25,
-          "chimera": 25
-        },
-        "ironman": {
-          "griffin": 12,
-          "devil": 12,
-          "hades": 12,
-          "zeus": 12,
-          "medusa": 12,
-          "chimera": 12
-        }
-      },
       "drops": [
         {"item": "Spider fang", "quantity": "1", "chance": "0.05%", "value": "Gold 5,000"},
         {"item": "Quiver", "quantity": "1", "chance": "0.2%", "value": "Gold 5,000"},

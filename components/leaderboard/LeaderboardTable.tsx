@@ -124,25 +124,13 @@ export default function LeaderboardTable({
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  {entityType === 'pet' ? (
-                    <Link
-                      href={`/search?q=${encodeURIComponent(entry.name)}`}
-                      className="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
-                    >
-                      {entry.name}
-                    </Link>
-                  ) : (entityType === 'player' || entityType === 'clan') ? (
-                    <Link
-                      href={`/search?q=${encodeURIComponent(entry.name)}${entityType === 'clan' ? '&type=clan' : ''}`}
-                      className="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
-                    >
-                      {entry.name}
-                    </Link>
-                  ) : (
-                    <div className="text-sm font-medium text-white">
-                      {entry.name}
-                    </div>
-                  )}
+                  {/* Pets are listed under the name of their owner */}
+                  <Link
+                    href={`/${entityType === 'clan' ? 'clan' : 'player'}/${encodeURIComponent(entry.name)}`}
+                    className="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                  >
+                    {entry.name}
+                  </Link>
                 </td>
                 {isSkillCategory ? (
                   <>

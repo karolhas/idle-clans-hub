@@ -6,6 +6,7 @@ type CategorizedUpgrades = {
     general: Record<string, number>;
     skilling: Record<string, number>;
     combat: Record<string, number>;
+    pets: Record<string, number>;
     unlockedWithItems: Record<string, number>;
 };
 
@@ -14,6 +15,7 @@ export const categorizeUpgrades = (upgrades: Upgrades): CategorizedUpgrades => {
         general: {},
         skilling: {},
         combat: {},
+        pets: {},
         unlockedWithItems: {},
     };
     for (const [name, value] of Object.entries(upgrades)) {

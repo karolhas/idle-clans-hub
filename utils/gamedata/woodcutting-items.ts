@@ -100,4 +100,13 @@ export const WOODCUTTING_ITEMS: SkillItem[] = [
         goldValue: 150,
         goldPerSecond: 1.0,
     },
+    {
+        name: 'Arcane',
+        level: 115,
+        exp: 1250,
+        seconds: 187.5,
+        expPerSecond: 6.67,
+        goldValue: 190,
+        goldPerSecond: 1.01,
+    },
 ];

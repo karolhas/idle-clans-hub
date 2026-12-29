@@ -28,6 +28,7 @@ const NON_COMBAT_SKILLS: SkillType[] = [
   "fishing",
   "plundering",
   "brewing",
+  "invocation",
 ];
 
 function SkillCards({
@@ -38,7 +39,7 @@ function SkillCards({
   selectedSkill?: SkillType | null;
 }): React.ReactElement {
   return (
-    <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-13 gap-3 mb-8">
+    <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 gap-3 mb-8">
       {NON_COMBAT_SKILLS.map((skill) => (
         <div
           key={skill}
@@ -81,25 +82,15 @@ function CalculatorContent({
 }: {
   playerData: Player;
 }): React.ReactElement {
-  const { state, loadPlayerData, setTargetLevel, setCurrentSkill } =
-    useCalculator();
+  const { state, loadPlayerData, setCurrentSkill } = useCalculator();
 
-  // State to control visible section
-  const [showCalculator, setShowCalculator] = useState(false);
+  // Choosing a skill opens the calculator, loading a player closes it again
+  const [openedFor, setOpenedFor] = useState<Player | null>(null);
+  const showCalculator = openedFor === playerData;
 
-  // Reset calculator visibility and load player data when player changes
   useEffect(() => {
     loadPlayerData(playerData);
-    setShowCalculator(false); // Hide calculator when new player is loaded
-  }, [playerData]);
-
-  // Ensure target level is set to 120 by default when component mounts
-  useEffect(() => {
-    // Only set it once when the component mounts
-    if (state.targetLevel !== 120) {
-      setTargetLevel(120);
-    }
-  }, []); // Empty dependency array to run only on mount
+  }, [playerData, loadPlayerData]);
 
   return (
     <div>
@@ -108,7 +99,7 @@ function CalculatorContent({
         selectedSkill={showCalculator ? state.currentSkill : null}
         onSelectSkill={(skill) => {
           setCurrentSkill(skill);
-          setShowCalculator(true);
+          setOpenedFor(playerData);
         }}
       />
 

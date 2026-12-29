@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { Player } from '@/types/player.types';
-import { ClanData } from '@/types/clan.types';
+import { ClanData, ClanLog } from '@/types/clan.types';
 import { LeaderboardData, LeaderboardProfile, GameMode, LeaderboardStat, EntityType, LeaderboardCategory, LeaderboardEntry } from '@/types/leaderboard.types';
-import { API_BASE_URL, DEFAULT_TIMEOUT } from './config';
+import { API_BASE_URL, DEFAULT_TIMEOUT, LOGS_TIMEOUT } from './config';
 
 interface LeaderboardApiEntry {
     username?: string;
@@ -52,45 +52,74 @@ export const fetchClanByName = async (clanName: string): Promise<ClanData> => {
     }
 };
 
-export const fetchLeaderboardProfile = async (
-    username: string,
-    gameMode: GameMode
+const fetchRankingProfile = async (
+    leaderboardName: string,
+    name: string
 ): Promise<LeaderboardProfile | null> => {
     try {
-        const apiGameMode = gameMode.replace(/_/g, '');
-        const leaderboardName = `players:${apiGameMode}`;
         const response = await axios.get(
-            `${API_BASE_URL}/Leaderboard/profile/${encodeURIComponent(leaderboardName)}/${encodeURIComponent(username)}`,
+            `${API_BASE_URL}/Leaderboard/profile/${encodeURIComponent(leaderboardName)}/${encodeURIComponent(name)}`,
             { timeout: DEFAULT_TIMEOUT }
         );
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 404) {
-                return null;
-            }
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+            return null;
         }
-        return null;
+        throw new Error('Failed to fetch leaderboard profile.');
     }
 };
+
+export const fetchLeaderboardProfile = (
+    username: string,
+    gameMode: GameMode
+): Promise<LeaderboardProfile | null> =>
+    fetchRankingProfile(`players:${gameMode.replace(/_/g, '')}`, username);
 
 export const fetchClanLeaderboardProfile = async (
     clanName: string
 ): Promise<LeaderboardProfile | null> => {
-    const gameModes = ['default', 'ironman', 'groupironman'];
-    for (const mode of gameModes) {
-        try {
-            const response = await axios.get(
-                `${API_BASE_URL}/Leaderboard/profile/${encodeURIComponent(`clans:${mode}`)}/${encodeURIComponent(clanName)}`,
-                { timeout: DEFAULT_TIMEOUT }
-            );
-            const fields = response.data?.fields;
-            if (fields && Object.keys(fields).length > 0) return response.data;
-        } catch (error) {
-            if (axios.isAxiosError(error)) continue;
+    const fetchForMode = async (mode: string) => {
+        const profile = await fetchRankingProfile(`clans:${mode}`, clanName);
+        return Object.keys(profile?.fields ?? {}).length > 0 ? profile : null;
+    };
+
+    // Most clans are in the default ranking, so the others are only a fallback
+    const defaultProfile = await fetchForMode('default');
+    if (defaultProfile) return defaultProfile;
+
+    const [ironman, groupIronman] = await Promise.all([
+        fetchForMode('ironman'),
+        fetchForMode('groupironman'),
+    ]);
+    return ironman ?? groupIronman;
+};
+
+/** Newest logs of a clan, or of one of its members when playerName is given. */
+export const fetchClanLogs = async (
+    clanName: string,
+    limit: number,
+    playerName?: string
+): Promise<ClanLog[]> => {
+    const path = [clanName, playerName]
+        .filter((part) => part !== undefined)
+        .map(encodeURIComponent)
+        .join('/');
+    try {
+        const response = await axios.get<ClanLog[]>(
+            `${API_BASE_URL}/Clan/logs/clan/${path}`,
+            { timeout: LOGS_TIMEOUT, params: { skip: 0, limit } }
+        );
+        return response.data ?? [];
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            if (error.response?.status === 404) return [];
+            if (error.code === 'ECONNABORTED') {
+                throw new Error('Request timed out. Please try again.');
+            }
         }
+        throw new Error('Failed to fetch logs. Please try again.');
     }
-    return null;
 };
 
 export const fetchServerInfo = async (): Promise<number> => {

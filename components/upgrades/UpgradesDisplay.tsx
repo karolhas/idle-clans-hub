@@ -39,6 +39,13 @@ export default function UpgradesDisplay({ upgrades }: UpgradesDisplayProps) {
         formatUpgradeName={formatUpgradeName}
       />
       <UpgradeSection
+        title="Pets"
+        upgrades={categorizedUpgrades.pets}
+        getMaxTiers={MAX_TIERS}
+        getImagePath={getImagePath}
+        formatUpgradeName={formatUpgradeName}
+      />
+      <UpgradeSection
         title="Unlocked with Items"
         upgrades={categorizedUpgrades.unlockedWithItems}
         getMaxTiers={MAX_TIERS}

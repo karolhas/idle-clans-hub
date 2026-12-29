@@ -50,10 +50,6 @@ export default function RootLayout({
           name="google-adsense-account"
           content="ca-pub-6722789074992707"
         />
-        <link
-          href="https://fonts.googleapis.com/css?family=Cookie&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body
         className={`${roboto.variable} font-sans bg-[#031111] min-h-screen text-white flex flex-col`}

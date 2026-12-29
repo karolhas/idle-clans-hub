@@ -94,6 +94,16 @@ yarn dev
 
 4. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Updating game data
+
+After a game update, refresh item names, values, bonuses and equipment icons:
+
+```bash
+npm run update-game-data
+```
+
+The script reads the Idle Clans API, saves `utils/gamedata/items.json` and lists what changed.
+
 ## 💎 Future Enhancements
 
 - 📈 **Ranking with filters** - Top 200 players leaderboard.

@@ -14,7 +14,7 @@ export default async function NextSkillPage({
 
   return (
     <div className="min-h-[calc(100vh-120px)] px-4 py-6">
-      <NextSkill initialPlayer={player} autoSearch />
+      <NextSkill initialPlayer={player} />
     </div>
   );
 }

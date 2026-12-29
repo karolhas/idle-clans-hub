@@ -1,20 +1,16 @@
 import { SkillItem } from '@/types/calculator.types';
 
-// Extended interface for plundering items
-interface PlunderingItem extends SkillItem {
-    successRate: number;
-}
-
-export const PLUNDERING_ITEMS: PlunderingItem[] = [
+export const PLUNDERING_ITEMS: SkillItem[] = [
     {
         name: 'Small Village',
         level: 1,
         exp: 120,
         seconds: 32.5,
         expPerSecond: 3.69,
-        goldValue: 0, // No gold value shown in image
+        goldValue: 0,
         goldPerSecond: 0,
-        successRate: 31,
+        baseSuccess: 30,
+        successSkills: { agility: 70, woodcutting: 70 },
     },
     {
         name: 'Fishing Town',
@@ -24,7 +20,8 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 4.29,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 26.1,
+        baseSuccess: 25,
+        successSkills: { agility: 70, fishing: 70 },
     },
     {
         name: 'Mining Community',
@@ -34,7 +31,8 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 4.8,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 21.1,
+        baseSuccess: 20,
+        successSkills: { agility: 70, mining: 70 },
     },
     {
         name: 'Farm',
@@ -44,7 +42,8 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 5.63,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 16.1,
+        baseSuccess: 15,
+        successSkills: { agility: 80, farming: 80, foraging: 80 },
     },
     {
         name: 'Small City',
@@ -54,7 +53,8 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 6.44,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 11.1,
+        baseSuccess: 10,
+        successSkills: { agility: 80, mining: 80, smithing: 80, crafting: 80 },
     },
     {
         name: 'Sports Center',
@@ -64,7 +64,8 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 7.58,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 1,
+        baseSuccess: 0,
+        successSkills: { agility: 100 },
     },
     {
         name: 'Woodworking Factory',
@@ -74,7 +75,8 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 8.0,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 11,
+        baseSuccess: 10,
+        successSkills: { agility: 90, carpentry: 90 },
     },
     {
         name: 'Food Factory',
@@ -84,7 +86,8 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 9.09,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 6,
+        baseSuccess: 5,
+        successSkills: { agility: 95, cooking: 95 },
     },
     {
         name: 'Royal Clan',
@@ -94,7 +97,8 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 12.5,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 6,
+        baseSuccess: 5,
+        successSkills: { agility: 100, crafting: 100, woodcutting: 100, fishing: 100, mining: 100, foraging: 100 },
     },
     {
         name: 'Ancient Tribe',
@@ -104,6 +108,30 @@ export const PLUNDERING_ITEMS: PlunderingItem[] = [
         expPerSecond: 14.38,
         goldValue: 0,
         goldPerSecond: 0,
-        successRate: 5,
+        baseSuccess: 5,
+        successSkills: { agility: 110, crafting: 110, woodcutting: 110, fishing: 110, mining: 110, foraging: 110, smithing: 110, farming: 110, enchanting: 110, brewing: 110, carpentry: 110, cooking: 110 },
+    },
+    {
+        name: 'Archaeological Society',
+        level: 110,
+        exp: 4000,
+        seconds: 240,
+        expPerSecond: 16.67,
+        goldValue: 0,
+        goldPerSecond: 0,
+        baseSuccess: 5,
+        successSkills: { agility: 112, invocation: 112 },
+    },
+    {
+        name: 'Turkey Treasury',
+        level: 115,
+        exp: 5400,
+        seconds: 300,
+        expPerSecond: 18,
+        goldValue: 0,
+        goldPerSecond: 0,
+        baseSuccess: 5,
+        successSkills: { agility: 120, invocation: 120, magic: 120 },
+        ingredients: { 'Treasury Key': 1 },
     },
 ];

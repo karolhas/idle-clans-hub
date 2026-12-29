@@ -3,6 +3,8 @@ import {
     fetchPlayerProfile,
     fetchClanByName,
     fetchLeaderboard,
+    fetchClanLeaderboardProfile,
+    fetchClanLogs,
 } from "@/lib/api/apiService";
 
 jest.mock("axios");
@@ -10,7 +12,7 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 function mockIsAxiosError(): void {
     const ax = mockedAxios as { isAxiosError: (payload: unknown) => payload is AxiosError };
-    ax.isAxiosError = jest.fn((payload: unknown): payload is AxiosError => true) as unknown as (
+    ax.isAxiosError = jest.fn(() => true) as unknown as (
         payload: unknown
     ) => payload is AxiosError;
 }
@@ -109,5 +111,67 @@ describe("fetchLeaderboard", () => {
 
         expect(result.entries).toHaveLength(0);
         expect(result.totalCount).toBe(0);
+    });
+});
+
+const notFound = { isAxiosError: true, response: { status: 404 } };
+
+describe("fetchClanLeaderboardProfile", () => {
+    beforeEach(() => {
+        mockedAxios.get.mockReset();
+        mockIsAxiosError();
+    });
+
+    it("asks only for the default ranking when the clan is there", async () => {
+        const profile = { fields: { zeus: { score: 1, rank: 2 } } };
+        mockedAxios.get.mockResolvedValueOnce({ data: profile });
+
+        await expect(fetchClanLeaderboardProfile("BDP")).resolves.toEqual(profile);
+        expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+    });
+
+    it("falls back to the ironman rankings", async () => {
+        const profile = { fields: { zeus: { score: 1, rank: 2 } } };
+        mockedAxios.get.mockImplementation((url) =>
+            url.includes("groupironman")
+                ? Promise.resolve({ data: profile })
+                : Promise.reject(notFound)
+        );
+
+        await expect(fetchClanLeaderboardProfile("GCBT")).resolves.toEqual(profile);
+    });
+
+    it("returns null when no ranking has the clan", async () => {
+        mockedAxios.get.mockRejectedValue(notFound);
+        await expect(fetchClanLeaderboardProfile("Ghost")).resolves.toBeNull();
+    });
+
+    it("throws on other errors, so a failure is not remembered as unranked", async () => {
+        mockedAxios.get.mockRejectedValue({ isAxiosError: true, response: { status: 500 } });
+        await expect(fetchClanLeaderboardProfile("BDP")).rejects.toThrow();
+    });
+});
+
+describe("fetchClanLogs", () => {
+    beforeEach(() => {
+        mockedAxios.get.mockReset();
+        mockIsAxiosError();
+    });
+
+    it("loads all logs of a member with one request", async () => {
+        const logs = [{ timestamp: "2026-12-29T10:00:00Z", message: "hi" }];
+        mockedAxios.get.mockResolvedValueOnce({ data: logs });
+
+        await expect(fetchClanLogs("My Clan", 500, "Some One")).resolves.toEqual(logs);
+        expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+        expect(mockedAxios.get).toHaveBeenCalledWith(
+            expect.stringContaining("/Clan/logs/clan/My%20Clan/Some%20One"),
+            expect.objectContaining({ params: { skip: 0, limit: 500 } })
+        );
+    });
+
+    it("returns no logs on 404", async () => {
+        mockedAxios.get.mockRejectedValueOnce(notFound);
+        await expect(fetchClanLogs("Ghost", 500)).resolves.toEqual([]);
     });
 });

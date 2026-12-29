@@ -20,9 +20,17 @@ export interface PlayerClan {
 export interface Player {
     memberlist?: Clan[];
     upgrades: Upgrades;
+    /** The name the account was created with; clan logs only know this one. */
+    userId?: string;
     username: string;
+    previousNames?: (string | null)[] | null;
+    equippedTitle?: string | null;
+    roles?: string[] | null;
+    creationDate?: string | null;
     gameMode: string;
     guildName: string | null;
+    guildDisplayName?: string | null;
+    guildJoinDate?: string | null;
     pvmStats: PvmStats;
     skillExperiences: {
         [key: string]: number;

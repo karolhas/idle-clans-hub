@@ -5,7 +5,13 @@ import { useState, useEffect, useCallback } from "react";
 const STORAGE_KEYS = {
     player: "recentPlayerSearches",
     clan: "recentClanSearches",
+    logsPlayer: "recentLogsPlayerSearches",
+    logsClan: "recentLogsClanSearches",
+    nextSkill: "playerSavedSearches",
 } as const;
+
+const isStringArray = (value: unknown): value is string[] =>
+    Array.isArray(value) && value.every((item) => typeof item === "string");
 
 interface UseRecentSearchesResult {
     searches: string[];
@@ -14,7 +20,7 @@ interface UseRecentSearchesResult {
 }
 
 export function useRecentSearches(
-    type: "player" | "clan",
+    type: keyof typeof STORAGE_KEYS,
     limit = 5
 ): UseRecentSearchesResult {
     const key = STORAGE_KEYS[type];
@@ -24,7 +30,11 @@ export function useRecentSearches(
         const saved = localStorage.getItem(key);
         if (saved) {
             try {
-                setSearches(JSON.parse(saved));
+                const parsed: unknown = JSON.parse(saved);
+                if (!isStringArray(parsed)) throw new Error("Unexpected format");
+                // Saved data can only be read in the browser, after the first render
+                // eslint-disable-next-line react-hooks/set-state-in-effect
+                setSearches(parsed);
             } catch {
                 localStorage.removeItem(key);
             }

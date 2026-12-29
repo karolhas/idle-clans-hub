@@ -3,6 +3,7 @@
 import { FaUsers, FaCrown, FaUserTie, FaUser } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { ClanData } from "@/types/clan.types";
+import { getSearchPath } from "@/utils/search/searchPath";
 
 interface ClanMembersListProps {
   clanData: ClanData;
@@ -24,7 +25,7 @@ export default function ClanMembersList({
       onSearchMember(memberName);
       if (onClose) onClose();
     } else {
-      router.push(`/player/${encodeURIComponent(memberName)}`);
+      router.push(getSearchPath("player", memberName));
       if (onClose) onClose();
     }
   };
@@ -101,7 +102,7 @@ export default function ClanMembersList({
                     className="cursor-pointer hover:text-emerald-400 transition-colors"
                     onClick={() => handleMemberClick(member.memberName)}
                   >
-                    {member.memberName}
+                    {member.memberDisplayName || member.memberName}
                   </span>
                   <span className="text-xs text-gray-500 ml-2 font-normal hidden sm:inline-block">
                     {getRankTitle(member.rank)}

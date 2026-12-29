@@ -1,11 +1,6 @@
 import { SkillItem } from '@/types/calculator.types';
 
-// Extended interface for fishing items
-interface FishingItem extends SkillItem {
-    cookingExp: number;
-}
-
-export const FISHING_ITEMS: FishingItem[] = [
+export const FISHING_ITEMS: SkillItem[] = [
     {
         name: 'Piranha',
         level: 1,
@@ -122,8 +117,19 @@ export const FISHING_ITEMS: FishingItem[] = [
         exp: 610,
         seconds: 90,
         expPerSecond: 6.78,
-        goldValue: 40,
-        goldPerSecond: 0.5,
+        goldValue: 120,
+        goldPerSecond: 1.33,
         cookingExp: 892,
+        ingredients: { 'Bloodmoon Worm': 1 },
+    },
+    {
+        name: 'Sea Serpent',
+        level: 110,
+        exp: 1065,
+        seconds: 180,
+        expPerSecond: 5.92,
+        goldValue: 500,
+        goldPerSecond: 2.78,
+        cookingExp: 446,
     },
 ];

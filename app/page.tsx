@@ -21,15 +21,17 @@ import StatCard from "@/components/dashboard/StatCard";
 import { useServerInfoQuery } from "@/hooks/queries/useServerInfoQuery";
 import { useMonthlyViewsQuery } from "@/hooks/queries/useMonthlyViewsQuery";
 
+// The API has no player history, so a new record has to be entered here
+const PLAYER_PEAK = { players: 2885, date: "February 2026" };
+
 export default function Home() {
   const { data: currentPlayers } = useServerInfoQuery();
 
-  const { data: analyticsData, isLoading: isAnalyticsLoading } =
-    useMonthlyViewsQuery();
+  const { data: analyticsData } = useMonthlyViewsQuery();
 
-  const monthlyViews = isAnalyticsLoading
-    ? "—"
-    : (analyticsData?.views ?? 0).toLocaleString();
+  const monthlyViews = analyticsData?.views?.toLocaleString() ?? "—";
+
+  const isNewPeak = (currentPlayers ?? 0) > PLAYER_PEAK.players;
 
   const stats = [
     {
@@ -41,10 +43,10 @@ export default function Home() {
     },
     {
       title: "All Time Peak",
-      value: "2885",
-      subtitle: "February 2026",
+      value: Math.max(PLAYER_PEAK.players, currentPlayers ?? 0).toLocaleString(),
+      subtitle: isNewPeak ? "Right Now" : PLAYER_PEAK.date,
       icon: <FaTrophy className="w-5 h-5" />,
-      trend: "New Record",
+      trend: isNewPeak ? "New Record" : "Record",
     },
     {
       title: "Website Visitors",

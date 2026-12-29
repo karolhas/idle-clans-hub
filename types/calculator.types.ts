@@ -11,7 +11,8 @@ export type SkillType =
     | 'agility'
     | 'fishing'
     | 'plundering'
-    | 'brewing';
+    | 'brewing'
+    | 'invocation';
 
 export interface ToolTier {
     name: string;
@@ -69,12 +70,37 @@ export interface SkillItem {
     goldValue: number;
     goldPerSecond: number;
     category?: string;
+    /** Items made per action when it is more than one; goldValue covers all of them. */
+    amount?: number;
+    /** Extra materials used per action. */
+    ingredients?: Record<string, number>;
+    /** Gold paid per action. */
+    goldCost?: number;
+    /** Carpentry: logs per plank when it is more than one. */
+    logsNeeded?: number;
+    /** Fishing: Cooking XP when the fish is cooked automatically. */
+    cookingExp?: number;
+    /** Crafting: flax used per action. */
+    flaxNeeded?: number;
+    /** Smithing: ores (bars category) or bars (everything else) per action. */
+    oreBarsNeeded?: number;
+    coalNeeded?: number;
+    tinNeeded?: number;
+    /** Plundering: success chance in % before skill levels count. */
+    baseSuccess?: number;
+    /** Plundering: skills that raise the success chance and the level they cap at. */
+    successSkills?: Partial<Record<SkillType | 'magic', number>>;
+    /** Plundering: success chance in % for the current player. */
+    successChance?: number;
+    /** Invocation: relic found at the site and its chance in %. */
+    relic?: string;
+    relicChance?: number;
 }
+
+export type Gloves = 'none' | 'skilling' | 'agility' | 'treasureHunter';
 
 export interface SkillBoosts {
     tool: string;
-    clanHouse: string;
-    personalHouse: string;
     t3Scrolls: string;
     t2Scrolls: string;
     t1Scrolls: string;
@@ -85,17 +111,23 @@ export interface SkillBoosts {
     negotiationPotion: boolean;
     trickeryPotion: boolean;
     knowledgePotion: boolean;
-    guardiansChisel: boolean;
     forgeryPotion: boolean;
-    guardiansTrowel: boolean;
-    eventBoost: boolean;
-    eventBoostValue: number;
+    guardiansTool: boolean;
+    gloves: Gloves;
 }
 
 export interface GeneralBuffs {
     clanHouse: string;
     personalHouse: string;
+    completionistCape: string;
+    /** Holiday event XP boost in %. */
+    holidayEvent: number;
+    /** Bonus experience set by the game developer in %. */
+    bonusExperience: number;
     offerTheyCanRefuse: boolean;
+    gatherers: boolean;
+    groupEffort: boolean;
+    potioneering: boolean;
 }
 
 export interface GatheringBuffs {
@@ -104,7 +136,6 @@ export interface GatheringBuffs {
     theLumberjack: number;
     efficientFisherman: number;
     farmingTrickery: number;
-    powerFarmHand: number;
     smeltingMagic: number;
     plankBargain: number;
 }
@@ -117,7 +148,6 @@ export interface UpgradeBuffs {
     prestigiousWoodworking: boolean;
     betterFisherman: boolean;
     betterLumberjack: boolean;
-    gatherers: boolean;
 }
 
 export interface PotionsState {
@@ -152,14 +182,16 @@ export interface CalculatorState {
     targetLevel: number;
     selectedItem: string | null;
     playerSkillExperiences: Record<string, number>;
-    clanName?: string | null;
 }
 
 import { Player } from './player.types';
 
 export interface CalculatorContext {
     state: CalculatorState;
-    setGeneralBuff: (key: keyof GeneralBuffs, value: string | boolean) => void;
+    setGeneralBuff: (
+        key: keyof GeneralBuffs,
+        value: string | number | boolean
+    ) => void;
     setGatheringBuff: (key: keyof GatheringBuffs, value: number) => void;
     setUpgradeBuff: (key: keyof UpgradeBuffs, value: boolean) => void;
     setPotion: (

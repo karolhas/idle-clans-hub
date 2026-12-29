@@ -17,23 +17,20 @@ import { RxHamburgerMenu, RxCross2 } from "react-icons/rx";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // Remembering the page closes the menu as soon as the route changes
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
+  const isMobileMenuOpen = menuOpenOn === pathname;
 
   // Close menu on screen resize
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
-        setIsMobileMenuOpen(false);
+        setMenuOpenOn(null);
       }
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  // Close menu on route change
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
 
   const navLinks = [
     { href: "/", icon: <FaHome className="mr-1.5" />, text: "Dashboard" },
@@ -110,7 +107,7 @@ export default function Navbar() {
           {/* Mobile hamburger button */}
           <button
             className="md:hidden text-white p-2 rounded-lg transition-colors hover:bg-[#003333]"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onClick={() => setMenuOpenOn(isMobileMenuOpen ? null : pathname)}
             aria-label="Toggle mobile menu"
           >
             {isMobileMenuOpen ? (
@@ -153,7 +150,7 @@ export default function Navbar() {
         <div
           className="md:hidden fixed inset-0 z-30"
           style={{ backgroundColor: "transparent" }}
-          onClick={() => setIsMobileMenuOpen(false)}
+          onClick={() => setMenuOpenOn(null)}
         />
       )}
     </nav>

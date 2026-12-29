@@ -1,21 +1,22 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useCallback } from "react";
-import { fetchLatestMarketPrices, fetchItemComprehensive } from "@/lib/api/market";
+import { useMemo } from "react";
+import { fetchLatestMarketPrices } from "@/lib/api/market";
 import {
     computeGameSell,
     getIndexedItem,
     getItemsIndex,
-    findVolumeAtLowest,
     getNegotiationPotionId,
 } from "@/utils/market";
 import type {
-    ItemComprehensive,
     LatestPriceEntry,
     ProfitableRow,
     UnderpricedRow,
 } from "@/types/market.types";
+
+// Returning to the page sooner than this reuses the loaded prices
+const PRICES_STALE_TIME = 60 * 1000;
 
 interface UseMarketPricesQueryResult {
     loading: boolean;
@@ -23,10 +24,6 @@ interface UseMarketPricesQueryResult {
     profitable: ProfitableRow[];
     underpriced: UnderpricedRow[];
     refresh: () => void;
-    fetchVolumeFor: (itemId: number) => Promise<{
-        volumeAtLowest: number | null;
-        details: ItemComprehensive | null;
-    }>;
     autoPotionCost: number;
 }
 
@@ -37,9 +34,7 @@ export function useMarketPricesQuery(
     const { data: latest = [], isFetching, error, refetch } = useQuery<LatestPriceEntry[], Error>({
         queryKey: ["market", "prices"],
         queryFn: () => fetchLatestMarketPrices(true),
-        // Market data has no stale time — always refetch on mount for real-time prices
-        staleTime: 0,
-        gcTime: 60 * 1000,
+        staleTime: PRICES_STALE_TIME,
     });
 
     const autoPotionCost = useMemo(() => {
@@ -114,25 +109,12 @@ export function useMarketPricesQuery(
         return { profitable: profitableRows, underpriced: underpricedRows };
     }, [latest, clan10, potion5]);
 
-    const fetchVolumeFor = useCallback(async (itemId: number) => {
-        let data: ItemComprehensive | null = null;
-        try {
-            data = await fetchItemComprehensive(itemId);
-        } catch (err) {
-            console.error("Error fetching volume for item", itemId, err);
-            return { volumeAtLowest: null, details: null };
-        }
-        const volumeAtLowest = findVolumeAtLowest(data?.lowestPrices);
-        return { volumeAtLowest, details: data };
-    }, []);
-
     return {
         loading: isFetching,
         error: error?.message ?? null,
         profitable,
         underpriced,
         refresh: refetch,
-        fetchVolumeFor,
         autoPotionCost,
     };
 }

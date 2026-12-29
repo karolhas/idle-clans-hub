@@ -28,7 +28,7 @@ export const guides: Guide[] = [
     description:
       "An overview of Idle Clans - a multiplayer idle game that aims to provide the classic MMORPG experience.",
     category: "getting-started",
-    lastUpdated: "2026-03-01",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 4,
     content: `
       <h2>What is Idle Clans?</h2>
@@ -36,16 +36,16 @@ export const guides: Guide[] = [
 
       <h2>The Core Gameplay Loop</h2>
       <p>Everything in Idle Clans revolves around a continuous loop of progression. You assign your character to gather resources - chop trees, mine ore, catch fish - and those raw materials are then processed through crafting, smithing, and cooking into more valuable goods. Better gear improves your combat stats, letting you defeat stronger bosses and access higher-tier content. Selling surplus items on the in-game market funds upgrades, and the cycle continues.</p>
-      <p>What makes this loop satisfying is that every skill feeds into every other. Mining ore becomes metal bars through Smithing, metal bars become weapons through Crafting, better weapons make bosses easier, boss drops fund new resources. Nothing exists in isolation.</p>
+      <p>What makes this loop satisfying is that every skill feeds into every other. Ore becomes metal bars and armor through Smithing, gemstones refine weapons and tools through Crafting, better gear makes bosses easier, boss drops fund new resources. Nothing exists in isolation.</p>
 
       <h2>Skills Overview</h2>
-      <p>Idle Clans features over 20 skills spread across gathering, processing, utility, and combat categories:</p>
+      <p>Idle Clans features 21 skills spread across gathering, processing, utility, and combat categories:</p>
       <ul>
         <li><strong>Gathering:</strong> Woodcutting, Mining, Fishing, Foraging</li>
         <li><strong>Processing:</strong> Farming, Smithing, Crafting, Carpentry, Cooking, Brewing</li>
-        <li><strong>Utility:</strong> Agility, Enchanting</li>
+        <li><strong>Utility:</strong> Agility, Enchanting, Plundering</li>
         <li><strong>Combat:</strong> Attack, Strength, Defence, Archery, Magic, Health, Exterminating</li>
-        <li><strong>Other:</strong> Plundering, Item creation</li>
+        <li><strong>Gathering and combat in one:</strong> Invocation, added in March 2026 - dig for relics at archaeological sites, then use them in rituals to fight spirits</li>
       </ul>
       <p>Each skill has its own XP curve and unlocks new content at higher levels. Skills scale past level 100 - mastery capes are available at levels 90, 100, 110, and 120.</p>
 
@@ -56,8 +56,8 @@ export const guides: Guide[] = [
       <p>Idle Clans offers three distinct game modes:</p>
       <ul>
         <li><strong>Default:</strong> The standard experience. Trade freely on the market and join any clan.</li>
-        <li><strong>Ironman:</strong> A self-sufficient challenge mode. You cannot use the player market and must produce everything yourself.</li>
-        <li><strong>Group Ironman:</strong> Play the Ironman challenge cooperatively with a small group of friends, sharing resources only within the group.</li>
+        <li><strong>Ironman:</strong> A self-sufficient challenge mode. You cannot use the player market, join other players' clans or fight in a group, and must produce everything yourself.</li>
+        <li><strong>Group Ironman:</strong> Play the Ironman challenge cooperatively in a clan of up to 6 players, sharing resources only within the group.</li>
       </ul>
 
       <h2>Why Players Love It</h2>
@@ -108,7 +108,7 @@ export const guides: Guide[] = [
     description:
       "What Ironman mode restricts, and how to plan a fully self-sufficient progression without the player market.",
     category: "getting-started",
-    lastUpdated: "2026-03-01",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>What is Ironman Mode?</h2>
@@ -120,7 +120,9 @@ export const guides: Guide[] = [
         <li>Cannot sell items to other players on the market</li>
         <li>Must source all crafting materials through personal skill training or boss drops</li>
         <li>NPC shops and boss drops remain fully accessible</li>
-        <li>Clan upgrades and clan bosses are still available</li>
+        <li>Cannot join other players' clans. You can create your own clan with yourself as the only member, and you earn 3x clan credits to make up for it</li>
+        <li>Cannot take part in group combat or multiplayer raids - you fight bosses and raids solo</li>
+        <li>The game mode is chosen when you create the character and cannot be changed later</li>
       </ul>
 
       <h2>Why Play Ironman?</h2>
@@ -132,12 +134,12 @@ export const guides: Guide[] = [
         <li><strong>Woodcutting + Carpentry:</strong> Spruce logs feed Carpentry from level 1. Push Woodcutting to unlock Pine (10), Oak (20), and Maple (30) logs progressively for better plank tiers.</li>
         <li><strong>Mining + Smithing:</strong> Self-sufficient metal supply for equipment. Mine Copper/Tin for Bronze bars early, then push to Iron (Mining 15) for Iron bars at Smithing 15.</li>
         <li><strong>Fishing + Cooking:</strong> Raw Piranha are available from Fishing level 1. Cook them for +2 health per fish. Push toward Trout (Fishing 25) and Salmon (30) for better combat food.</li>
-        <li><strong>Farming:</strong> Potato seeds from level 1 Farming. Prioritise reaching level 20 for Tomatoes, which feed Brewing and mid-level Cooking recipes.</li>
-        <li><strong>Agility:</strong> Prioritise this higher than in Default mode - every speed boost counts more when you cannot buy shortcuts. Train it consistently in parallel with everything else.</li>
+        <li><strong>Farming:</strong> Potato seeds from level 1 Farming. Prioritise reaching level 20 for Tomatoes, which go into the first two potions in Brewing.</li>
+        <li><strong>Agility:</strong> Prioritise this higher than in Default mode - it raises your Plundering success, which is where your first tools come from, and your dodge chance saves food you cannot buy.</li>
       </ol>
 
       <h2>Ironman Clan Play</h2>
-      <p>Ironman characters can still join clans and benefit from all clan upgrades. The passive bonuses - faster training speeds, better drop rates - are especially valuable in Ironman because they compound across all your self-sufficient farming. Joining an Ironman-friendly clan early is one of the best decisions you can make in this game mode.</p>
+      <p>An Ironman cannot join a clan, but can create one and be its only member. Do it early: clan housing gives an XP boost, and clan upgrades such as Gatherers (+5% gathering speed) or Group effort (+10% Plundering success) work for a clan of one. You earn 3x clan credits, and clan bosses have less health and lower entry requirements than for normal clans.</p>
 
       <h2>Long-Term Ironman Strategy</h2>
       <p>The defining challenge of Ironman is dealing with bottlenecks. You will inevitably hit walls where one skill holds back all the others. Planning your skill order to minimise these bottlenecks is the core strategic puzzle of Ironman mode. Keep multiple skill training sessions active in parallel when possible - while one skill idles, assign your attention to whichever bottleneck skill needs the most direct progression.</p>
@@ -149,14 +151,14 @@ export const guides: Guide[] = [
     description:
       "How Group Ironman works, how to divide skill roles among your group, and tips for effective coordination.",
     category: "getting-started",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>What is Group Ironman?</h2>
-      <p>Group Ironman is a cooperative variant of Ironman mode where a small group of players - typically 2 to 5 - share the self-sufficiency challenge together. Members of a Group Ironman group can trade resources with each other but cannot interact with the broader player market. This creates a miniature self-contained economy within the group.</p>
+      <p>Group Ironman is a cooperative variant of Ironman mode where a clan of up to 6 players shares the self-sufficiency challenge. Members of a Group Ironman group can trade resources with each other but cannot interact with the broader player market. This creates a miniature self-contained economy within the group.</p>
 
       <h2>How Resource Sharing Works</h2>
-      <p>Within a Group Ironman group, members can freely trade items and resources with one another. If one player specialises in Woodcutting while another handles Smithing, they can exchange logs and metal bars to fuel each other's progression. This division of labour is the defining feature of Group Ironman and what separates it from solo Ironman.</p>
+      <p>Within a Group Ironman group, members share items through the clan vault. Almost everything can be shared, except skill capes and enchanted jewelry. If one player specialises in Woodcutting while another handles Smithing, they can exchange logs and metal bars to fuel each other's progression. This division of labour is the defining feature of Group Ironman and what separates it from solo Ironman.</p>
 
       <h2>Optimal Role Division</h2>
       <p>The power of Group Ironman comes from specialisation. Rather than every member training every skill, divide responsibilities based on the group's needs:</p>
@@ -172,7 +174,7 @@ export const guides: Guide[] = [
       <p>Unlike solo play, Group Ironman requires active coordination. Before committing your idle time to a task, check what the group currently needs most. A shared Discord channel to track resource stockpiles and priorities is highly recommended. Bottlenecks in Group Ironman often occur when multiple members are producing the same resource rather than the one that is actually scarce.</p>
 
       <h2>Group Ironman vs Solo Ironman</h2>
-      <p>Group Ironman progresses significantly faster than solo Ironman because specialisation eliminates many bottlenecks. However, it introduces a coordination cost. The group is only as strong as its least active member - if your dedicated miner stops playing, the whole group feels the shortage. Choose your group members carefully and establish expectations about activity levels before starting.</p>
+      <p>Group Ironman progresses significantly faster than solo Ironman because specialisation eliminates many bottlenecks. However, it introduces a coordination cost. The group is only as strong as its least active member - if your dedicated miner stops playing, the whole group feels the shortage. Choose your group members carefully and establish expectations about activity levels before starting. Leaving is costly: if you quit your clan you lose your items and keep only skill levels, enchantments and token unlocks.</p>
 
       <h2>Starting Tips</h2>
       <ul>
@@ -189,11 +191,11 @@ export const guides: Guide[] = [
     description:
       "Best trees at every level, XP rates, and how logs feed into Carpentry and Brewing.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>Woodcutting Overview</h2>
-      <p>Woodcutting is one of the foundational gathering skills in Idle Clans. Logs you chop are consumed by Carpentry (to make planks for clan housing) and Brewing (as ingredients in potions). It is also one of the fastest skills to level at the lower tiers, making it an excellent first skill to push for new players.</p>
+      <p>Woodcutting is one of the foundational gathering skills in Idle Clans. Logs you chop are consumed by Carpentry (to make planks for housing) and Brewing (as ingredients in potions). It is also one of the fastest skills to level at the lower tiers, making it an excellent first skill to push for new players.</p>
 
       <h2>Tree Tiers and XP</h2>
       <p>Each tree unlocks at a specific level and yields a different XP amount per action. All trees use a hatchet tool - higher-tier hatchets reduce your action time and therefore increase your logs-per-hour rate.</p>
@@ -208,11 +210,12 @@ export const guides: Guide[] = [
         <li><strong>Level 70 - Yew:</strong> 67.5 XP per action, 15 sec. Yew logs are used in Brewing's Potion of Trickery (level 65) and Yew Planks (Carpentry 70).</li>
         <li><strong>Level 80 - Redwood:</strong> 90 XP per action, 17.5 sec. Needed for Potion of Dark Magic (Brewing 75) and Redwood Planks (Carpentry 80).</li>
         <li><strong>Level 90 - Magical:</strong> 110 XP per action, 20 sec. Required for Potion of Pure Power (Brewing 85) and Magical Planks (Carpentry 90).</li>
-        <li><strong>Level 105 - Ignis:</strong> 935 XP per action, 150 sec. The rarest and most valuable log, used for Ignis Heartwood planks at Carpentry 105.</li>
+        <li><strong>Level 105 - Ignis:</strong> 935 XP per action, 150 sec. Used for Ignis Heartwood planks at Carpentry 105.</li>
+        <li><strong>Level 115 - Arcane:</strong> 1250 XP per action, 187.5 sec. The highest tree in the game. Used for Arcane Planks (Carpentry 115) and Astrothyst arrows (Crafting 115).</li>
       </ul>
 
       <h2>Hatchets: Speed Your Training</h2>
-      <p>Hatchets are obtained by plundering the Small village (Plundering level 1). Each tier reduces your action time:</p>
+      <p>The Normal hatchet is obtained by plundering the Small village (Plundering level 1). Higher tiers are made by refining it with gemstones in Crafting, or bought on the market. Each tier reduces your action time:</p>
       <ul>
         <li>Normal hatchet (level 0): 4% speed boost</li>
         <li>Refined (10): 6%, Great (20): 8%, Elite (30): 10%</li>
@@ -224,7 +227,7 @@ export const guides: Guide[] = [
       <p>Always cut the highest-tier tree available to you. Higher trees provide better XP per action and more valuable logs, so there is rarely a reason to cut lower trees once you have unlocked a better option. The only exception is when you specifically need a lower-tier log for a Brewing recipe or Carpentry plank tier.</p>
 
       <h2>Woodcutting and Carpentry Synergy</h2>
-      <p>Every log type in the game has a corresponding plank tier in Carpentry. Spruce logs become Spruce Planks (Carpentry 1), Pine logs become Pine Planks (Carpentry 10), and so on all the way to Ignis logs becoming Ignis Heartwood (Carpentry 105). Training both skills together ensures you always have a use for the logs you produce.</p>
+      <p>Every log type in the game has a corresponding plank tier in Carpentry. Spruce logs become Spruce Planks (Carpentry 1), Pine logs become Pine Planks (Carpentry 10), and so on all the way to Ignis logs becoming Ignis Heartwood (Carpentry 105) and Arcane logs becoming Arcane Planks (Carpentry 115). Training both skills together ensures you always have a use for the logs you produce.</p>
 
       <h2>Boosting XP Rates</h2>
       <p>Your house upgrade (up to 25% XP boost at the House tier) and clan house (up to 30% with a Castle tier) both provide Woodcutting XP bonuses. Equipping Common or Rare Woodcutting consumables adds 2% or 4% XP respectively. At high levels, combining these bonuses meaningfully reduces the time needed to reach the next level milestone.</p>
@@ -236,33 +239,37 @@ export const guides: Guide[] = [
     description:
       "Which ores to mine at each level, how to keep Smithing supplied, and Coal management tips.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>Mining Overview</h2>
       <p>Mining is one of the most economically important skills in Idle Clans. The ores you extract feed directly into Smithing, which produces metal bars, equipment, and high-value crafted items. Mining is also one of the primary income sources for players who prefer selling raw materials over processing them.</p>
 
       <h2>Ore Tiers and XP</h2>
-      <p>Each ore type unlocks at a specific Mining level. Pickaxe tiers - obtained by plundering Mining community - reduce your action time, following the same Normal/Refined/Great/Elite/Superior/Outstanding/Godlike/Otherworldly progression as all other tools.</p>
+      <p>Each ore type unlocks at a specific Mining level. The Normal pickaxe is obtained by plundering Mining community. Higher tiers, refined with gemstones in Crafting, reduce your action time, following the same Normal/Refined/Great/Elite/Superior/Outstanding/Godlike/Otherworldly progression as all other tools.</p>
       <ul>
         <li><strong>Level 1 - Copper Ore + Tin Ore:</strong> Combined into Bronze bars at Smithing level 1. The very start of your mining career.</li>
         <li><strong>Level 15 - Iron Ore:</strong> Smelted into Iron bars at Smithing level 15 (no coal required). A consistent early-game income source.</li>
         <li><strong>Level 25 - Silver Ore:</strong> Smelted into Silver bars at Smithing level 25. Used for Silver jewellery (rings, amulets, bracelets, earrings) from Smithing level 30.</li>
         <li><strong>Level 30 - Coal Ore:</strong> Coal is a fuel ore, not directly processed into a bar. It is required to smelt Steel (30 Smithing), Platinum (55), Meteorite (65), Titanium (80), and Astronomical (90) bars. Mine it constantly.</li>
         <li><strong>Level 45 - Gold Ore:</strong> Smelted into Gold bars at Smithing level 50. Used for Gold jewellery from Smithing level 50.</li>
-        <li><strong>Level 55 - Platinum Ore:</strong> Requires 3 Coal + 1 Platinum ore per bar. Platinum platebody requires Smithing level 55.</li>
+        <li><strong>Level 55 - Platinum Ore:</strong> Requires 3 Coal + 3 Platinum ore per bar. Platinum platebody requires Smithing level 55.</li>
         <li><strong>Level 70 - Meteorite Ore:</strong> Requires 6 Coal + 3 Meteorite ore per bar. Meteorite platebody requires Smithing level 70.</li>
         <li><strong>Level 75 - Diamond Ore:</strong> Smelted into Diamond bars at Smithing level 70. Used for Diamond jewellery from Smithing level 75.</li>
-        <li><strong>Level 85 - Titanium Ore:</strong> Requires 9 Coal + 3 Titanium ore per bar. Titanium platebody requires Smithing level 85. Top-tier standard metal.</li>
+        <li><strong>Level 85 - Titanium Ore:</strong> Requires 9 Coal + 3 Titanium ore per bar. Titanium platebody requires Smithing level 85.</li>
+        <li><strong>Level 95 - Obsidian Ore:</strong> 252 XP, 45.5 sec. Smelted into Tempered Obsidian at Smithing level 95 (12 Coal + 3 Obsidian ore).</li>
+        <li><strong>Level 105 - Amethyst:</strong> 330 XP, 56 sec. Turned into Amethyst Dust at Smithing level 112 (15 Coal + 3 Amethyst makes 10 dust).</li>
       </ul>
 
       <h2>Coal: The Hidden Bottleneck</h2>
       <p>Coal deserves special attention. It does not produce a bar on its own but is required as a fuel at every mid-to-high Smithing tier. The coal requirement scales sharply with metal tier:</p>
       <ul>
         <li>Steel bar: 1 Coal + 2 Iron ore</li>
-        <li>Platinum bar: 3 Coal + 1 Platinum ore</li>
+        <li>Platinum bar: 3 Coal + 3 Platinum ore</li>
         <li>Meteorite bar: 6 Coal + 3 Meteorite ore</li>
         <li>Titanium bar: 9 Coal + 3 Titanium ore</li>
+        <li>Tempered Obsidian: 12 Coal + 3 Obsidian ore</li>
+        <li>Astronomical bar: 5000 Coal + 1 Astronomical ore</li>
       </ul>
       <p>This means your mining time must be split between primary ore and coal. Always maintain a coal buffer before starting intensive Smithing sessions. Many players dedicate a portion of their idle time exclusively to coal mining.</p>
 
@@ -279,11 +286,11 @@ export const guides: Guide[] = [
     description:
       "Fish tiers, XP rates, bait requirements, and how Fishing sustains your combat sessions through Cooking.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 4,
     content: `
       <h2>Fishing Overview</h2>
-      <p>Fishing is the primary source of food in Idle Clans. Raw fish caught through Fishing are cooked via the Cooking skill into food items that restore health during combat encounters. Without a consistent food supply, high-level boss farming becomes unsustainable. Fishing rods are obtained by plundering Fishing town, with each tier reducing action time.</p>
+      <p>Fishing is the primary source of food in Idle Clans. Raw fish caught through Fishing are cooked via the Cooking skill into food items that restore health during combat encounters. Without a consistent food supply, high-level boss farming becomes unsustainable. The Normal fishing rod is obtained by plundering Fishing town. Higher tiers are refined with gemstones in Crafting, and each one reduces action time further.</p>
 
       <h2>Fish Tiers, XP, and Bait</h2>
       <p>Each fish requires a minimum Fishing level and some require specific bait. Raw fish can be sold directly or cooked for combat food.</p>
@@ -300,6 +307,7 @@ export const guides: Guide[] = [
         <li><strong>Level 80 - Raw Anglerfish:</strong> 123 XP, 30 sec. Cooked Anglerfish restores 16 health.</li>
         <li><strong>Level 90 - Raw Tuna:</strong> 205 XP, 45 sec. Cooked Tuna restores 17 health.</li>
         <li><strong>Level 100 - Bloodmoon Eel:</strong> 610 XP, 90 sec, requires Bloodmoon Worm bait. Cooked Bloodmoon Eel restores 24 health - the best fish-based food in the game.</li>
+        <li><strong>Level 110 - Raw Sea Serpent:</strong> 1065 XP, 180 sec, no bait required. Cooked Sea Serpent restores 20 health. Also used for Sea Serpent Scales (Crafting 110) and Miraculous Turkey Soup (Cooking 115).</li>
       </ul>
 
       <h2>Bait and Consumables</h2>
@@ -321,7 +329,7 @@ export const guides: Guide[] = [
     description:
       "Smelting bars, crafting armor and jewelry, coal requirements, and the most profitable items at every level.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 6,
     content: `
       <h2>Smithing Overview</h2>
@@ -335,12 +343,14 @@ export const guides: Guide[] = [
         <li><strong>Level 25 - Silver Bar:</strong> 1 Silver ore. 17.5 XP, 6 sec.</li>
         <li><strong>Level 30 - Steel Bar:</strong> 2 Iron ore + 1 Coal. 20 XP, 6.5 sec.</li>
         <li><strong>Level 50 - Gold Bar:</strong> 1 Gold ore. 29 XP, 8 sec.</li>
-        <li><strong>Level 55 - Platinum Bar:</strong> 1 Platinum ore + 3 Coal. 50 XP, 12 sec.</li>
+        <li><strong>Level 55 - Platinum Bar:</strong> 3 Platinum ore + 3 Coal. 50 XP, 12 sec.</li>
         <li><strong>Level 65 - Meteorite Bar:</strong> 3 Meteorite ore + 6 Coal. 100 XP, 20 sec.</li>
         <li><strong>Level 70 - Diamond Bar:</strong> 1 Diamond ore. 115 XP, 22 sec.</li>
         <li><strong>Level 80 - Titanium Bar:</strong> 3 Titanium ore + 9 Coal. 225 XP, 30 sec.</li>
         <li><strong>Level 90 - Astronomical Bar:</strong> 1 Astronomical ore + 5000 Coal. 2500 XP, 60 sec. An endgame bar with massive Coal cost.</li>
+        <li><strong>Level 95 - Tempered Obsidian:</strong> 3 Obsidian ore + 12 Coal. 315 XP, 39 sec. Used for Obsidian arrows (Crafting 95) and Obsidian Powder (Crafting 105).</li>
         <li><strong>Level 102 - Otherworldly Bar:</strong> 1 Otherworldly ore + 2 Astronomical ore + 10000 Meteorite ore + 5000 Titanium ore. 5000 XP, 60 sec.</li>
+        <li><strong>Level 112 - Amethyst Dust:</strong> 3 Amethyst + 15 Coal makes 10 dust. 520 XP, 48 sec. Used for Astrothyst arrows (Crafting 115).</li>
       </ul>
 
       <h2>Armor Crafting</h2>
@@ -369,7 +379,7 @@ export const guides: Guide[] = [
       <p>Coal is the single biggest resource concern in Smithing. The Astronomical bar requires 5000 Coal per smelt. Always maintain a large coal stockpile before starting an intensive smelting session. The "Smelting magic" upgrade from the Local market gives a 10%-30% chance to not consume ore when smelting (excluding Astronomical ore), which helps manage resource consumption at high levels.</p>
 
       <h2>Hammers and Equipment</h2>
-      <p>Smithing tools (hammers) are obtained by plundering Small city. Normal hammer gives 4%, up to Otherworldly hammer at level 100 for 25% speed boost. Getting a high-tier hammer early significantly speeds up your Smithing sessions.</p>
+      <p>The Normal hammer is obtained by plundering Small city and gives 4% speed. Refine it with gemstones in Crafting, up to the Otherworldly hammer at level 100 with a 25% speed boost. Getting a high-tier hammer early significantly speeds up your Smithing sessions.</p>
     `,
   },
   {
@@ -378,11 +388,11 @@ export const guides: Guide[] = [
     description:
       "Leather gear, fabric robes, arrows, gemstones - what you can make and what gives the best XP.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>Crafting Overview</h2>
-      <p>Crafting in Idle Clans covers a wide range of production: leather and fabric armor, arrows for Archery, and gemstone refinement for high-value trade goods. Crafting bridges many skills - it consumes leather from combat drops, logs from Woodcutting, and metal bars from Smithing, and produces items used in combat and Enchanting. Crafting tools (needles) are obtained by plundering Small city.</p>
+      <p>Crafting in Idle Clans covers a wide range of production: leather and fabric armor, arrows for Archery, and refining weapons and tools with gemstones. Crafting bridges many skills - it consumes leather from combat drops, logs from Woodcutting, and metal bars from Smithing, and produces items used in combat and skilling. The Normal crafting needle is obtained by plundering Small city.</p>
 
       <h2>Leather Gear</h2>
       <p>Leather armor is crafted in two parts (coat and trousers) from leather materials. Each leather type requires a different level and number of leather pieces:</p>
@@ -392,7 +402,9 @@ export const guides: Guide[] = [
         <li><strong>Level 40 - Green coat:</strong> Green leather, 100 XP</li>
         <li><strong>Level 60 - Red coat:</strong> Red leather, 125 XP</li>
         <li><strong>Level 80 - Black coat:</strong> Black leather, 185 XP</li>
+        <li><strong>Level 85 - Basilisk scale coat:</strong> 3 Basilisk scale + 1 Black coat, 500 XP</li>
         <li><strong>Level 95 - Astronomical leather coat:</strong> 6 Astronomical leather, 1000 XP in 15 sec</li>
+        <li><strong>Level 115 - Otherworldly leather coat:</strong> 6 Otherworldly leather + 1 Astronomical leather coat, 2500 XP in 15 sec</li>
       </ul>
 
       <h2>Fabric Robes</h2>
@@ -401,7 +413,9 @@ export const guides: Guide[] = [
         <li><strong>Level 20 - Magical robe:</strong> 15 Magical flax, 55 XP in 7.5 sec</li>
         <li><strong>Level 40 - Enchanted robe:</strong> Enchanted flax, 70 XP</li>
         <li><strong>Level 70 - Cursed robe:</strong> Cursed flax, 125 XP</li>
+        <li><strong>Level 85 - Mystical feathery robe:</strong> 6 Mystical feathery flax, 600 XP in 15 sec</li>
         <li><strong>Level 95 - Astronomical robe:</strong> 6 Astronomical flax, 1000 XP in 15 sec</li>
+        <li><strong>Level 115 - Otherworldly robe:</strong> 6 Otherworldly flax + 1 Astronomical robe, 2500 XP in 15 sec</li>
       </ul>
 
       <h2>Arrows (Archery Ammo)</h2>
@@ -414,10 +428,12 @@ export const guides: Guide[] = [
         <li><strong>Level 60 - Meteorite arrow:</strong> Meteorite bar + Teak log, 40 XP</li>
         <li><strong>Level 70 - Titanium arrow:</strong> Titanium bar + Mahogany log, 50 XP</li>
         <li><strong>Level 80 - Astronomical arrow:</strong> Astronomical bar + Yew log, 80 XP</li>
+        <li><strong>Level 95 - Obsidian arrow:</strong> Tempered Obsidian + Magical log, 98 XP</li>
+        <li><strong>Level 115 - Astrothyst arrow:</strong> 25 Astronomical arrows + 5 Amethyst Dust + 1 Arcane log + 1 Arcane plume, 160 XP</li>
       </ul>
 
-      <h2>Gemstone Refinement</h2>
-      <p>Crafting allows you to refine raw gemstones from combat drops into refined versions with high market value. Refined gemstones are used in the Enchanting skill to upgrade jewelry. The refinement process is instant and gives large XP amounts:</p>
+      <h2>Refining With Gemstones</h2>
+      <p>Gemstones from combat drops upgrade a weapon or tool to the next tier. Each step takes one gemstone of that tier (three for Otherworldly), is instant and gives a large amount of XP. The "Master crafter" upgrade (5M gold) also lets you break gemstones for the XP alone:</p>
       <ul>
         <li>Refined gemstone: level 10, 1000 XP, sells for 7500</li>
         <li>Great gemstone: level 25, 2000 XP, sells for 15000</li>
@@ -438,11 +454,11 @@ export const guides: Guide[] = [
     description:
       "Crop tiers, harvest cycles, and how Farming feeds Cooking and Brewing at every stage.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 4,
     content: `
       <h2>Farming Overview</h2>
-      <p>Farming is Idle Clans' agricultural production skill. You plant seeds, they grow over a timed cycle, and you harvest the crop. Farmed produce feeds into Cooking (as recipe ingredients) and Brewing (as the base material for potions). Each harvest produces 5 units of the crop, and Farming uses a Rake tool obtained by plundering a Farm location.</p>
+      <p>Farming is Idle Clans' agricultural production skill. You plant seeds, they grow over a timed cycle, and you harvest the crop. Farmed produce feeds into Cooking (as recipe ingredients) and Brewing (as the base material for potions). Each harvest produces 5 units of the crop, and Farming uses a Rake - the Normal one is obtained by plundering a Farm location.</p>
 
       <h2>Crop Tiers by Level</h2>
       <p>Each crop requires a seed, planted at the corresponding Farming level. Grow time and XP scale with the crop tier:</p>
@@ -456,11 +472,12 @@ export const guides: Guide[] = [
         <li><strong>Level 65 - Grapes:</strong> 1 Grape seed, 1100 XP, 150 sec. Used in Potion of Trickery (Brewing 65).</li>
         <li><strong>Level 80 - Papaya:</strong> 1 Papaya seed, 1250 XP, 165 sec. Used in Potion of Dark Magic (Brewing 75) and Potion of Pure Power (Brewing 85).</li>
         <li><strong>Level 90 - Dragon Fruit:</strong> 1 Dragon Fruit seed, 1500 XP, 180 sec. Key ingredient in Potion of Ancient Knowledge (Brewing 93).</li>
-        <li><strong>Level 105 - Sunfire Berry:</strong> 1 Sunfire seed, 2000 XP, 315 sec. Required for the Dragonfire Potion (Brewing 105), one of the most powerful potions in the game.</li>
+        <li><strong>Level 105 - Sunfire Berry:</strong> 1 Sunfire seed, 2850 XP, 315 sec. Required for the Dragonfire Potion (Brewing 105), which protects you from the fire of Mesines.</li>
+        <li><strong>Level 115 - Featherstorm Berry:</strong> 1 Featherstorm seed, 3500 XP, 360 sec. Used in the Arcane Potion (Brewing 120).</li>
       </ul>
 
       <h2>Farming and Brewing Synergy</h2>
-      <p>Brewing is almost entirely dependent on Farming. Every potion in the game requires at least one farmed crop as its primary ingredient. If you plan to train Brewing seriously, Farming must keep pace. A common bottleneck is reaching Brewing level 45 (Potion of Forgery) but not yet having Farming level 35 for Strawberries - the two skills must be trained together.</p>
+      <p>Brewing is almost entirely dependent on Farming. Every potion except the Potion of Ascension needs a farmed crop. If you plan to train Brewing seriously, Farming must keep pace. A common bottleneck is reaching Brewing level 45 (Potion of Forgery) but not yet having Farming level 35 for Strawberries - the two skills must be trained together.</p>
 
       <h2>Seed Saving Upgrade</h2>
       <p>The "Farming trickery" upgrade from the Local market gives you a 10%-50% chance (depending on tier) to save your seeds when farming. At higher tiers, this significantly reduces the number of seeds you need to buy or source, which is especially helpful in Ironman mode where seeds must be sourced through boss drops or Plundering.</p>
@@ -475,11 +492,11 @@ export const guides: Guide[] = [
     description:
       "How food sustains combat, the best fish and dish recipes at every level, and maximising health restoration.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 4,
     content: `
       <h2>Cooking Overview</h2>
-      <p>Cooking converts raw fish from Fishing and produce from Farming into food that restores health during combat. Without cooked food, your character cannot survive extended boss fights. Cooking tools (pans) are obtained by plundering Food factory. The skill covers three categories: fish, meat, and complex dishes.</p>
+      <p>Cooking converts raw fish from Fishing and produce from Farming into food that restores health during combat. Without cooked food, your character cannot survive extended boss fights. The Normal cooking pan is obtained by plundering Food factory. The skill covers three categories: fish, meat, and complex dishes.</p>
 
       <h2>Fish Cooking</h2>
       <p>Each fish requires a minimum Cooking level and gives specific health restoration when eaten:</p>
@@ -496,6 +513,7 @@ export const guides: Guide[] = [
         <li>Anglerfish (level 70): 155 XP, 17.5 sec, restores 16 health</li>
         <li>Tuna (level 85): 255 XP, 26.25 sec, restores 17 health</li>
         <li>Bloodmoon Eel (level 95): 892 XP, 65.625 sec, restores 24 health - the best fish food in the game</li>
+        <li>Sea Serpent (level 105): 446 XP, 39.375 sec, restores 20 health</li>
       </ul>
 
       <h2>Meat Cooking</h2>
@@ -514,11 +532,12 @@ export const guides: Guide[] = [
         <li>Potato Soup (level 15): 3 Potatoes, 40 XP, restores 5 health</li>
         <li>Meat Burger (level 25): 2 Cooked meat + 1 Onion, 75 XP, restores 7 health</li>
         <li>Cod Soup (level 40): 2 Cod + 3 Potatoes + 1 Onion, 150 XP, restores 10 health</li>
-        <li>Blueberry Pie (level 50): 10 Blueberries + 1 Onion, 200 XP, restores 11 health</li>
-        <li>Salmon Salad (level 60): 2 Cooked Salmon + Potato + 1 Onion, 250 XP, restores 14 health</li>
+        <li>Blueberry Pie (level 50): 10 Blueberries + 1 Magical flax, 200 XP, restores 11 health</li>
+        <li>Salmon Salad (level 60): 2 Cooked Salmon + 2 Potatoes + 1 Onion, 250 XP, restores 14 health</li>
         <li>Porcini Soup (level 70): 5 Porcini + 4 Potatoes + 2 Onions, 400 XP, restores 17 health</li>
-        <li>Beef Stew (level 80): Potatoes + 4 Carrots + 1 Quality meat, 550 XP, restores 19 health</li>
+        <li>Beef Stew (level 80): 2 Potatoes + 4 Carrots + 1 Quality meat, 550 XP, restores 19 health</li>
         <li>Power Pizza (level 95): 3 Zander + 1 Pufferfish + 2 Quality meat + 1 Onion, 750 XP, restores 22 health</li>
+        <li>Miraculous Turkey Soup (level 115): 1 Turkey bones + 6 Potatoes + 1 Raw Sea Serpent + 5 Papaya makes 5 soups, 1100 XP, restores 26 health - the best food in the game</li>
       </ul>
 
       <h2>The "Keep It Burning" Upgrade</h2>
@@ -529,34 +548,38 @@ export const guides: Guide[] = [
     slug: "brewing-guide",
     title: "Brewing Guide",
     description:
-      "How potions work, all potion tiers from level 1 to 105, and the best brews for combat and skilling.",
+      "How potions work, all potion tiers from level 1 to 120, and the best brews for combat and skilling.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 4,
     content: `
       <h2>Brewing Overview</h2>
-      <p>Brewing produces potions that grant temporary boosts to skills, combat stats, and market sell rates. Every potion requires ingredients from Farming (crops), Woodcutting (logs), and sometimes Foraging (herbs like Nettle and Porcini). Brewing tools (philosopher's stones) are obtained by plundering Royal clan. The skill pairs tightly with Farming - you cannot brew high-level potions without high-level crops.</p>
+      <p>Brewing produces potions that grant temporary boosts to skills, combat stats, and market sell rates. Most potions require ingredients from Farming (crops), Woodcutting (logs), and often Foraging (herbs like Nettle and Porcini). The Normal philosopher's stone is obtained by plundering Royal clan. The skill pairs tightly with Farming - you cannot brew high-level potions without high-level crops.</p>
 
       <h2>Potion Tiers</h2>
-      <p>All potions follow the pattern of combining a crop, a flax or herb ingredient, and a log. Higher potions require rarer ingredients from higher-level Farming and Woodcutting:</p>
+      <p>Most potions combine a crop, a flax or herb ingredient, and a log, and last 10 minutes unless stated otherwise. Higher potions require rarer ingredients from higher-level Farming and Woodcutting:</p>
       <ul>
-        <li><strong>Level 1 - Potion of Swiftness:</strong> 10 Tomatoes + 5 Nettle + 2 Pine logs. 750 XP, 55 sec. Boosts skill action speed.</li>
-        <li><strong>Level 15 - Potion of Negotiation:</strong> 10 Tomatoes + 15 Magical flax + 2 Oak logs. 1045 XP, 65 sec. Increases market sell value.</li>
-        <li><strong>Level 30 - Potion of Resurrection:</strong> 15 Cabbage + 10 Enchanted flax + 2 Chestnut logs. 1215 XP, 72.5 sec. Provides a combat sustain effect.</li>
-        <li><strong>Level 45 - Potion of Forgery:</strong> 10 Strawberries + 15 Enchanted flax + 2 Mahogany logs. 1515 XP, 85 sec. Boosts Smithing efficiency.</li>
-        <li><strong>Level 55 - Potion of Great Sight:</strong> 10 Watermelons + 15 Magical flax + 2 Teak logs. 1950 XP, 97.5 sec. Boosts Archery/Magic combat.</li>
-        <li><strong>Level 65 - Potion of Trickery:</strong> 10 Grapes + 15 Porcini + 2 Yew logs. 2445 XP, 115 sec. Boosts Plundering success.</li>
-        <li><strong>Level 75 - Potion of Dark Magic:</strong> 10 Papaya + 15 Cursed flax + 2 Redwood logs. 2950 XP, 132.5 sec. Boosts Magic combat damage.</li>
-        <li><strong>Level 85 - Potion of Pure Power:</strong> 15 Papaya + 20 Seaweed + 2 Magical logs. 3750 XP, 155 sec. One of the strongest all-round combat boosts.</li>
-        <li><strong>Level 93 - Potion of Ancient Knowledge:</strong> 20 Dragon Fruit + 50 Seaweed + 10 Magical logs. 5025 XP, 180 sec. Boosts XP gained across all skills.</li>
-        <li><strong>Level 105 - Dragonfire Potion:</strong> 10 Sunfire Berry + 30 Smoldering mushroom + 5 Ignis heartwood + 100 Otherworldly essence. 2950 XP, 90 sec. Requires high-level ingredients but provides an exceptional combat buff.</li>
+        <li><strong>Level 1 - Potion of Swiftness:</strong> 10 Tomatoes + 5 Nettle + 2 Pine logs. 750 XP, 55 sec. 10% faster attacks in combat.</li>
+        <li><strong>Level 15 - Potion of Negotiation:</strong> 10 Tomatoes + 15 Magical flax + 2 Oak logs. 1045 XP, 65 sec. Items sold to the game (not to other players) give 5% more gold.</li>
+        <li><strong>Level 30 - Potion of Resurrection:</strong> 15 Cabbage + 10 Enchanted flax + 2 Chestnut logs. 1215 XP, 72.5 sec. Enemies respawn 40% faster.</li>
+        <li><strong>Level 45 - Potion of Forgery:</strong> 10 Strawberries + 15 Enchanted flax + 2 Mahogany logs. 1515 XP, 85 sec. 10% chance to save bars when smithing (not Astronomical or Otherworldly). Lasts 3 minutes.</li>
+        <li><strong>Level 50 - Potion of Turkey Power:</strong> 10 Strawberries + 1 Turkey egg + 2 Maple logs. 1730 XP, 91 sec.</li>
+        <li><strong>Level 55 - Potion of Great Sight:</strong> 10 Watermelons + 15 Magical flax + 2 Teak logs. 1950 XP, 97.5 sec. 10% more Archery accuracy and damage.</li>
+        <li><strong>Level 65 - Potion of Trickery:</strong> 10 Grapes + 15 Porcini + 2 Yew logs. 2445 XP, 115 sec. 25% chance to also receive the sell price of items you gather.</li>
+        <li><strong>Level 75 - Potion of Dark Magic:</strong> 10 Papaya + 15 Cursed flax + 2 Redwood logs. 2950 XP, 132.5 sec. 25% chance for a Magic hit to deal 105% more damage.</li>
+        <li><strong>Level 80 - Potion of Survivability:</strong> 4 Grapes + 1 Silver feather + 2 Redwood logs + 1 Black leather. 3350 XP, 144 sec.</li>
+        <li><strong>Level 85 - Potion of Pure Power:</strong> 15 Papaya + 20 Seaweed + 2 Magical logs. 3750 XP, 155 sec. 20% more melee accuracy and damage.</li>
+        <li><strong>Level 93 - Potion of Ancient Knowledge:</strong> 20 Dragon Fruit + 50 Seaweed + 10 Magical logs. 5025 XP, 180 sec. Bonuses from your enchanted jewelry are 50% stronger.</li>
+        <li><strong>Level 105 - Dragonfire Potion:</strong> 10 Sunfire Berry + 30 Smoldering mushroom + 5 Ignis heartwood + 100 Otherworldly essence. 2950 XP, 90 sec. Blocks 75% of dragonfire damage for 1 minute, made for the Mesines fight.</li>
+        <li><strong>Level 115 - Potion of Ascension:</strong> 10 Divine ashes + 30 Obsidian powder + 30 Sea serpent scale + 50 Spirit salt. 3982 XP, 112.5 sec. 15% more damage to clan bosses.</li>
+        <li><strong>Level 120 - Arcane Potion:</strong> 5 Featherstorm Berry + 10 Arcane root + 2 Arcane Planks. 4800 XP, 135 sec.</li>
       </ul>
 
       <h2>Potion Duration and Clan Upgrades</h2>
       <p>Potion effects last for a set duration after consumption. The "Potioneering" clan upgrade (requires Brewing level 70 in the clan) extends all potion durations by 25%. The "Responsible drinking" upgrade from the Local market adds another 10% duration. If you are a dedicated brewer, stacking these bonuses maximises the value of each potion you produce.</p>
 
       <h2>The Last Negotiation Upgrade</h2>
-      <p>The "Last negotiation" upgrade (70 Brewing, requires Negotiation techniques item) permanently grants you the effect of the Potion of Negotiation without needing to brew or drink the potion. This is one of the most impactful passive upgrades for regular market sellers - free permanent market sell bonus with no consumable cost.</p>
+      <p>The "Last negotiation" upgrade (70 Brewing, requires Negotiation techniques item) permanently grants you the effect of the Potion of Negotiation without needing to brew or drink the potion. It works on items sold to the game, not on the player market, so it suits players who sell a lot of drops directly.</p>
 
       <h2>Selling Potions</h2>
       <p>Potions sell well on the market because their buffs are universally useful. Players who do not train Brewing are willing to pay premium prices rather than invest the skill time themselves. If you enjoy Brewing, selling surplus potions is one of the higher-income activities available at mid-to-late game.</p>
@@ -568,11 +591,11 @@ export const guides: Guide[] = [
     description:
       "How to turn logs into planks for clan housing, the best XP methods, and gold cost tips.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 4,
     content: `
       <h2>Carpentry Overview</h2>
-      <p>Carpentry converts logs into planks used for Clan house upgrades. It is the primary way your clan improves its housing tier, which in turn provides passive XP boosts to all clan members across every skill. Carpentry uses a Saw tool - obtained by plundering Woodworking factory. Each plank conversion has a gold cost in addition to the log requirement.</p>
+      <p>Carpentry converts logs into planks used for Clan house upgrades. It is the primary way your clan improves its housing tier, which in turn provides passive XP boosts to all clan members across most skills. Carpentry uses a Saw - the Normal one is obtained by plundering Woodworking factory. Each plank conversion has a gold cost in addition to the log requirement.</p>
 
       <h2>Plank Tiers and Costs</h2>
       <p>Each plank type requires the corresponding log plus a gold payment per conversion. The gold cost is reduced or eliminated by the "Plank bargain" upgrade from the Local market:</p>
@@ -587,7 +610,8 @@ export const guides: Guide[] = [
         <li><strong>Level 70 - Yew Plank:</strong> 1 Yew log + 125 gold, 95 XP, 9 sec</li>
         <li><strong>Level 80 - Redwood Plank:</strong> 1 Redwood log + 150 gold, 140 XP, 12 sec</li>
         <li><strong>Level 90 - Magical Plank:</strong> 1 Magical log + 175 gold, 200 XP, 15 sec</li>
-        <li><strong>Level 105 - Ignis Heartwood:</strong> 1 Ignis log + 375 gold, 2000 XP, 131.25 sec</li>
+        <li><strong>Level 105 - Ignis Heartwood:</strong> 3 Ignis logs + 175 gold, 2000 XP, 131.25 sec</li>
+        <li><strong>Level 115 - Arcane Plank:</strong> 3 Arcane logs + 200 gold, 2600 XP, 150 sec</li>
       </ul>
 
       <h2>The Gold Cost Problem</h2>
@@ -612,14 +636,14 @@ export const guides: Guide[] = [
     description:
       "How dodge chance and Plundering success work, all course tiers, and why Agility is worth training early.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 4,
     content: `
       <h2>Agility Overview</h2>
       <p>Agility is a utility skill that improves two things: your chance to dodge attacks in combat, and your Plundering success rate. Every level of Agility gives 0.18% dodge chance, maxing out at 21.6% dodge at level 120. This passive damage reduction compounds over long boss sessions - the difference between 0% and 20%+ dodge is significant in terms of food consumed and deaths avoided.</p>
 
       <h2>Agility Courses by Level</h2>
-      <p>Agility is trained by completing courses. Each course is an action with a fixed XP and time. There are no resource requirements - just time. Training tools (jumping ropes) are obtained by plundering Sports center:</p>
+      <p>Agility is trained by completing courses. Each course is an action with a fixed XP and time. Apart from Tower ascent there are no resource requirements - just time. The Normal jumping rope is obtained by plundering Sports center:</p>
       <ul>
         <li><strong>Level 1 - Jogging course:</strong> 30 XP, 6 sec</li>
         <li><strong>Level 15 - Swimming:</strong> 40 XP, 7.5 sec</li>
@@ -629,7 +653,8 @@ export const guides: Guide[] = [
         <li><strong>Level 70 - Combat training:</strong> 105 XP, 12.5 sec</li>
         <li><strong>Level 80 - Military obstacle course:</strong> 120 XP, 13 sec</li>
         <li><strong>Level 90 - Rock climbing:</strong> 160 XP, 15 sec</li>
-        <li><strong>Level 105 - Sunfire summit:</strong> 2520 XP, 262.5 sec. Unique course that also produces Sunfire Seeds as a side product, used in the Dragonfire Potion recipe.</li>
+        <li><strong>Level 105 - Sunfire summit:</strong> 2520 XP, 262.5 sec. Unique course that also produces Sunfire Seeds as a side product, which grow into the berries for the Dragonfire Potion.</li>
+        <li><strong>Level 115 - Tower ascent:</strong> 1100 XP, 60 sec. The only course with a cost: 1 Ginseng each time.</li>
       </ul>
 
       <h2>Why Train Agility Early</h2>
@@ -642,7 +667,7 @@ export const guides: Guide[] = [
       <p>The "Yoink" clan upgrade requires Agility level 60 within the clan, and costs 17,500 credits. Its effect: a 15% chance to not consume a boss key when entering a boss lair. Given that boss keys are a limited resource obtained through combat, this upgrade significantly reduces the key cost of heavy boss farming and is one of the best clan upgrades available to combat-focused clans.</p>
 
       <h2>Treasure Hunter Gloves and Chests</h2>
-      <p>At level 80+, Agility training with the Treasure Hunter Gloves equipped (dropped by Hydra) gives a 50% higher chance of finding treasure chests during Agility training. Chests contain a wide variety of valuable items and make high-level Agility training noticeably more rewarding than just raw XP.</p>
+      <p>Training with the Treasure Hunter Gloves equipped (a 0.02% drop from Hydra, also sold on the market) gives a 50% higher chance of finding treasure chests during Agility training. Chests contain a wide variety of valuable items and make Agility training noticeably more rewarding than just raw XP.</p>
     `,
   },
   {
@@ -651,7 +676,7 @@ export const guides: Guide[] = [
     description:
       "How scrolls and jewelry tiers work, what each enchantment does, and the ideal endgame setup.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>Enchanting Overview</h2>
@@ -666,7 +691,7 @@ export const guides: Guide[] = [
       </ul>
 
       <h2>What Can Be Enchanted</h2>
-      <p>Enchantment scrolls come in types for every skill and combat stat - Fishing, Woodcutting, Mining, Plundering, Foraging, Cooking, Carpentry, Smithing, Crafting, Brewing, Farming, Agility, Enchanting, Attack, Strength, Defence, Archery, and Magic. Skilling enchants reduce the action interval (making actions faster). Combat enchants boost combat stats. Enchanting's own enchant boosts XP gained.</p>
+      <p>Enchantment scrolls come in types for every skill and combat stat - Fishing, Woodcutting, Mining, Plundering, Foraging, Cooking, Carpentry, Smithing, Crafting, Brewing, Farming, Agility, Enchanting, Attack, Strength, Defence, Archery, Magic, Exterminating, and Invocation. Skilling enchants reduce the action interval (making actions faster). Combat enchants boost combat stats. Enchanting's own enchant boosts XP gained.</p>
 
       <h2>Jewelry Slots and Stacking Rules</h2>
       <p>You can enchant multiple pieces of jewelry, but you cannot apply the same enchant twice to the same item. The same enchant can exist on different pieces if the pieces differ by slot (amulet vs ring), tier (Silver vs Gold), or symbol (berserker ring vs plain ring). This means the maximum unique enchant slots come from building a varied jewelry collection across all slots.</p>
@@ -677,11 +702,11 @@ export const guides: Guide[] = [
         <li>Diamond amulet - All enchants available</li>
         <li>Diamond earrings - All enchants available</li>
         <li>Diamond berserker ring - All except Magic and Archery enchants</li>
-        <li>Diamond arcane ring - Only Magic and Defence enchants</li>
-        <li>Diamond precision ring - Only Archery and Defence enchants</li>
+        <li>Diamond arcane ring - Only Magic, Defence, Exterminating and Invocation enchants</li>
+        <li>Diamond precision ring - Only Archery, Defence, Exterminating and Invocation enchants</li>
         <li>Diamond brute bracelet - All except Magic and Archery enchants</li>
-        <li>Diamond sorcerer bracelet - Only Magic and Defence enchants</li>
-        <li>Diamond marksman bracelet - Only Archery and Defence enchants</li>
+        <li>Diamond sorcerer bracelet - Only Magic, Defence, Exterminating and Invocation enchants</li>
+        <li>Diamond marksman bracelet - Only Archery, Defence, Exterminating and Invocation enchants</li>
       </ul>
 
       <h2>Reading Scrolls for XP</h2>
@@ -694,7 +719,7 @@ export const guides: Guide[] = [
     description:
       "All settlements and their success chances, the skills needed, and what loot you can expect.",
     category: "skills",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>Plundering Overview</h2>
@@ -714,14 +739,16 @@ export const guides: Guide[] = [
         <li><strong>Level 70 - Woodworking factory:</strong> Agility + Carpentry. Base 10% CoS, need level 90 each. 400 XP, 50 sec. Drops saws.</li>
         <li><strong>Level 80 - Food factory:</strong> Agility + Cooking. Base 5% CoS, need level 95 each. 500 XP, 55 sec. Drops cooking pans.</li>
         <li><strong>Level 95 - Royal clan:</strong> Agility + Crafting + Woodcutting + Fishing + Mining + Foraging. Base 5% CoS, need level 100 in each. 750 XP, 60 sec. Drops philosopher's stones.</li>
-        <li><strong>Level 105 - Ancient tribe:</strong> All major skills required. Base 5% CoS, need level 110. 1150 XP, 80 sec. The hardest and most rewarding settlement.</li>
+        <li><strong>Level 105 - Ancient tribe:</strong> All 12 gathering, processing and utility skills except Plundering itself. Base 5% CoS, need level 110 in each. 1150 XP, 80 sec. Drops the Ancient key needed to fight Sobek.</li>
+        <li><strong>Level 110 - Archaeological society:</strong> Agility + Invocation. Base 5% CoS, need level 112 in each. 4000 XP, 240 sec. Drops the Normal brush for Invocation.</li>
+        <li><strong>Level 115 - Turkey treasury:</strong> Agility + Enchanting + Magic. Base 5% CoS, need level 120 in each. 5400 XP, 300 sec. Each successful plunder uses a Treasury key from the Arcane Tower.</li>
       </ul>
 
       <h2>Tool Drops</h2>
-      <p>One of the most important reasons to Plunder is to obtain higher-tier tools for your other skills. Every skill tool (hatchets, pickaxes, fishing rods, hammers, needles, rakes, pans, etc.) is obtained exclusively through Plundering the corresponding settlement. You cannot buy them on the market - you must plunder for them.</p>
+      <p>Plundering is where tools come from. Each settlement drops the Normal version of its tools (hatchets, pickaxes, fishing rods, hammers, needles, rakes, pans, etc.). Higher tiers do not drop: they are made by refining a tool with gemstones in Crafting. Unless you play Ironman, you can also buy tools of any tier on the market.</p>
 
       <h2>Boosting Success Rate</h2>
-      <p>The "Group effort" clan upgrade (+10% flat CoS) is an early-game priority for Plundering-focused players. The "Ghostly Hood/Top/Pants" set (dropped by Banshee in combat) gives a 2% Plundering boost. Plundering gloves from Clan events give a 5% double loot chance. Stacking these bonuses meaningfully reduces the time needed to farm tools and other drops.</p>
+      <p>The "Group effort" clan upgrade (+10% flat CoS) is an early-game priority for Plundering-focused players. The "Ghostly Hood/Top/Pants" set (dropped by Banshee in combat) gives a 2% Plundering boost per piece, 6% for the full set. Plundering gloves from Clan events give a 5% double loot chance. Stacking these bonuses meaningfully reduces the time needed to farm gold, tools and other drops.</p>
     `,
   },
   {
@@ -730,11 +757,11 @@ export const guides: Guide[] = [
     description:
       "All Valley of Gods bosses, their HP, weaknesses, and how to prepare with keys, gear, and food.",
     category: "combat-clans",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 6,
     content: `
       <h2>The Valley of Gods</h2>
-      <p>Boss encounters take place in the Valley of Gods. Each boss lives behind a door that requires a specific key to open. Keys are obtained through regular combat and through the Reckoning of the Gods raid. The "Yoink" clan upgrade (Agility level 60 in clan) gives a 15% chance to not consume a key when entering - a valuable upgrade for frequent boss farmers.</p>
+      <p>Boss encounters take place in the Valley of Gods. Each boss lives behind a door that requires a specific key to open. Keys for the first six bosses drop from regular monsters and from the Reckoning of the Gods raid, and are also given by boss quests. The Ancient key (Sobek) comes from plundering the Ancient tribe and from quests, the Otherworldly key (Mesines) from Exterminating crates and quests, and Kronos' book is assembled from the pages the other bosses drop. The "Yoink" clan upgrade (Agility level 60 in clan) gives a 15% chance to not consume a key when entering - a valuable upgrade for frequent boss farmers.</p>
 
       <h2>Boss Requirements and Stats</h2>
       <p>The recommended level for most bosses is 90+ in your combat skills as a group of three. Higher levels mean less food consumed and faster kill times. All bosses can be fought solo offline, but group play is generally more efficient.</p>
@@ -745,10 +772,13 @@ export const guides: Guide[] = [
         <li><strong>Griffin:</strong> 440 HP, weak to Crush, max hit 39. Requires Mountain key.</li>
         <li><strong>Devil:</strong> 390 HP, weak to Pound, max hit 42. Requires Burning key.</li>
         <li><strong>Chimera:</strong> 500 HP, weak to Magic, max hit 57. Requires Mutated key.</li>
-        <li><strong>Sobek:</strong> 600 HP, no weakness, max hit 56. Requires Ancient key. The most durable standard boss.</li>
-        <li><strong>Kronos:</strong> 4000 HP, weakness varies by phase, max hit 195/39. Requires Kronos' book. A massive multi-phase boss.</li>
-        <li><strong>Mesines:</strong> 1000 HP, weak to Archery, max hit 68/203. Requires Otherworldly key. The newest and hardest endgame boss.</li>
+        <li><strong>Sobek:</strong> 600 HP, no weakness, max hit 56. Requires Ancient key. Becomes immune to the attack style you last hit him with, so switch weapons between attacks or use the Primeval fangblade.</li>
+        <li><strong>Kronos:</strong> 4000 HP, random weakness each time you enter, max hit 195, or 39 with the correct protection selected. Requires Kronos' book.</li>
+        <li><strong>Mesines:</strong> 1000 HP, weak to Archery, max hit 68/203. Requires Otherworldly key. Her fire breath causes the biggest hits - a Dragonfire Potion blocks 75% of it.</li>
       </ul>
+
+      <h2>Notable Drops</h2>
+      <p>The first six bosses share most of their loot. Each one drops its own page 20% of the time and a blueprint for upgrading storages 1% of the time. Zeus and Hades also drop the Wand of Lifesteal (2%), the other four drop Titanium gloves and boots (2% each). Click a boss on a player's profile in the Search tab to see its full drop table.</p>
 
       <h2>Boss Weapons and Bonuses</h2>
       <p>Boss weapons are found in Raids or created via Item creation. Each weapon gives a 30% damage boost when fighting a specific boss it is tuned for. Mesines weapons give 20% instead of 30%. You can only receive 1 of each weapon until you collect all 6, after which duplicates can drop. Keep each weapon in your inventory to remove it from the drop table so you do not receive duplicates before completing the set.</p>
@@ -774,7 +804,7 @@ export const guides: Guide[] = [
     description:
       "The three raids, what skills each one needs, requirements to unlock them, and exclusive rewards.",
     category: "combat-clans",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>What are Raids?</h2>
@@ -806,10 +836,10 @@ export const guides: Guide[] = [
         <li>Carpentry (builds citadel defenses, boosting HP)</li>
         <li>Crafting (crafts arrows to fight raid enemies)</li>
       </ul>
-      <p><strong>Exclusive reward:</strong> Guardian's Trowel (farming speed), Guardian's Brewing Spoon (10% fewer ingredients in potions), Guardian's Chisel (10% more Enchanting XP from gemstones).</p>
+      <p><strong>Exclusive reward:</strong> Guardian's Trowel (farming speed), Guardian's Brewing Spoon (10% fewer ingredients in potions), Guardian's Chisel (10% more Crafting XP from gemstones), Guardian's Lamp (extra coal while mining) and Guardian's Mallet (extra planks while woodcutting). Each is a 0.1% drop.</p>
 
       <h2>Bloodmoon Massacre</h2>
-      <p>Bloodmoon Massacre is a wave-based survival raid where rounds become progressively harder until your party inevitably falls. Unlike the other raids, you bring your own equipment into this challenge rather than crafting gear on the spot. The further you progress through the waves, the better your rewards. This raid favors teams with strong combat stats and excellent food supply.</p>
+      <p>Bloodmoon Massacre is a wave-based survival raid where rounds become progressively harder until your party inevitably falls. Unlike the other raids, you bring your own equipment into this challenge rather than crafting gear on the spot, plus up to 4 extra pieces (8 with the Bloodmoon preparation upgrade). Potions do not work in raids. The further you progress through the waves, the better your rewards. This raid favors teams with strong combat stats and excellent food supply.</p>
       <p><strong>Recommended levels:</strong> 100+ Combat, 90+ Agility, 90+ Fishing and Cooking.</p>
       <p><strong>Key skills:</strong></p>
       <ul>
@@ -819,7 +849,10 @@ export const guides: Guide[] = [
       </ul>
 
       <h2>Raid Drop Exclusivity</h2>
-      <p>Raid drops cannot be obtained through any other content in the game. Items like the Guardian's tools (from Guardians of the Citadel) and boss weapons (from Reckoning of the Gods) have no other source. This creates persistent market demand - players who do not raid are willing to pay premium prices for these items. If you are an active raider, selling surplus raid drops can be extremely lucrative.</p>
+      <p>The Guardian's tools only come from Guardians of the Citadel and can be sold on the market, so players who do not raid have to buy them from you. The six boss weapons from Reckoning of the Gods cannot be traded - spare ones can only be sold to the game for gold.</p>
+
+      <h2>The Arcane Tower</h2>
+      <p>Added in December 2026, the Arcane Tower is not a raid but a clan expedition for 1-6 clan members. It has 50 floors with a boss on every tenth one. Everyone gets a loot roll for each regular floor, and higher floors give more. The first victory over each boss is free, after that opening its chest takes a clan key from clan quests.</p>
     `,
   },
   {
@@ -828,7 +861,7 @@ export const guides: Guide[] = [
     description:
       "Recruiting members, upgrading the clan, coordinating clan bosses, and keeping your community active.",
     category: "combat-clans",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 5,
     content: `
       <h2>Starting or Joining a Clan</h2>
@@ -849,7 +882,7 @@ export const guides: Guide[] = [
       <p>Clan housing upgrades provide XP boosts to all members across most skills. The housing tier scales from Tent (5% boost) up through Barn (10%), Windmill (15%), House (20%), Manor (25%), and Castle (30%). These boosts apply to almost every skill in the game. The planks needed to upgrade housing come from Carpentry, making that skill directly relevant to the whole clan's progress.</p>
 
       <h2>Coordinating Boss Fights</h2>
-      <p>Clan bosses and raids require multiple members to participate within a time window. Designate regular attempt times that work for the majority of your members. Post reminders in your communication channel, confirm participation, and ensure everyone is stocked with appropriate food and keys. A well-coordinated clan boss attempt with 3 members at 90+ combat is far more efficient than solo attempts.</p>
+      <p>There are three clan bosses: Malignant Spider, Skeleton Warrior and Otherworldly Golem. Members can join and leave the fight as they please, but the more of you fight at once, the faster it goes, so agree on regular times that work for the majority of your members. Skeleton Warrior and Otherworldly Golem first require your clan to have enough kills in the Valley of Gods. Post reminders in your communication channel, confirm participation, and ensure everyone is stocked with food. Clan credits also buy modifiers for faster attacks and extra loot rolls, which reset daily, so buy them just before a longer session.</p>
 
       <h2>Effective Recruiting</h2>
       <p>Growing a healthy clan means finding players who are active and willing to contribute. Look for players who:</p>
@@ -871,7 +904,7 @@ export const guides: Guide[] = [
     description:
       "How to load your profile, read the results, and plan your path to any skill level target.",
     category: "using-the-hub",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 2,
     content: `
       <h2>What is the XP Calculator?</h2>
@@ -882,7 +915,11 @@ export const guides: Guide[] = [
       <p>If you have recently looked up your profile on the Search page, the Calculator may automatically pre-load your username from your search history, saving you an extra step.</p>
 
       <h2>Selecting a Skill</h2>
-      <p>Once your profile is loaded, select any skill from the skill list. The calculator displays your current level, current XP, and XP required to reach each subsequent level milestone. You can set a target level and the calculator will display the total XP difference, estimated number of actions needed, and approximate time to completion based on default action speeds.</p>
+      <p>Once your profile is loaded, select any skill from the skill list. The calculator displays your current level, current XP, and XP required to reach each subsequent level milestone. You can set a target level and the calculator will display the total XP difference, estimated number of actions needed, and time to completion with your boosts applied.</p>
+
+      <h2>Setting Your Boosts</h2>
+      <p>Houses, enchantments, market upgrades and clan upgrades are filled in from your profile. Your tool is a guess based on your level, so check it, and add what the profile does not show: capes, outfit, consumables, gloves, potions and a running event.</p>
+      <p>The Daily XP Boost counts 8 of every 24 hours: four 2 hour boosts with a 2 hour cooldown after each. The results show your time with and without it.</p>
 
       <h2>Reading the Results</h2>
       <p>The calculator output shows:</p>
@@ -907,15 +944,15 @@ export const guides: Guide[] = [
     description:
       "How to spot profitable items, find underpriced listings, and configure clan and potion bonuses.",
     category: "using-the-hub",
-    lastUpdated: "2026-03-03",
+    lastUpdated: "2026-12-29",
     readingTimeMinutes: 2,
     content: `
       <h2>What is Market Analytics?</h2>
-      <p>The Market Analytics page on Idle Clans Hub pulls real-time price data from the Idle Clans market API and analyses it to surface two key opportunities: items that are profitable to produce and sell, and items that are currently underpriced relative to their normal value. Both tables update with each data refresh, giving you current market conditions rather than outdated cached prices.</p>
+      <p>The Market Analytics page on Idle Clans Hub pulls real-time price data from the Idle Clans market API and analyses it to surface two key opportunities: items you can buy from other players and sell to the game for more, and items that are currently underpriced relative to their normal value. Both tables update with each data refresh, giving you current market conditions rather than outdated cached prices.</p>
 
       <h2>Profitable Items Table</h2>
-      <p>The Profitable Items table shows items where the sell price on the market exceeds the cost of the materials required to produce them. The profit figure displayed is the margin after subtracting material costs. Use this table to decide which processing skill activity generates the best return for your current session.</p>
-      <p>Important: profitability changes as players buy and sell. An item that is highly profitable today may be less so tomorrow if many players rush to produce it. Check this table before each major production session rather than relying on older readings.</p>
+      <p>The Profitable Items table shows items listed on the market for less than the game itself pays for them. Buy them from the market, sell them to the game, and keep the difference - that difference is the profit shown. It does not cover the cost of producing an item yourself.</p>
+      <p>Important: profitability changes as players buy and sell. An item that is highly profitable now may be gone in a few minutes once other players notice it. Check the volume column to see how many are available at that price.</p>
 
       <h2>Underpriced Items Table</h2>
       <p>The Underpriced Items table identifies items currently listed below their typical market value. This is primarily useful for players who actively trade on the market - buying underpriced items and relisting them at fair value is a low-effort income strategy. The table compares current listed prices against the 24-hour daily average to flag anomalies.</p>
@@ -923,8 +960,8 @@ export const guides: Guide[] = [
       <h2>Clan and Potion Bonuses</h2>
       <p>The Market Analytics page has two toggle options at the top:</p>
       <ul>
-        <li><strong>Clan +10%:</strong> Enabled by default. Reflects the market sell bonus provided by the "An offer they can't refuse" clan upgrade. Toggle this off if your clan does not have this upgrade.</li>
-        <li><strong>Potion +5%:</strong> Disabled by default. If you use the Potion of Negotiation from Brewing, enable this to see your actual effective profit with the potion active.</li>
+        <li><strong>Clan +10%:</strong> Enabled by default. Reflects the "An offer they can't refuse" clan upgrade, which makes the game pay 10% more for your items. Toggle this off if your clan does not have this upgrade.</li>
+        <li><strong>Potion +5%:</strong> Disabled by default. If you use the Potion of Negotiation from Brewing, enable this to see your profit with the potion active. The page can also subtract the cost of the potion.</li>
       </ul>
       <p>Always configure these toggles to match your actual in-game situation for accurate profit calculations.</p>
 

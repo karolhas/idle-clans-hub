@@ -91,4 +91,22 @@ export const MINING_ITEMS: SkillItem[] = [
         goldValue: 155,
         goldPerSecond: 4.4,
     },
+    {
+        name: 'Obsidian',
+        level: 95,
+        exp: 252,
+        seconds: 45.5,
+        expPerSecond: 5.54,
+        goldValue: 125,
+        goldPerSecond: 2.75,
+    },
+    {
+        name: 'Amethyst',
+        level: 105,
+        exp: 330,
+        seconds: 56,
+        expPerSecond: 5.89,
+        goldValue: 160,
+        goldPerSecond: 2.86,
+    },
 ];

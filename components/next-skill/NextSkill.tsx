@@ -2,13 +2,14 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 
 
-import { XP_TABLE } from "@/utils/common/constants/xpTable";
+import { MAX_LEVEL, XP_TABLE } from "@/utils/common/constants/xpTable";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
+import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
+import { useRecentSearches } from "@/hooks/useRecentSearches";
 
-const MAX_LEVEL = 120; // <-- use a constant instead of XP_TABLE.length
 
 type SkillRow = {
 
@@ -21,188 +22,103 @@ type SkillRow = {
   progress: number; // 0..100
 };
 
-type CapeState = {
-  nextCapeLevel: number | null;
-  missing: SkillRow[];
-  collapsed?: boolean;
-};
+const CAPE_LEVELS = [90, 100, 110, 120];
+
+const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+const byXpLeft = (a: SkillRow, b: SkillRow) => a.toNext - b.toNext;
+
+function toSkillRow([key, xp]: [string, number]): SkillRow {
+  const level = getLevel(xp);
+  const isMaxed = level >= MAX_LEVEL;
+  const levelXp = XP_TABLE[level] ?? 0;
+  const nextLevelXp = XP_TABLE[isMaxed ? MAX_LEVEL : level + 1];
+
+  return {
+    key,
+    skill: capitalize(key),
+    xp,
+    level,
+    toNext: isMaxed ? 0 : Math.max(0, nextLevelXp - xp),
+    progress: isMaxed
+      ? 100
+      : ((xp - levelXp) / Math.max(1, nextLevelXp - levelXp)) * 100,
+  };
+}
+
+export function getNextSkillPlan(skillExperiences: Record<string, number>) {
+  const rows = Object.entries(skillExperiences).map(toSkillRow);
+  const nextCapeLevel =
+    CAPE_LEVELS.find((level) => rows.some((s) => s.level < level)) ?? null;
+  const missing =
+    nextCapeLevel === null
+      ? []
+      : rows.filter((s) => s.level < nextCapeLevel).sort(byXpLeft);
+
+  // The recommended skill goes first. With everything maxed, sort by XP
+  const focused = missing[0];
+  const skills = focused
+    ? [focused, ...rows.filter((s) => s !== focused)]
+    : [...rows].sort((a, b) => b.xp - a.xp);
+
+  return { skills, nextCapeLevel, missing };
+}
 
 interface Props {
   initialPlayer?: string;
-  autoSearch?: boolean;
 }
 
-export default function NextSkill({
-  initialPlayer = "",
-  autoSearch = true,
-}: Props) {
-
-  const router = useRouter();
+export default function NextSkill({ initialPlayer = "" }: Props) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const urlPlayer = searchParams.get("player")?.trim() ?? "";
 
   const [playerName, setPlayerName] = useState(initialPlayer);
-  const [skills, setSkills] = useState<SkillRow[]>([]);
-  const [capeProgress, setCapeProgress] = useState<CapeState | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isCapeCollapsed, setIsCapeCollapsed] = useState(false);
+  const { searches: savedSearches, add: saveSearch } = useRecentSearches(
+    "nextSkill",
+    8
+  );
 
-  const [savedSearches, setSavedSearches] = useState<string[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const saved = localStorage.getItem("playerSavedSearches");
-      return saved ? (JSON.parse(saved) as string[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const {
+    data: player,
+    error: fetchError,
+    isFetching: loading,
+    refetch,
+  } = usePlayerQuery(urlPlayer);
 
   useEffect(() => {
-    localStorage.setItem("playerSavedSearches", JSON.stringify(savedSearches));
-  }, [savedSearches]);
+    if (player) saveSearch(player.username);
+  }, [player, saveSearch]);
 
-  const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+  const { skills, nextCapeLevel, missing } = useMemo(
+    () => getNextSkillPlan(player?.skillExperiences ?? {}),
+    [player]
+  );
 
-  const updateUrl = (name: string) => {
-    const params = new URLSearchParams(Array.from(searchParams.entries()));
-    if (name) params.set("player", name);
-    else params.delete("player");
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
+  let error = "";
+  if (fetchError)
+    error = "Could not fetch profile. Check the name and try again.";
+  else if (player && skills.length === 0) error = "No skill data available.";
 
-  const fetchPlayerData = async (nameArg?: string) => {
-    const query = (nameArg ?? playerName).trim();
-    if (!query) {
-      setError("Please enter a player name.");
+  // The player in the URL decides what is loaded
+  const search = (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setPlayerName(trimmed);
+
+    if (trimmed === urlPlayer) {
+      refetch();
       return;
     }
-
-    setError("");
-    setSkills([]);
-    setCapeProgress(null);
-    setLoading(true);
-
-    try {
-      const res = await fetch(
-        `https://query.idleclans.com/api/Player/profile/${encodeURIComponent(
-          query
-        )}`
-      );
-      if (!res.ok) throw new Error("Player not found");
-
-      const data: { skillExperiences?: Record<string, number> } =
-        await res.json();
-
-      const se = data.skillExperiences;
-      if (!se) {
-        setError("No skill data available.");
-        return;
-      }
-
-      const skillArray: SkillRow[] = Object.entries(se).map(
-        ([skillKey, xp]) => {
-          const level = getLevel(xp);
-
-          // Use MAX_LEVEL / XP_TABLE lookups without .length
-          const capXp =
-            XP_TABLE[MAX_LEVEL] ??
-            // fallback: compute a max from table values if needed
-            Math.max(...Object.values(XP_TABLE));
-
-          const prevXp = XP_TABLE[level] ?? 0;
-          const nextLevelXp =
-            level < MAX_LEVEL ? (XP_TABLE[level + 1] ?? capXp) : capXp;
-
-          const toNext = level < MAX_LEVEL ? Math.max(0, nextLevelXp - xp) : 0;
-          const denom = Math.max(1, nextLevelXp - prevXp);
-          const progress =
-            level < MAX_LEVEL ? ((xp - prevXp) / denom) * 100 : 100;
-
-          return {
-            key: skillKey,
-            skill: capitalize(skillKey),
-            xp,
-            level,
-            toNext,
-            progress,
-          };
-        }
-      );
-
-
-      // Cape milestones (hope no more)
-      const capes = [90, 100, 110, 120];
-      const nextCapeLevel =
-        capes.find((lvl) => skillArray.some((s) => s.level < lvl)) ?? null;
-
-      const missingForNextCape =
-        nextCapeLevel !== null
-          ? skillArray.filter((s) => s.level < nextCapeLevel)
-          : [];
-
-      const sortedMissing = [...missingForNextCape].sort(
-        (a, b) => a.toNext - b.toNext
-      );
-
-      const focusCandidate =
-        (sortedMissing[0]?.skill ??
-          [...skillArray]
-            .filter((s) => s.level < MAX_LEVEL)
-            .sort((a, b) => a.toNext - b.toNext)[0]?.skill) ?? null;
-
-      let finalSkills: SkillRow[];
-      if (focusCandidate) {
-        const idx = skillArray.findIndex((s) => s.skill === focusCandidate);
-        if (idx >= 0) {
-          const focused = skillArray[idx];
-          finalSkills = [
-            focused,
-            ...skillArray.slice(0, idx),
-            ...skillArray.slice(idx + 1),
-          ];
-        } else {
-          finalSkills = [...skillArray];
-        }
-      } else {
-
-        finalSkills = [...skillArray].sort(
-          (a, b) => b.level - a.level || b.xp - a.xp
-        );
-      }
-
-      setSkills(finalSkills);
-      setCapeProgress({ nextCapeLevel, missing: sortedMissing });
-
-      // Save search history (dedupe, keep 8)
-      setSavedSearches((prev) => {
-        const without = prev.filter(
-          (p) => p.toLowerCase() !== query.toLowerCase()
-        );
-        return [query, ...without].slice(0, 8);
-      });
-
-      // Keep URL shareable
-      updateUrl(query);
-    } catch (err) {
-      console.error(err);
-      setError("Could not fetch profile. Check the name and try again.");
-    } finally {
-      setLoading(false);
-    }
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("player", trimmed);
+    window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
   };
-
-  useEffect(() => {
-    const urlPlayer = searchParams.get("player") ?? initialPlayer;
-    if (autoSearch && urlPlayer) {
-      setPlayerName(urlPlayer);
-      fetchPlayerData(urlPlayer);
-    }
-  }, [autoSearch, initialPlayer, searchParams]);
 
   const handleEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") fetchPlayerData(playerName.trim());
+    if (e.key === "Enter") search(playerName);
   };
-
 
   const focusSkillName = useMemo(() => {
     const first = skills.find((s) => s.level < MAX_LEVEL);
@@ -240,7 +156,7 @@ export default function NextSkill({
               className="w-[280px] px-3 py-2 rounded-md border border-emerald-700 bg-[#001f1f] text-white outline-none"
             />
             <button
-              onClick={() => fetchPlayerData(playerName.trim())}
+              onClick={() => search(playerName)}
               disabled={loading || !playerName.trim()}
               className="px-3 py-2 rounded-md bg-emerald-600 text-white disabled:opacity-60"
             >
@@ -256,10 +172,7 @@ export default function NextSkill({
                 <button
                   key={s}
                   className="inline-flex items-center text-xs px-2 py-1 mr-2 mb-2 rounded bg-emerald-800/50 hover:bg-emerald-700 text-white"
-                  onClick={() => {
-                    setPlayerName(s);
-                    fetchPlayerData(s);
-                  }}
+                  onClick={() => search(s)}
                 >
                   {s}
                 </button>
@@ -276,44 +189,40 @@ export default function NextSkill({
       )}
 
       {/* Cape box */}
-      {capeProgress && capeProgress.nextCapeLevel && (
+      {hasSkills && nextCapeLevel && (
         <div className="mt-6 rounded-lg border border-emerald-800/50 bg-[#002a2a]">
           <button
             type="button"
             className="w-full flex items-center justify-between px-4 py-3 text-emerald-300 hover:text-white"
-            onClick={() =>
-              setCapeProgress((prev) =>
-                prev ? { ...prev, collapsed: !prev.collapsed } : prev
-              )
-            }
+            onClick={() => setIsCapeCollapsed((collapsed) => !collapsed)}
           >
             <span>
               Completionist Cape Progress — Next: Level{" "}
-              {capeProgress.nextCapeLevel}
+              {nextCapeLevel}
             </span>
             <span
               className={`transition-transform ${
-                !capeProgress.collapsed ? "rotate-0" : "-rotate-90"
+                !isCapeCollapsed ? "rotate-0" : "-rotate-90"
               }`}
             >
               ▼
             </span>
           </button>
 
-          {!capeProgress.collapsed && (
+          {!isCapeCollapsed && (
             <div className="px-4 pb-4">
-              {capeProgress.missing.length === 0 ? (
+              {missing.length === 0 ? (
                 <p className="text-emerald-300">
                   You already meet the next cape requirement.
                 </p>
               ) : (
                 <>
                   <p className="text-gray-200 mb-2">
-                    Missing <strong>{capeProgress.missing.length}</strong>{" "}
-                    skill{capeProgress.missing.length > 1 ? "s" : ""}
+                    Missing <strong>{missing.length}</strong>{" "}
+                    skill{missing.length > 1 ? "s" : ""}
                   </p>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {capeProgress.missing.map((s) => (
+                    {missing.map((s) => (
                       <li
                         key={s.key}
                         className="flex items-center text-gray-100 bg-[#003333] border border-[#004444] rounded px-3 py-2"

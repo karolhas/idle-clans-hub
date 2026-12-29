@@ -1,11 +1,6 @@
 import { SkillItem } from '@/types/calculator.types';
 
-// Add goldCost field manually for carpentry items
-interface CarpentryItem extends SkillItem {
-    goldCost: number;
-}
-
-export const CARPENTRY_ITEMS: CarpentryItem[] = [
+export const CARPENTRY_ITEMS: SkillItem[] = [
     {
         name: 'Spruce',
         level: 1,
@@ -33,7 +28,7 @@ export const CARPENTRY_ITEMS: CarpentryItem[] = [
         seconds: 9,
         expPerSecond: 5.56,
         goldValue: 55,
-        goldPerSecond: 6,
+        goldPerSecond: 6.11,
         goldCost: 70,
     },
     {
@@ -43,7 +38,7 @@ export const CARPENTRY_ITEMS: CarpentryItem[] = [
         seconds: 9,
         expPerSecond: 6.11,
         goldValue: 65,
-        goldPerSecond: 7,
+        goldPerSecond: 7.22,
         goldCost: 80,
     },
     {
@@ -53,7 +48,7 @@ export const CARPENTRY_ITEMS: CarpentryItem[] = [
         seconds: 9,
         expPerSecond: 6.67,
         goldValue: 75,
-        goldPerSecond: 8,
+        goldPerSecond: 8.33,
         goldCost: 90,
     },
     {
@@ -63,7 +58,7 @@ export const CARPENTRY_ITEMS: CarpentryItem[] = [
         seconds: 9,
         expPerSecond: 7.78,
         goldValue: 85,
-        goldPerSecond: 9,
+        goldPerSecond: 9.44,
         goldCost: 100,
     },
     {
@@ -73,7 +68,7 @@ export const CARPENTRY_ITEMS: CarpentryItem[] = [
         seconds: 9,
         expPerSecond: 8.89,
         goldValue: 95,
-        goldPerSecond: 11,
+        goldPerSecond: 10.56,
         goldCost: 110,
     },
     {
@@ -83,7 +78,7 @@ export const CARPENTRY_ITEMS: CarpentryItem[] = [
         seconds: 9,
         expPerSecond: 10.56,
         goldValue: 110,
-        goldPerSecond: 12,
+        goldPerSecond: 12.22,
         goldCost: 125,
     },
     {
@@ -115,5 +110,17 @@ export const CARPENTRY_ITEMS: CarpentryItem[] = [
         goldValue: 375,
         goldPerSecond: 2.86,
         goldCost: 175,
+        logsNeeded: 3,
+    },
+    {
+        name: 'Arcane',
+        level: 115,
+        exp: 2600,
+        seconds: 150,
+        expPerSecond: 17.33,
+        goldValue: 475,
+        goldPerSecond: 3.17,
+        goldCost: 200,
+        logsNeeded: 3,
     },
 ];

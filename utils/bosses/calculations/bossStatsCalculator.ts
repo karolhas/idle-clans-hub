@@ -29,5 +29,6 @@ export const calculateBossStats = (stats: PvmStats): BossStatsResult => {
     bossTotal,
     clanBossTotal,
     eliteBossTotal,
+    arcaneTowerFloor: stats.ArcaneTowerHighestFloor ?? 0,
   };
 };

@@ -61,4 +61,16 @@ describe("useRecentSearches", () => {
         expect(result.current.searches).toEqual([]);
         expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     });
+
+    it.each(["null", "5", '{"name":"Alice"}', "[1,2]", "not json"])(
+        "ignores and removes broken saved data: %s",
+        (saved) => {
+            localStorage.setItem(STORAGE_KEY, saved);
+
+            const { result } = renderHook(() => useRecentSearches("player"));
+
+            expect(result.current.searches).toEqual([]);
+            expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+        }
+    );
 });

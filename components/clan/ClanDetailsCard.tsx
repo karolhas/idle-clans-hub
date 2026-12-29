@@ -1,8 +1,9 @@
 "use client";
 
-import { FaSignInAlt, FaBan, FaLanguage } from "react-icons/fa";
+import { FaSignInAlt, FaBan, FaHistory, FaLanguage } from "react-icons/fa";
 import { ClanData } from "@/types/clan.types";
 import { CLAN_HOUSE_TIERS } from "@/utils/gamedata/calculator-constants";
+import { getPreviousNames } from "@/utils/player/profileDetails";
 import Image from "next/image";
 
 interface ClanDetailsCardProps {
@@ -10,6 +11,11 @@ interface ClanDetailsCardProps {
 }
 
 export default function ClanDetailsCard({ clanData }: ClanDetailsCardProps) {
+  const previousNames = getPreviousNames(
+    clanData.previousNames,
+    clanData.clanName ?? "",
+  );
+
   const getHouseName = (houseId: number) => {
     if (!houseId && houseId !== 0) return "No House";
     const house = CLAN_HOUSE_TIERS[houseId + 1];
@@ -85,6 +91,18 @@ export default function ClanDetailsCard({ clanData }: ClanDetailsCardProps) {
           </div>
           <span className="text-white">{clanData.language}</span>
         </div>
+
+        {previousNames.length > 0 && (
+          <div className="flex justify-between items-center gap-4 py-2 border-b border-white/5">
+            <div className="flex items-center gap-2 text-gray-400">
+              <FaHistory className="text-emerald-500/70" />
+              <span>Previous Names</span>
+            </div>
+            <span className="text-white text-right break-words min-w-0">
+              {previousNames.join(", ")}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* House Image */}
