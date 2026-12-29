@@ -7,6 +7,9 @@ const STORAGE_KEYS = {
     clan: "recentClanSearches",
 } as const;
 
+const isStringArray = (value: unknown): value is string[] =>
+    Array.isArray(value) && value.every((item) => typeof item === "string");
+
 interface UseRecentSearchesResult {
     searches: string[];
     add: (name: string) => void;
@@ -24,7 +27,9 @@ export function useRecentSearches(
         const saved = localStorage.getItem(key);
         if (saved) {
             try {
-                setSearches(JSON.parse(saved));
+                const parsed: unknown = JSON.parse(saved);
+                if (!isStringArray(parsed)) throw new Error("Unexpected format");
+                setSearches(parsed);
             } catch {
                 localStorage.removeItem(key);
             }

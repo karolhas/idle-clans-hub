@@ -112,6 +112,7 @@ export function WikiBossModal({ isOpen, onClose, bossName }: WikiBossModalProps)
         // Convert boss data to the expected BossStats format
         const stats: BossStats = {
           hp: data.health.toString(),
+          keyRequired: data.keyRequired,
           attackInterval: data.attackInterval.toString(),
           attackStyle: getAttackStyleName(data.attackStyle),
           weakness: getWeaknessName(data.weakness),

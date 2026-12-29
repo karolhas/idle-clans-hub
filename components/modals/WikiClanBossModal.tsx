@@ -107,9 +107,7 @@ export function WikiClanBossModal({ isOpen, onClose, bossName }: WikiClanBossMod
         setBossStats(stats);
 
         // Process requirements data
-        if (data.requirements) {
-          setClanRequirements(data.requirements);
-        }
+        setClanRequirements(data.requirements ?? null);
 
         const drops: BossDrop[] = data.drops.map((dropItem) => ({
           item: dropItem.item,
