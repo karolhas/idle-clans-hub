@@ -34,6 +34,42 @@ interface MarketTableProps<T> {
   items: T[];
   columns: MarketColumn<T>[];
   defaultSort: SortConfig<T>;
+  /** Shown next to the search box. */
+  filter?: ReactNode;
+}
+
+interface MarketFilterProps<V extends string | number> {
+  label: string;
+  value: V;
+  options: { value: V; label: string }[];
+  onChange: (value: V) => void;
+}
+
+export function MarketFilter<V extends string | number>({
+  label,
+  value,
+  options,
+  onChange,
+}: MarketFilterProps<V>) {
+  return (
+    <label className="flex items-center gap-2 text-sm text-gray-400">
+      {label}
+      <select
+        value={value}
+        onChange={(e) => {
+          const option = options.find((o) => String(o.value) === e.target.value);
+          if (option) onChange(option.value);
+        }}
+        className="px-2 py-1.5 bg-[#0a1f1f] border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
 export function PercentBadge({ value }: { value: number }) {
@@ -50,6 +86,7 @@ export default function MarketTable<T extends { itemId: number; name: string }>(
   items,
   columns,
   defaultSort,
+  filter,
 }: MarketTableProps<T>) {
   const {
     query,
@@ -118,14 +155,17 @@ export default function MarketTable<T extends { itemId: number; name: string }>(
           />
         </div>
 
-        <div className="relative w-full sm:w-auto">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search items..."
-            className="w-full sm:w-48 pl-9 pr-3 py-1.5 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 transition-colors"
-          />
-          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs" />
+        <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-4">
+          {filter}
+          <div className="relative w-full sm:w-auto">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search items..."
+              className="w-full sm:w-48 pl-9 pr-3 py-1.5 bg-black/20 border border-white/10 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 transition-colors"
+            />
+            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs" />
+          </div>
         </div>
       </div>
 

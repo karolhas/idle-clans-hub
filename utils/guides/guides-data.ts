@@ -942,10 +942,10 @@ export const guides: Guide[] = [
     slug: "how-to-use-market-analytics",
     title: "How to Use Market Analytics",
     description:
-      "How to spot profitable items, find underpriced listings, and configure clan and potion bonuses.",
+      "How to spot profitable items, find underpriced listings, get cheap ritual power, and configure clan and potion bonuses.",
     category: "using-the-hub",
-    lastUpdated: "2026-12-29",
-    readingTimeMinutes: 2,
+    lastUpdated: "2026-12-30",
+    readingTimeMinutes: 3,
     content: `
       <h2>What is Market Analytics?</h2>
       <p>The Market Analytics page on Idle Clans Hub pulls real-time price data from the Idle Clans market API and analyses it to surface two key opportunities: items you can buy from other players and sell to the game for more, and items that are currently underpriced relative to their normal value. Both tables update with each data refresh, giving you current market conditions rather than outdated cached prices.</p>
@@ -956,6 +956,14 @@ export const guides: Guide[] = [
 
       <h2>Underpriced Items Table</h2>
       <p>The Underpriced Items table identifies items currently listed below their typical market value. This is primarily useful for players who actively trade on the market - buying underpriced items and relisting them at fair value is a low-effort income strategy. The table compares current listed prices against the 24-hour daily average to flag anomalies.</p>
+
+      <h2>Ritual Power Tab</h2>
+      <p>Invocation rituals cost ritual power (RP), which you get by sacrificing items. The Ritual Power tab compares items by Gold / RP - the lower the number, the cheaper the power.</p>
+      <ul>
+        <li><strong>Cheapest Ritual Power:</strong> Items to buy from players and sacrifice. The volume and total RP only count the units at the lowest price, so buying more will usually cost more. Use the minimum volume filter to hide offers with just a few units.</li>
+        <li><strong>Best Items to Sacrifice:</strong> Items you already own. Gold / RP shows how much gold you give up by not selling them, using the game's price or the highest buy offer, whichever is better. Untradeable items give five times more RP, so they usually come first.</li>
+      </ul>
+      <p>Important: a sacrificed item is gone for good. The list also includes pets, keys, and upgrade items, so check that you don't need an item before you sacrifice it.</p>
 
       <h2>Clan and Potion Bonuses</h2>
       <p>The Market Analytics page has two toggle options at the top:</p>

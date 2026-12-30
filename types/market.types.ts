@@ -42,3 +42,25 @@ export interface UnderpricedRow {
   priceDiff: number;
   volume?: number | null;
 }
+
+/** An item bought on the market to be sacrificed. */
+export interface RitualBuyRow {
+  itemId: number;
+  name: string;
+  ritualPower: number;
+  currentPrice: number;
+  goldPerPower: number;
+  volume: number;
+  totalPower: number;
+}
+
+/** An item the player already owns. */
+export interface RitualSacrificeRow {
+  itemId: number;
+  name: string;
+  untradeable: boolean;
+  ritualPower: number;
+  /** The game's price or the highest buy offer, whichever is better. */
+  sellsFor: number;
+  goldPerPower: number;
+}

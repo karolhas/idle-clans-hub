@@ -1,21 +1,48 @@
 "use client";
 
 import { useState } from "react";
-import { FaStore, FaSync, FaTags, FaChartLine } from "react-icons/fa";
+import {
+  FaChartLine,
+  FaCoins,
+  FaFire,
+  FaShoppingCart,
+  FaStore,
+  FaSync,
+  FaTags,
+} from "react-icons/fa";
 import { useMarketPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
 import ProfitableItemsTable from "@/components/market/ProfitableItemsTable";
+import RitualBuyTable from "@/components/market/RitualBuyTable";
+import RitualSacrificeTable from "@/components/market/RitualSacrificeTable";
 import UnderpricedItemsTable from "@/components/market/UnderpricedItemsTable";
 import Link from "next/link";
 
+const TABS = [
+  { id: "trading", label: "Trading", icon: FaCoins },
+  { id: "ritual", label: "Ritual Power", icon: FaFire },
+] as const;
+
+type MarketTab = (typeof TABS)[number]["id"];
+
 export default function MarketPage() {
+  const [activeTab, setActiveTab] = useState<MarketTab>("trading");
+
   // Modifiers: Clan +10% ON by default, Potion +5% OFF by default
   const [isClanBonusActive, setIsClanBonusActive] = useState(true);
   const [isPotionBonusActive, setIsPotionBonusActive] = useState(false);
   const [useAutoPotionCost, setUseAutoPotionCost] = useState(true);
   const [manualPotionCost, setManualPotionCost] = useState<string>("");
 
-  const { loading, error, profitable, underpriced, refresh, autoPotionCost } =
-    useMarketPricesQuery(isClanBonusActive, isPotionBonusActive);
+  const {
+    loading,
+    error,
+    profitable,
+    underpriced,
+    ritualBuys,
+    ritualSacrifices,
+    refresh,
+    autoPotionCost,
+  } = useMarketPricesQuery(isClanBonusActive, isPotionBonusActive);
 
   const potionCost = useAutoPotionCost
     ? autoPotionCost || 0
@@ -141,7 +168,9 @@ export default function MarketPage() {
             from players and sell to the game for more, and items listed below
             their typical market value. Profit is the game&apos;s price,
             including your clan and potion bonus, minus the lowest price on the
-            market. Underpriced items are compared with the 24-hour average. Use
+            market. Underpriced items are compared with the 24-hour average. The
+            Ritual Power tab shows the cheapest items to sacrifice for
+            Invocation. Use
             the toggles above to match your in-game setup. For a full walkthrough of this tool, read our{" "}
             <Link
               href="/guides/how-to-use-market-analytics"
@@ -153,27 +182,75 @@ export default function MarketPage() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-8">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xl font-bold text-emerald-400 mb-4">
-              <FaTags />
-              <h2>Profitable Items</h2>
-            </div>
-            <ProfitableItemsTable
-              items={profitable}
-              potionEnabled={isPotionBonusActive}
-              potionCost={potionCost}
-            />
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xl font-bold text-emerald-400 mb-4">
-              <FaChartLine />
-              <h2>Underpriced Items</h2>
-            </div>
-            <UnderpricedItemsTable items={underpriced} />
-          </div>
+        <div
+          role="tablist"
+          aria-label="Market views"
+          className="flex p-1 mb-8 rounded-2xl bg-black/20 border-2 border-white/5 backdrop-blur-md"
+        >
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === id}
+              onClick={() => setActiveTab(id)}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-300 ${
+                activeTab === id
+                  ? "bg-emerald-600/90 text-white shadow-[0_0_20px_rgba(16,185,129,0.2)] border border-emerald-500/50"
+                  : "text-gray-400 hover:text-white hover:bg-white/5 border border-transparent"
+              }`}
+            >
+              <Icon
+                className={`w-4 h-4 ${
+                  activeTab === id ? "text-emerald-200" : "text-gray-500"
+                }`}
+              />
+              {label}
+            </button>
+          ))}
         </div>
+
+        {activeTab === "trading" ? (
+          <div className="flex flex-col gap-8">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-xl font-bold text-emerald-400 mb-4">
+                <FaTags />
+                <h2>Profitable Items</h2>
+              </div>
+              <ProfitableItemsTable
+                items={profitable}
+                potionEnabled={isPotionBonusActive}
+                potionCost={potionCost}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-xl font-bold text-emerald-400 mb-4">
+                <FaChartLine />
+                <h2>Underpriced Items</h2>
+              </div>
+              <UnderpricedItemsTable items={underpriced} />
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-8">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-xl font-bold text-emerald-400 mb-4">
+                <FaShoppingCart />
+                <h2>Cheapest Ritual Power</h2>
+              </div>
+              <RitualBuyTable items={ritualBuys} />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-xl font-bold text-emerald-400 mb-4">
+                <FaFire />
+                <h2>Best Items to Sacrifice</h2>
+              </div>
+              <RitualSacrificeTable items={ritualSacrifices} />
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );

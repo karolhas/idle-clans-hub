@@ -87,7 +87,7 @@ export default function AboutPage() {
                   icon: <FaStore className="text-emerald-400" />,
                   title: "Market Analytics",
                   description:
-                    "Real-time market data analysis. Find the most profitable items to produce and identify undervalued items currently listed below average price.",
+                    "Real-time market data analysis. Find the most profitable items to produce and identify undervalued items currently listed below average price. Compare the cheapest items for ritual power.",
                 },
                 {
                   icon: <FaListAlt className="text-emerald-400" />,

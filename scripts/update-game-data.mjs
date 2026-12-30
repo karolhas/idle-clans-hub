@@ -72,6 +72,31 @@ const getName = (key, officialName) => {
   );
 };
 
+/**
+ * Ritual power for sacrificing one item, null when it can't be sacrificed.
+ * Formula: https://idleclans.wiki/w/Invocation#Calculation
+ */
+const getRitualPower = (raw, curve) => {
+  if (!raw.InvocationData?.CanBeSacrificed) return null;
+  // Not in the game anymore, or never was
+  if (raw.Discontinued || raw.Unobtainable) return null;
+
+  const ratio = Math.max(1, raw.BaseValue) / curve.RitualPowerRefBaseValue;
+  const scaled = ratio ** -curve.RitualPowerExponentK;
+  const min = curve.RitualPowerMinMultiplier;
+  const multiplier = Math.min(
+    curve.RitualPowerMaxMultiplier,
+    Math.max(min, min + (curve.RitualPowerRefMultiplier - min) * scaled),
+  );
+  return Math.floor(
+    raw.BaseValue *
+      multiplier *
+      raw.InvocationData.SacrificialPowerModifier *
+      curve.GlobalRitualPowerMultiplier *
+      (raw.CanNotBeTraded ? curve.UntradeableItemMultiplier : 1),
+  );
+};
+
 const fetchOk = async (url) => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
@@ -125,8 +150,10 @@ if (rawItems.length < 1000) {
   throw new Error(`Only ${rawItems.length} items received, keeping the old file`);
 }
 
+const ritualCurve = gameData.SharedSettings.Settings.RitualPowerCurveSettings;
 const items = rawItems
   .map((raw) => {
+    const ritualPower = getRitualPower(raw, ritualCurve);
     const stats = STAT_FIELDS.map((field) => raw[field] ?? 0);
     return {
       id: raw.ItemId,
@@ -134,6 +161,8 @@ const items = rawItems
       name: getName(raw.Name, officialNames.get(raw.ItemId)),
       value: raw.BaseValue,
       ...(raw.CanNotBeSoldToGameShop && { notSellable: true }),
+      ...(raw.CanNotBeTraded && { untradeable: true }),
+      ...(ritualPower && { ritualPower }),
       ...(stats.some(Boolean) && { stats }),
     };
   })

@@ -27,6 +27,7 @@ Find the best deals and opportunities in the game.
 
 - **Profit Finder**: Identifies items you can buy from players and sell to the game for immediate profit.
 - **Market History**: Highlights underpriced items based on historical data.
+- **Ritual Power**: Compares the gold cost of ritual power for items you can buy or already own.
 
 ![Market](public/docs/market_page.png)
 
