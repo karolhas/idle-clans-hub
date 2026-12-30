@@ -2,18 +2,23 @@
 
 import { useCallback, useState } from "react";
 import { FaDownload } from "react-icons/fa";
+import { useInstallPlatform } from "@/hooks/useInstallPlatform";
 import { useInstallStore } from "@/lib/store/installStore";
+import { isSafari } from "@/utils/install/installPlatform";
 import InstallModal from "./InstallModal";
 
-/** Shows nothing unless the browser says that the Hub can be installed. */
+/** Shows nothing unless the browser offers installing the Hub or is Safari. */
 export default function InstallApp() {
-  const canInstall = useInstallStore((state) => state.installEvent !== null);
+  const hasOffer = useInstallStore((state) => state.installEvent !== null);
+  const platform = useInstallPlatform();
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => setIsOpen(false), []);
 
+  if (!platform) return null;
+
   return (
     <>
-      {canInstall && (
+      {(hasOffer || isSafari(platform)) && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
@@ -23,7 +28,7 @@ export default function InstallApp() {
           <span className="font-medium">Install app</span>
         </button>
       )}
-      {isOpen && <InstallModal onClose={close} />}
+      {isOpen && <InstallModal platform={platform} onClose={close} />}
     </>
   );
 }

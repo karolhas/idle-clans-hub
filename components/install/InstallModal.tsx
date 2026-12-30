@@ -5,12 +5,15 @@ import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
 import { useModalDismiss } from "@/hooks/useModalDismiss";
 import { useInstallStore } from "@/lib/store/installStore";
+import { isSafari, type InstallPlatform } from "@/utils/install/installPlatform";
+import { AutostartSteps, SafariInstallSteps } from "./InstallSteps";
 
 interface PropsInstallModal {
+  platform: InstallPlatform;
   onClose: () => void;
 }
 
-export default function InstallModal({ onClose }: PropsInstallModal) {
+export default function InstallModal({ platform, onClose }: PropsInstallModal) {
   const modalRef = useRef<HTMLDivElement>(null);
   const install = useInstallStore((state) => state.install);
   const [isInstalled, setIsInstalled] = useState(false);
@@ -55,35 +58,21 @@ export default function InstallModal({ onClose }: PropsInstallModal) {
             <p className="mb-4">
               The Hub gets its own icon and opens in its own window.
             </p>
-            <button
-              type="button"
-              onClick={handleInstall}
-              className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition-colors hover:bg-emerald-500"
-            >
-              Install
-            </button>
+            {isSafari(platform) ? (
+              <SafariInstallSteps platform={platform} />
+            ) : (
+              <button
+                type="button"
+                onClick={handleInstall}
+                className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition-colors hover:bg-emerald-500"
+              >
+                Install
+              </button>
+            )}
           </>
         )}
 
-        <h3 className="mb-2 mt-5 font-semibold text-white">
-          Open it when your computer starts
-        </h3>
-        <p className="mb-3 text-sm">
-          This is optional. Turn it on in your browser after installing:
-        </p>
-        <ul className="space-y-3 text-sm">
-          <li>
-            <strong className="text-emerald-400">Edge:</strong> go to{" "}
-            <code className="text-white">edge://apps</code>, select{" "}
-            <strong>Details</strong> on Idle Clans Hub and turn on{" "}
-            <strong>Auto-start on device login</strong>.
-          </li>
-          <li>
-            <strong className="text-emerald-400">Chrome:</strong> go to{" "}
-            <code className="text-white">chrome://apps</code>, right-click Idle
-            Clans Hub and select <strong>Launch at startup</strong>.
-          </li>
-        </ul>
+        <AutostartSteps platform={platform} />
       </div>
     </div>,
     document.body
