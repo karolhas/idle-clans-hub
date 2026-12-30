@@ -17,6 +17,7 @@ import { SiBuymeacoffee } from "react-icons/si";
 import DashboardCard, {
   type ColorKey,
 } from "@/components/dashboard/DashboardCard";
+import InstallApp from "@/components/install/InstallApp";
 import StatCard from "@/components/dashboard/StatCard";
 import { useServerInfoQuery } from "@/hooks/queries/useServerInfoQuery";
 import { useMonthlyViewsQuery } from "@/hooks/queries/useMonthlyViewsQuery";
@@ -150,7 +151,7 @@ export default function Home() {
               </span>
             </div>
 
-            <div className="flex justify-center md:justify-start">
+            <div className="flex flex-wrap gap-3 justify-center md:justify-start">
               <a
                 href="https://www.buymeacoffee.com/hskdev"
                 target="_blank"
@@ -160,6 +161,7 @@ export default function Home() {
                 <SiBuymeacoffee className="w-5 h-5 transition-transform group-hover:scale-110" />
                 <span className="font-medium">Buy me a coffee</span>
               </a>
+              <InstallApp />
             </div>
           </div>
         </div>
