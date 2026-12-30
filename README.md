@@ -27,6 +27,7 @@ Find the best deals and opportunities in the game.
 
 - **Profit Finder**: Identifies items you can buy from players and sell to the game for immediate profit.
 - **Market History**: Highlights underpriced items based on historical data.
+- **Ritual Power**: Compares the gold cost of ritual power for items you can buy or already own.
 
 ![Market](public/docs/market_page.png)
 
@@ -37,6 +38,7 @@ Plan your progression effectively.
 - Calculate XP requirements for all skills.
 - Accounts for boosts, upgrades, and clan bonuses.
 - Accurate time estimates based on your current setup.
+- **Pet Calculator**: Plans pet levels and compares pet tasks by XP and gold.
 
 ![Calculator](public/docs/calculator_page.png)
 

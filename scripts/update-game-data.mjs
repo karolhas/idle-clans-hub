@@ -1,10 +1,11 @@
-// Refreshes utils/gamedata/items.json from the Idle Clans API and downloads
-// icons that equippable items are missing. Run: npm run update-game-data
+// Refreshes utils/gamedata/items.json and pet-tasks.json from the Idle Clans API
+// and downloads icons that equippable items are missing. Run: npm run update-game-data
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const API_URL = "https://query.idleclans.com/api";
 const WIKI_API_URL = "https://idleclans.wiki/w/api.php";
 const ITEMS_FILE = new URL("../utils/gamedata/items.json", import.meta.url);
+const PET_TASKS_FILE = new URL("../utils/gamedata/pet-tasks.json", import.meta.url);
 const ICONS_DIR = new URL("../public/gameimages/", import.meta.url);
 
 // Order must match STAT_KEYS in utils/itemStats.ts
@@ -72,6 +73,120 @@ const getName = (key, officialName) => {
   );
 };
 
+/**
+ * Ritual power for sacrificing one item, null when it can't be sacrificed.
+ * Formula: https://idleclans.wiki/w/Invocation#Calculation
+ */
+const getRitualPower = (raw, curve) => {
+  if (!raw.InvocationData?.CanBeSacrificed) return null;
+  // Not in the game anymore, or never was
+  if (raw.Discontinued || raw.Unobtainable) return null;
+
+  const ratio = Math.max(1, raw.BaseValue) / curve.RitualPowerRefBaseValue;
+  const scaled = ratio ** -curve.RitualPowerExponentK;
+  const min = curve.RitualPowerMinMultiplier;
+  const multiplier = Math.min(
+    curve.RitualPowerMaxMultiplier,
+    Math.max(min, min + (curve.RitualPowerRefMultiplier - min) * scaled),
+  );
+  return Math.floor(
+    raw.BaseValue *
+      multiplier *
+      raw.InvocationData.SacrificialPowerModifier *
+      curve.GlobalRitualPowerMultiplier *
+      (raw.CanNotBeTraded ? curve.UntradeableItemMultiplier : 1),
+  );
+};
+
+const TASK_NAME_OVERRIDES = {
+  lost_temple: "The Lost Temple",
+  ruined_citadel: "The Ruined Citadel",
+  royal_necropolis: "The Royal Necropolis",
+  sanctuary_of_kings: "Sanctuary of the Banished King",
+  first_ascension: "The First Ascension",
+  the_summit: "The Summit",
+  turkey_society_treasury: "Turkey Treasury",
+};
+// The API does not say what the sites give: https://idleclans.wiki/w/Invocation
+const RELICS = {
+  abandoned_dig_site: ["marked_skull", 0.4],
+  lost_temple: ["shaman_totem", 0.6],
+  ruined_citadel: ["sealed_war_crest", 0.9],
+  royal_necropolis: ["gilded_funerary_seal", 1.3],
+  sanctuary_of_kings: ["silheniks_broken_crown", 2],
+  first_ascension: ["shard_of_first_light", 3],
+};
+const MAGIC_SKILL_ID = 5;
+
+/** Everything skilling pets can do, with times and XP before upgrades. */
+const getPetTasks = (gameData, items) => {
+  const names = new Map(items.map(({ id, name }) => [id, name]));
+  const idsByKey = new Map(items.map(({ id, key }) => [key, id]));
+  const goldId = idsByKey.get("gold");
+  const slowdown = gameData.SharedSettings.Settings.PetTaskLengthModifier;
+
+  const skills = Object.entries(gameData.Tasks)
+    .filter(([skill]) => skill !== "Combat" && skill !== "ItemCreation")
+    .map(([skill, groups]) => [
+      skill.toLowerCase(),
+      groups.flatMap(({ Items }) => Items),
+    ]);
+  const skillNames = new Map(skills.map(([skill, tasks]) => [tasks[0].Skill, skill]));
+  skillNames.set(MAGIC_SKILL_ID, "magic");
+
+  const getLoot = (raw) => {
+    if (RELICS[raw.Name]) {
+      const [key, chance] = RELICS[raw.Name];
+      return [[idsByKey.get(key), 1, chance]];
+    }
+    if (raw.PlunderingLoot?.length) {
+      return raw.PlunderingLoot.map(({ ItemId, ItemAmountMin, ItemAmountMax, Weight }) => [
+        ItemId,
+        // No amount means a single item
+        (ItemAmountMin + ItemAmountMax) / 2 || 1,
+        Number(Weight.toFixed(3)),
+      ]);
+    }
+    return raw.ItemReward >= 0 ? [[raw.ItemReward, raw.ItemAmount, 100]] : [];
+  };
+
+  return skills.flatMap(([skill, tasks]) =>
+    tasks
+      .map((raw) => {
+        // Enchanting has its own timed tasks for pets
+        const time = raw.CustomPetTimeMs || raw.BaseTime * slowdown;
+        if (!time || raw.Disabled || raw.Hidden) return null;
+
+        const product = names.get(raw.ItemReward);
+        // Pets make planks for free: https://idleclans.wiki/w/Lil'_carpenter
+        const costs = (raw.Costs ?? []).filter(
+          ({ Item }) => !(skill === "carpentry" && Item === goldId),
+        );
+        return {
+          skill,
+          key: raw.Name,
+          name: TASK_NAME_OVERRIDES[raw.Name] ?? product ?? getName(raw.Name),
+          level: raw.LevelRequirement,
+          seconds: time / 1000,
+          xp: raw.CustomPetExpReward || raw.ExpReward,
+          costs: costs.map(({ Item, Amount }) => [Item, Amount]),
+          loot: getLoot(raw),
+          ...(skill === "plundering" && {
+            baseSuccess: raw.BaseSuccessChancePercentage,
+            successSkills: Object.fromEntries(
+              raw.SkillAdvantages.map(({ Skill, LevelCap }) => {
+                if (!skillNames.has(Skill)) throw new Error(`Unknown skill ${Skill}`);
+                return [skillNames.get(Skill), LevelCap];
+              }),
+            ),
+          }),
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.level - b.level),
+  );
+};
+
 const fetchOk = async (url) => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
@@ -125,8 +240,10 @@ if (rawItems.length < 1000) {
   throw new Error(`Only ${rawItems.length} items received, keeping the old file`);
 }
 
+const ritualCurve = gameData.SharedSettings.Settings.RitualPowerCurveSettings;
 const items = rawItems
   .map((raw) => {
+    const ritualPower = getRitualPower(raw, ritualCurve);
     const stats = STAT_FIELDS.map((field) => raw[field] ?? 0);
     return {
       id: raw.ItemId,
@@ -134,6 +251,8 @@ const items = rawItems
       name: getName(raw.Name, officialNames.get(raw.ItemId)),
       value: raw.BaseValue,
       ...(raw.CanNotBeSoldToGameShop && { notSellable: true }),
+      ...(raw.CanNotBeTraded && { untradeable: true }),
+      ...(ritualPower && { ritualPower }),
       ...(stats.some(Boolean) && { stats }),
     };
   })
@@ -158,6 +277,13 @@ console.log(`Saved ${items.length} items: ${added.length} new, ${changed.length}
 if (previous.size > 0) {
   [...added, ...changed].forEach(({ name }) => console.log(`  ${name}`));
 }
+
+const petTasks = getPetTasks(gameData, items);
+writeFileSync(
+  PET_TASKS_FILE,
+  `[\n${petTasks.map((task) => JSON.stringify(task)).join(",\n")}\n]\n`,
+);
+console.log(`Saved ${petTasks.length} pet tasks`);
 
 // Enchanted jewellery shares its icon with the plain version
 const missingIcons = rawItems

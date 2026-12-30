@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useClanQuery } from "@/hooks/queries/useClanQuery";
 import { usePlayerLeaderboardQuery } from "@/hooks/queries/useLeaderboardProfileQuery";
+import { toLeaderboardMode } from "@/utils/player/leaderboardMode";
 import PvmStatsDisplay from "@/components/pvmstats/PvmStatsDisplay";
 import SkillDisplay from "@/components/skills/SkillDisplay";
 import UpgradesDisplay from "@/components/upgrades/UpgradesDisplay";
@@ -13,7 +14,6 @@ import ClanInfoModal from "@/components/modals/ClanInfoModal";
 import LeaderboardDisplay from "@/components/leaderboard/LeaderboardDisplay";
 
 import { Player } from "@/types/player.types";
-import { GameMode } from "@/types/leaderboard.types";
 
 import {
   FaGamepad,
@@ -34,13 +34,6 @@ import {
   getPreviousNames,
 } from "@/utils/player/profileDetails";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
-
-const toLeaderboardMode = (gameMode: string | undefined): GameMode => {
-  if (gameMode === "ironman") return "ironman";
-  if (gameMode === "groupironman" || gameMode === "group_ironman")
-    return "groupironman";
-  return "default";
-};
 
 const PLAYER_TAGS: Record<string, { label: string; color: string; icon: string; border: string }> = {
   Temsei: {

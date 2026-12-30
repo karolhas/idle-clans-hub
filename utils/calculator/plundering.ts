@@ -8,7 +8,7 @@ const GROUP_EFFORT_BONUS = 10;
  * of the gap between the base chance and 100%, up to its own level cap.
  */
 export function getPlunderSuccessChance(
-    item: SkillItem,
+    item: Pick<SkillItem, 'baseSuccess' | 'successSkills'>,
     skillExperiences: Record<string, number>,
     groupEffort: boolean
 ): number {

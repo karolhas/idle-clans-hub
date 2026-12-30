@@ -939,13 +939,49 @@ export const guides: Guide[] = [
     `,
   },
   {
+    slug: "how-to-use-pet-calculator",
+    title: "How to Use the Pet Calculator",
+    description:
+      "How to plan pet levels and achievements, and find the pet tasks that give the most XP or gold.",
+    category: "using-the-hub",
+    lastUpdated: "2026-12-30",
+    readingTimeMinutes: 2,
+    content: `
+      <h2>What is the Pet Calculator?</h2>
+      <p>The Pet Calculator shows how long a skilling pet needs to reach a goal and compares all of its tasks by XP and gold per hour. You will find it on the Calculator page, under the Pets tab. It does not cover combat pets, which earn 20% of your combat XP instead of doing tasks.</p>
+
+      <h2>Loading Your Pets</h2>
+      <p>Enter your username and click "Load Profile." Pet XP comes from the pet ranking and pet upgrades from your profile. The profile does not show the Occult Pet Collar, so tick it yourself. You can also skip the profile and type in the XP.</p>
+
+      <h2>Choosing a Goal</h2>
+      <ul>
+        <li><strong>Reach a level:</strong> For example level 110 for the achievement.</li>
+        <li><strong>Reach an XP amount:</strong> For example 250m for the achievement.</li>
+        <li><strong>Do a number of tasks:</strong> For example 50k to see how long your pet will cook 50,000 raw tunas, and how much XP you will get.</li>
+      </ul>
+
+      <h2>How Pets Work</h2>
+      <ul>
+        <li>A pet needs four times the base time of a task. Your tools, capes, houses, and boosts do not help it.</li>
+        <li>You and your pet both get the full XP of the task.</li>
+        <li>The Occult Pet Collar and How to Train Your Demon Pet speed it up by 10% each.</li>
+        <li>Lil' Carpenter does not pay gold for planks, and Lil' Enchanter does not need scrolls.</li>
+        <li>The success chance of Lil' Plunderer depends on the levels of your other pets. Failed plunders still give XP.</li>
+      </ul>
+
+      <h2>Comparing Gold</h2>
+      <p>Gold is the value of the loot minus the value of the items used, so a task that uses expensive materials can have a negative result. Choose between the game's prices and the 24-hour average from the player market. Items not sold in the last 24 hours use the highest buy offer, or the game's price if there is none. Rare items may sell only a few times a day, so check the demand before you plan around a high result.</p>
+      <p>Times assume that the pet works without a break. Remember that offline progress is limited, and that an unfinished task is lost when you log in or out.</p>
+    `,
+  },
+  {
     slug: "how-to-use-market-analytics",
     title: "How to Use Market Analytics",
     description:
-      "How to spot profitable items, find underpriced listings, and configure clan and potion bonuses.",
+      "How to spot profitable items, find underpriced listings, get cheap ritual power, and configure clan and potion bonuses.",
     category: "using-the-hub",
-    lastUpdated: "2026-12-29",
-    readingTimeMinutes: 2,
+    lastUpdated: "2026-12-30",
+    readingTimeMinutes: 3,
     content: `
       <h2>What is Market Analytics?</h2>
       <p>The Market Analytics page on Idle Clans Hub pulls real-time price data from the Idle Clans market API and analyses it to surface two key opportunities: items you can buy from other players and sell to the game for more, and items that are currently underpriced relative to their normal value. Both tables update with each data refresh, giving you current market conditions rather than outdated cached prices.</p>
@@ -956,6 +992,14 @@ export const guides: Guide[] = [
 
       <h2>Underpriced Items Table</h2>
       <p>The Underpriced Items table identifies items currently listed below their typical market value. This is primarily useful for players who actively trade on the market - buying underpriced items and relisting them at fair value is a low-effort income strategy. The table compares current listed prices against the 24-hour daily average to flag anomalies.</p>
+
+      <h2>Ritual Power Tab</h2>
+      <p>Invocation rituals cost ritual power (RP), which you get by sacrificing items. The Ritual Power tab compares items by Gold / RP - the lower the number, the cheaper the power.</p>
+      <ul>
+        <li><strong>Cheapest Ritual Power:</strong> Items to buy from players and sacrifice. The volume and total RP only count the units at the lowest price, so buying more will usually cost more. Use the minimum volume filter to hide offers with just a few units.</li>
+        <li><strong>Best Items to Sacrifice:</strong> Items you already own. Gold / RP shows how much gold you give up by not selling them, using the game's price or the highest buy offer, whichever is better. Untradeable items give five times more RP, so they usually come first.</li>
+      </ul>
+      <p>Important: a sacrificed item is gone for good. The list also includes pets, keys, and upgrade items, so check that you don't need an item before you sacrifice it.</p>
 
       <h2>Clan and Potion Bonuses</h2>
       <p>The Market Analytics page has two toggle options at the top:</p>

@@ -81,13 +81,13 @@ export default function AboutPage() {
                   icon: <FaCalculator className="text-emerald-400" />,
                   title: "XP Calculator",
                   description:
-                    "Calculate the actions, resources, and time required to reach any skill level target. Load your profile for personalised results.",
+                    "Calculate the actions, resources, and time required to reach any skill level target. Load your profile for personalised results. Includes a calculator for skilling pets.",
                 },
                 {
                   icon: <FaStore className="text-emerald-400" />,
                   title: "Market Analytics",
                   description:
-                    "Real-time market data analysis. Find the most profitable items to produce and identify undervalued items currently listed below average price.",
+                    "Real-time market data analysis. Find the most profitable items to produce and identify undervalued items currently listed below average price. Compare the cheapest items for ritual power.",
                 },
                 {
                   icon: <FaListAlt className="text-emerald-400" />,

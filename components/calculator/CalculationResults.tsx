@@ -3,31 +3,13 @@
 import { ReactNode } from "react";
 import { useCalculator } from "./CalculatorContext";
 import { calculateResults } from "@/utils/calculator/calculate";
+import {
+  formatAmount,
+  formatNumber,
+  formatTime,
+} from "@/utils/calculator/format";
 
-const formatNumber = (value: number): string =>
-  Math.floor(value + 1e-6)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-
-// Rare drops need decimals, everything else is a whole number
-const formatAmount = (value: number): string =>
-  value > 0 && value < 10
-    ? value.toLocaleString("en-US", { maximumFractionDigits: 2 })
-    : formatNumber(value);
-
-const formatTime = (seconds: number): string => {
-  const days = Math.floor(seconds / 86400);
-  const hours = Math.floor((seconds % 86400) / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = Math.floor(seconds % 60);
-
-  if (days > 0) return `${days}d ${hours}h ${minutes}m`;
-  if (hours > 0) return `${hours}h ${minutes}m ${secs}s`;
-  if (minutes > 0) return `${minutes}m ${secs}s`;
-  return `${secs}s`;
-};
-
-function Card({ title, children }: { title: string; children: ReactNode }) {
+export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="bg-black/20 border border-white/5 rounded-lg p-4">
       <h3 className="text-emerald-400 font-medium mb-3 text-xs uppercase tracking-wider">
@@ -38,7 +20,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Stat({
+export function Stat({
   label,
   children,
   highlight = false,
@@ -61,7 +43,7 @@ function Stat({
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex justify-between items-center gap-4 border-b border-white/5 last:border-0 pb-2 last:pb-0">
       <div className="text-xs text-gray-400">{label}</div>

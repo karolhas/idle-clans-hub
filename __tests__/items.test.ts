@@ -2,7 +2,13 @@ import { existsSync } from "node:fs";
 import { getItemImage, getItemWikiName, isEnchanted } from "@/utils/equipmentHelper";
 import { getAllItems, getItem } from "@/utils/gamedata/items";
 import { sumItemStats } from "@/utils/itemStats";
-import { computeGameSell, getIndexedItem, getNegotiationPotionId } from "@/utils/market";
+import {
+  computeGameSell,
+  getIndexedItem,
+  getNegotiationPotionId,
+  getRitualBuyRows,
+  getRitualSacrificeRows,
+} from "@/utils/market";
 
 const byKey = (key: string) => {
   const item = getAllItems().find((i) => i.key === key);
@@ -80,5 +86,43 @@ describe("market", () => {
 
   it("adds shop bonuses together", () => {
     expect(computeGameSell(1000, true, true)).toBe(1150);
+  });
+});
+
+describe("ritual power", () => {
+  const price = (key: string, sell: number, volume: number, buy = 0) => ({
+    itemId: byKey(key).id,
+    lowestSellPrice: sell,
+    lowestPriceVolume: volume,
+    highestBuyPrice: buy,
+    highestPriceVolume: buy ? 1 : 0,
+    dailyAveragePrice: 0,
+  });
+
+  it("matches the values on the wiki", () => {
+    expect(byKey("spruce_log").ritualPower).toBe(11);
+    expect(byKey("pine_log").ritualPower).toBe(18);
+  });
+
+  it("raises the power of untradeable items and skips removed ones", () => {
+    expect(byKey("griffin_key")).toMatchObject({ untradeable: true, ritualPower: 22499 });
+    expect(byKey("raw_shrimp").ritualPower).toBeUndefined();
+  });
+
+  it("prices power bought from players", () => {
+    const rows = getRitualBuyRows([
+      price("spruce_log", 22, 100),
+      price("pine_log", 18, 0),
+    ]);
+    expect(rows).toEqual([
+      expect.objectContaining({ name: "Spruce Log", goldPerPower: 2, totalPower: 1100 }),
+    ]);
+  });
+
+  it("values owned items at the better of the game and player price", () => {
+    const rows = getRitualSacrificeRows([price("spruce_log", 0, 0, 33)], true, false);
+    const row = (key: string) => rows.find(({ itemId }) => itemId === byKey(key).id);
+    expect(row("spruce_log")).toMatchObject({ sellsFor: 33, goldPerPower: 3 });
+    expect(row("griffin_key")).toMatchObject({ sellsFor: 11000, untradeable: true });
   });
 });

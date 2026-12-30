@@ -8,34 +8,48 @@ import {
     getIndexedItem,
     getItemsIndex,
     getNegotiationPotionId,
+    getRitualBuyRows,
+    getRitualSacrificeRows,
 } from "@/utils/market";
 import type {
     LatestPriceEntry,
     ProfitableRow,
+    RitualBuyRow,
+    RitualSacrificeRow,
     UnderpricedRow,
 } from "@/types/market.types";
 
 // Returning to the page sooner than this reuses the loaded prices
 const PRICES_STALE_TIME = 60 * 1000;
 
+// A new array on every render would recompute all rows
+const NO_PRICES: LatestPriceEntry[] = [];
+
 interface UseMarketPricesQueryResult {
     loading: boolean;
     error: string | null;
     profitable: ProfitableRow[];
     underpriced: UnderpricedRow[];
+    ritualBuys: RitualBuyRow[];
+    ritualSacrifices: RitualSacrificeRow[];
     refresh: () => void;
     autoPotionCost: number;
+}
+
+export function useLatestPricesQuery(enabled = true) {
+    return useQuery<LatestPriceEntry[], Error>({
+        queryKey: ["market", "prices"],
+        queryFn: () => fetchLatestMarketPrices(true),
+        staleTime: PRICES_STALE_TIME,
+        enabled,
+    });
 }
 
 export function useMarketPricesQuery(
     clan10: boolean,
     potion5: boolean
 ): UseMarketPricesQueryResult {
-    const { data: latest = [], isFetching, error, refetch } = useQuery<LatestPriceEntry[], Error>({
-        queryKey: ["market", "prices"],
-        queryFn: () => fetchLatestMarketPrices(true),
-        staleTime: PRICES_STALE_TIME,
-    });
+    const { data: latest = NO_PRICES, isFetching, error, refetch } = useLatestPricesQuery();
 
     const autoPotionCost = useMemo(() => {
         const potionId = getNegotiationPotionId();
@@ -109,11 +123,23 @@ export function useMarketPricesQuery(
         return { profitable: profitableRows, underpriced: underpricedRows };
     }, [latest, clan10, potion5]);
 
+    const ritualBuys = useMemo(() => getRitualBuyRows(latest), [latest]);
+    // Empty until prices load, so that buy offers are never left out
+    const ritualSacrifices = useMemo(
+        () =>
+            latest.length > 0
+                ? getRitualSacrificeRows(latest, clan10, potion5)
+                : [],
+        [latest, clan10, potion5]
+    );
+
     return {
         loading: isFetching,
         error: error?.message ?? null,
         profitable,
         underpriced,
+        ritualBuys,
+        ritualSacrifices,
         refresh: refetch,
         autoPotionCost,
     };
