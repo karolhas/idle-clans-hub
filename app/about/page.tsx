@@ -81,7 +81,7 @@ export default function AboutPage() {
                   icon: <FaCalculator className="text-emerald-400" />,
                   title: "XP Calculator",
                   description:
-                    "Calculate the actions, resources, and time required to reach any skill level target. Load your profile for personalised results.",
+                    "Calculate the actions, resources, and time required to reach any skill level target. Load your profile for personalised results. Includes a calculator for skilling pets.",
                 },
                 {
                   icon: <FaStore className="text-emerald-400" />,

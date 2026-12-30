@@ -76,6 +76,13 @@ export const fetchLeaderboardProfile = (
 ): Promise<LeaderboardProfile | null> =>
     fetchRankingProfile(`players:${gameMode.replace(/_/g, '')}`, username);
 
+/** XP of a player's pets by skill; null when none of them is ranked. */
+export const fetchPetLeaderboardProfile = (
+    username: string,
+    gameMode: GameMode
+): Promise<LeaderboardProfile | null> =>
+    fetchRankingProfile(`pets:${gameMode.replace(/_/g, '')}`, username);
+
 export const fetchClanLeaderboardProfile = async (
     clanName: string
 ): Promise<LeaderboardProfile | null> => {

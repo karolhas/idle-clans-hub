@@ -67,6 +67,9 @@ export default function Navbar() {
     // },
   ];
 
+  const isActive = (href: string) =>
+    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+
   return (
     <nav className="bg-[#002020] shadow-md border-b border-[#2a2f3e] relative z-30">
       <div className="max-w-8xl mx-auto px-4 sm:px-6 xl:px-32">
@@ -93,7 +96,7 @@ export default function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={`px-3 py-2 rounded-md text-base font-medium flex items-center ${
-                  pathname === link.href
+                  isActive(link.href)
                     ? "text-emerald-300"
                     : "text-gray-200 hover:text-white hover:bg-[#003030]"
                 }`}
@@ -131,7 +134,7 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               className={`block w-full px-3 py-3 rounded-md text-base font-medium ${
-                pathname === link.href
+                isActive(link.href)
                   ? "text-emerald-300"
                   : "text-gray-200 hover:text-white hover:bg-[#003333]"
               }`}

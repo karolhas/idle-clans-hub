@@ -36,15 +36,20 @@ interface UseMarketPricesQueryResult {
     autoPotionCost: number;
 }
 
+export function useLatestPricesQuery(enabled = true) {
+    return useQuery<LatestPriceEntry[], Error>({
+        queryKey: ["market", "prices"],
+        queryFn: () => fetchLatestMarketPrices(true),
+        staleTime: PRICES_STALE_TIME,
+        enabled,
+    });
+}
+
 export function useMarketPricesQuery(
     clan10: boolean,
     potion5: boolean
 ): UseMarketPricesQueryResult {
-    const { data: latest = NO_PRICES, isFetching, error, refetch } = useQuery<LatestPriceEntry[], Error>({
-        queryKey: ["market", "prices"],
-        queryFn: () => fetchLatestMarketPrices(true),
-        staleTime: PRICES_STALE_TIME,
-    });
+    const { data: latest = NO_PRICES, isFetching, error, refetch } = useLatestPricesQuery();
 
     const autoPotionCost = useMemo(() => {
         const potionId = getNegotiationPotionId();
