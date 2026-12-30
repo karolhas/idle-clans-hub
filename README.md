@@ -66,6 +66,7 @@ Analyze clan performance.
 - **Smart Caching**: TanStack Query caches API data with configurable stale times for fast navigation and reduced API load.
 - **Logs Viewer**: Searchable history of player and clan activities.
 - **Dark Mode**: Fully responsive dark theme for comfortable viewing.
+- **Installable App**: Install the Hub from Chrome, Edge or Safari to open it in its own window, and set it to start with your computer.
 - **Direct Integration**: Real-time data fetching from Idle Clans API.
 
 ## 🚀 Getting Started
