@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 import { useParams } from "next/navigation";
+import ClanActivity from "@/components/clan/ClanActivity";
+import ClanCup from "@/components/clan/ClanCup";
 import ClanDetailsCard from "@/components/clan/ClanDetailsCard";
 import ClanHeader from "@/components/clan/ClanHeader";
 import ClanMembersList from "@/components/clan/ClanMembersList";
@@ -64,6 +66,13 @@ export default function ClanPage() {
               <ClanDetailsCard clanData={clanData} />
             </div>
           </div>
+
+          <ClanActivity
+            clanName={clanData.clanName || clanName}
+            members={clanData.memberlist ?? []}
+          />
+
+          <ClanCup clanName={clanData.clanName || clanName} />
 
             {clanPvmStats && (
               <div className="relative bg-white/5 p-6 md:p-8 rounded-2xl border-2 border-white/10 hover:border-teal-500/50 hover:shadow-teal-900/20 transition-all duration-300 group w-full shadow-2xl backdrop-blur-xl animate-fade-in">

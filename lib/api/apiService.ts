@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { Player } from '@/types/player.types';
-import { ClanData, ClanLog } from '@/types/clan.types';
+import { ClanCupStanding, ClanData, ClanExperience, ClanLog } from '@/types/clan.types';
 import { LeaderboardData, LeaderboardProfile, GameMode, LeaderboardStat, EntityType, LeaderboardCategory, LeaderboardEntry } from '@/types/leaderboard.types';
 import { API_BASE_URL, DEFAULT_TIMEOUT, LOGS_TIMEOUT } from './config';
 
@@ -83,23 +83,86 @@ export const fetchPetLeaderboardProfile = (
 ): Promise<LeaderboardProfile | null> =>
     fetchRankingProfile(`pets:${gameMode.replace(/_/g, '')}`, username);
 
-export const fetchClanLeaderboardProfile = async (
-    clanName: string
-): Promise<LeaderboardProfile | null> => {
-    const fetchForMode = async (mode: string) => {
-        const profile = await fetchRankingProfile(`clans:${mode}`, clanName);
-        return Object.keys(profile?.fields ?? {}).length > 0 ? profile : null;
-    };
-
+/** First non-null result; the API needs a clan's game mode but never tells it. */
+const findInClanModes = async <T>(
+    fetchForMode: (mode: string) => Promise<T | null>
+): Promise<T | null> => {
     // Most clans are in the default ranking, so the others are only a fallback
-    const defaultProfile = await fetchForMode('default');
-    if (defaultProfile) return defaultProfile;
+    const defaultResult = await fetchForMode('default');
+    if (defaultResult) return defaultResult;
 
     const [ironman, groupIronman] = await Promise.all([
         fetchForMode('ironman'),
         fetchForMode('groupironman'),
     ]);
     return ironman ?? groupIronman;
+};
+
+export const fetchClanLeaderboardProfile = (
+    clanName: string
+): Promise<LeaderboardProfile | null> =>
+    findInClanModes(async (mode) => {
+        const profile = await fetchRankingProfile(`clans:${mode}`, clanName);
+        return Object.keys(profile?.fields ?? {}).length > 0 ? profile : null;
+    });
+
+/** Clan data that the API answers with 404 when there is none yet. */
+const fetchOptionalClanData = async <T>(
+    path: string,
+    params: Record<string, string | number | boolean>,
+    errorMessage: string
+): Promise<T | null> => {
+    try {
+        const response = await axios.get<T>(`${API_BASE_URL}/${path}`, {
+            timeout: DEFAULT_TIMEOUT,
+            params,
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+            return null;
+        }
+        throw new Error(errorMessage);
+    }
+};
+
+/** XP gained by a clan and its members; null when nobody gained any. */
+export const fetchClanExperience = (
+    clanName: string,
+    hours: number
+): Promise<ClanExperience | null> =>
+    fetchOptionalClanData<ClanExperience>(
+        `Clan/${encodeURIComponent(clanName)}/experience`,
+        { hours },
+        'Failed to fetch clan activity. Please try again.'
+    );
+
+/** The clan's place in every cup objective; empty when it has no result. */
+export const fetchClanCupStandings = async (
+    clanName: string,
+    previousCup: boolean
+): Promise<ClanCupStanding[]> => {
+    const standings = await findInClanModes(async (gameMode) => {
+        const result = await fetchOptionalClanData<ClanCupStanding[]>(
+            `ClanCup/standings/${encodeURIComponent(clanName)}`,
+            { gameMode, previousCup },
+            'Failed to fetch Clan Cup standings. Please try again.'
+        );
+        return result?.length ? result : null;
+    });
+    return standings ?? [];
+};
+
+/** Clan credits paid for the previous cup; null until they are paid out. */
+export const fetchPreviousCupCredits = async (
+    clanName: string
+): Promise<number | null> => {
+    const reward = await fetchOptionalClanData<{ creditsAwarded: number }>(
+        `ClanCup/rewards/${encodeURIComponent(clanName)}/previous`,
+        {},
+        'Failed to fetch Clan Cup rewards.'
+    );
+    return reward?.creditsAwarded ?? null;
 };
 
 /** Newest logs of a clan, or of one of its members when playerName is given. */
