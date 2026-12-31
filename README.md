@@ -8,7 +8,6 @@ A powerful web application for searching and viewing detailed player statistics,
 - **Core**: [React 19](https://react.dev/) with [TypeScript](https://www.typescriptlang.org/)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
 - **State**: [Zustand](https://github.com/pmndrs/zustand) (UI/search state) · [TanStack Query](https://tanstack.com/query/latest) (server state, caching, infinite queries)
-- **HTTP**: [Axios](https://axios-http.com/)
 - **Icons & UI**: [React Icons](https://react-icons.github.io/react-icons/) · [React Tooltip](https://react-tooltip.com/)
 - **Security**: [DOMPurify](https://github.com/cure53/DOMPurify) (content sanitization)
 - **Testing**: [Jest](https://jestjs.io/) · [React Testing Library](https://testing-library.com/react)

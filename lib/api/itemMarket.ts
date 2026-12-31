@@ -1,4 +1,3 @@
-import axios from "axios";
 import type { LatestPricesResponse } from "@/types/market.types";
 import type {
   ItemOffers,
@@ -6,11 +5,10 @@ import type {
   PricePeriod,
   PricePoint,
 } from "@/types/itemMarket.types";
-import { API_BASE_URL, MARKET_TIMEOUT } from "./config";
+import { MARKET_TIMEOUT, PRICES_URL } from "./config";
+import { getJson } from "./http";
 
-const PRICES_URL = `${API_BASE_URL}/PlayerMarket/items/prices`;
-const HOUR_IN_SECONDS = 3600;
-const TOO_MANY_REQUESTS = 429;
+const DAY_IN_SECONDS = 86400;
 
 interface ApiPriceLevel {
   key: number;
@@ -35,76 +33,79 @@ interface ApiPricePoint {
   tradeVolume: number;
 }
 
-const toError = (error: unknown, message: string): Error =>
-  axios.isAxiosError(error) && error.response?.status === TOO_MANY_REQUESTS
-    ? new Error("Too many requests. Please try again in a moment.")
-    : new Error(message);
-
 const toPriceLevels = (levels: ApiPriceLevel[] | null): PriceLevel[] =>
   (levels ?? []).map(({ key, value }) => ({ price: key, volume: value }));
 
 export const fetchItemOffers = async (itemId: number): Promise<ItemOffers> => {
-  try {
-    const { data } = await axios.get<ApiItemOffers>(
-      `${PRICES_URL}/latest/comprehensive/${itemId}`,
-      { timeout: MARKET_TIMEOUT }
-    );
-    return {
-      sellOffers: toPriceLevels(data.lowestSellPricesWithVolume).sort(
-        (a, b) => a.price - b.price
-      ),
-      buyOffers: toPriceLevels(data.highestBuyPricesWithVolume).sort(
-        (a, b) => b.price - a.price
-      ),
-      averagePrice1d: data.averagePrice1Day,
-      averagePrice7d: data.averagePrice7Days,
-      averagePrice30d: data.averagePrice30Days,
-      volume1d: data.tradeVolume1Day,
-    };
-  } catch (error) {
-    throw toError(error, "Failed to load offers. Please try again.");
-  }
+  const data = await getJson<ApiItemOffers>(
+    `${PRICES_URL}/latest/comprehensive/${itemId}`,
+    {
+      timeout: MARKET_TIMEOUT,
+      errorMessage: "Failed to load offers. Please try again.",
+    }
+  );
+  return {
+    sellOffers: toPriceLevels(data.lowestSellPricesWithVolume).sort(
+      (a, b) => a.price - b.price
+    ),
+    buyOffers: toPriceLevels(data.highestBuyPricesWithVolume).sort(
+      (a, b) => b.price - a.price
+    ),
+    averagePrice1d: data.averagePrice1Day,
+    averagePrice7d: data.averagePrice7Days,
+    averagePrice30d: data.averagePrice30Days,
+    volume1d: data.tradeVolume1Day,
+  };
 };
 
 export const fetchItemPriceHistory = async (
   itemId: number,
   period: PricePeriod
 ): Promise<PricePoint[]> => {
-  try {
-    const { data } = await axios.get<ApiPricePoint[]>(
-      `${PRICES_URL}/history/${itemId}`,
-      { params: { period }, timeout: MARKET_TIMEOUT }
-    );
-    return (data ?? [])
-      .map((point) => ({
-        time: Date.parse(point.timestamp),
-        average: point.averagePrice,
-        low: point.lowesSellPrice,
-        high: point.highestSellPrice,
-        volume: point.tradeVolume,
-      }))
-      .sort((a, b) => a.time - b.time);
-  } catch (error) {
-    throw toError(error, "Failed to load price history. Please try again.");
-  }
+  const points = await getJson<ApiPricePoint[]>(
+    `${PRICES_URL}/history/${itemId}`,
+    {
+      params: { period },
+      timeout: MARKET_TIMEOUT,
+      errorMessage: "Failed to load price history. Please try again.",
+    }
+  );
+  return points
+    .map((point) => ({
+      time: Date.parse(point.timestamp),
+      average: point.averagePrice,
+      low: point.lowesSellPrice,
+      high: point.highestSellPrice,
+      volume: point.tradeVolume,
+    }))
+    .sort((a, b) => a.time - b.time);
 };
 
+interface DatedPrice {
+  price: number;
+  /** When the prices were loaded; pages can be built up to a day later. */
+  date: Date;
+}
+
 /**
- * Average price of an item over the last 24 hours, for text rendered on the
- * server. All item pages share one cached response, so building them does not
- * run into the API's rate limit. Null when unknown.
+ * Average price of an item over 24 hours, for text rendered on the server. All
+ * item pages share one cached response, so building them does not run into the
+ * API's rate limit. Null when unknown.
  */
 export const fetchCachedAveragePrice = async (
   itemId: number
-): Promise<number | null> => {
+): Promise<DatedPrice | null> => {
   try {
     const response = await fetch(`${PRICES_URL}/latest?includeAveragePrice=true`, {
-      next: { revalidate: HOUR_IN_SECONDS },
+      // A shorter time here would also rebuild every item page that often
+      next: { revalidate: DAY_IN_SECONDS },
       signal: AbortSignal.timeout(MARKET_TIMEOUT),
     });
     if (!response.ok) return null;
     const prices: LatestPricesResponse = await response.json();
-    return prices.find((entry) => entry.itemId === itemId)?.dailyAveragePrice || null;
+    const price = prices.find((entry) => entry.itemId === itemId)?.dailyAveragePrice;
+    const date = response.headers.get("date");
+    return price && date ? { price, date: new Date(date) } : null;
   } catch {
     // The page is still useful without this sentence
     return null;

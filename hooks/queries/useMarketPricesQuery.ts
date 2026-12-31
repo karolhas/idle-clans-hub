@@ -41,7 +41,7 @@ interface UseMarketPricesQueryResult {
 export function useLatestPricesQuery(enabled = true) {
     return useQuery<LatestPriceEntry[], Error>({
         queryKey: ["market", "prices"],
-        queryFn: () => fetchLatestMarketPrices(true),
+        queryFn: fetchLatestMarketPrices,
         staleTime: PRICES_STALE_TIME,
         enabled,
     });

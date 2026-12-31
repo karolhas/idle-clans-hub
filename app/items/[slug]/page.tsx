@@ -50,18 +50,20 @@ function getSummary({ name, value, notSellable, ritualPower }: GameItem): string
     : shop;
 }
 
-export default async function ItemPage({ params }: Props) {
-  const { slug } = await params;
-  const item = getItemBySlug(slug);
-  if (!item) notFound();
-
-  const averagePrice = await fetchCachedAveragePrice(item.id);
-  const today = new Date().toLocaleDateString("en-GB", {
+const formatDay = (date: Date): string =>
+  date.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   });
+
+export default async function ItemPage({ params }: Props) {
+  const { slug } = await params;
+  const item = getItemBySlug(slug);
+  if (!item) notFound();
+
+  const average = await fetchCachedAveragePrice(item.id);
 
   return (
     <main className="min-h-screen bg-[#031111] py-12">
@@ -84,8 +86,8 @@ export default async function ItemPage({ params }: Props) {
             </h1>
             <p className="mt-2 text-gray-400 max-w-3xl">
               {getSummary(item)}
-              {averagePrice !== null &&
-                ` On ${today}, its average market price was ${formatGoldPrice(averagePrice)} gold.`}
+              {average &&
+                ` On ${formatDay(average.date)}, its average market price was ${formatGoldPrice(average.price)} gold.`}
             </p>
           </div>
         </header>
