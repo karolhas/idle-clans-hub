@@ -12,6 +12,7 @@ import {
   FaSortUp,
 } from "react-icons/fa";
 import { Tooltip } from "react-tooltip";
+import ItemLink from "@/components/items/ItemLink";
 
 const SEARCH_FIELDS: "name"[] = ["name"];
 
@@ -187,7 +188,7 @@ export default function MarketTable<T extends { itemId: number; name: string }>(
                 className="hover:bg-white/5 transition-colors group"
               >
                 <td className="px-4 py-3 text-sm text-emerald-100 font-medium">
-                  {item.name}
+                  <ItemLink itemId={item.itemId}>{item.name}</ItemLink>
                 </td>
                 {columns.map(({ key, className, render }) => (
                   <td

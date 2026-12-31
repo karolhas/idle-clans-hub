@@ -28,6 +28,7 @@ Find the best deals and opportunities in the game.
 - **Profit Finder**: Identifies items you can buy from players and sell to the game for immediate profit.
 - **Market History**: Highlights underpriced items based on historical data.
 - **Ritual Power**: Compares the gold cost of ritual power for items you can buy or already own.
+- **Item Pages**: Price history, current offers and recipes of every tradeable item.
 
 ![Market](public/docs/market_page.png)
 
@@ -101,13 +102,13 @@ yarn dev
 
 ### Updating game data
 
-After a game update, refresh item names, values, bonuses and equipment icons:
+After a game update, refresh item names, values, bonuses, recipes and icons:
 
 ```bash
 npm run update-game-data
 ```
 
-The script reads the Idle Clans API, saves `utils/gamedata/items.json` and lists what changed.
+The script reads the Idle Clans API, saves the JSON files in `utils/gamedata` and lists what changed.
 
 ## 💎 Future Enhancements
 
