@@ -125,9 +125,10 @@ describe("wiki", () => {
     try {
       expect(await findWikiPage("Iron bar")).toBe(page);
       expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(await findWikiPage("Irn bar", { fromBrowser: true })).toBe(page);
-      expect(fetchMock.mock.calls[0][0]).not.toContain("origin=");
-      expect(fetchMock.mock.calls[1][0]).toContain("origin=");
+      expect(await findWikiPage("Irn bar")).toBe(page);
+      expect(fetchMock).toHaveBeenCalledTimes(4);
+      // Without it the browser is not allowed to read the answer
+      expect(fetchMock.mock.calls[0][0]).toContain("origin=*");
     } finally {
       global.fetch = originalFetch;
     }

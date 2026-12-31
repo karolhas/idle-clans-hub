@@ -25,14 +25,9 @@ export const getAlternativeName = (page: string): string | null => {
   return respelled === pageName ? null : respelled;
 };
 
-const queryWiki = async (
-  params: Record<string, string>,
-  fromBrowser: boolean,
-) => {
-  const query = new URLSearchParams({ ...params, format: "json" });
+const queryWiki = async (params: Record<string, string>) => {
   // MediaWiki only sends CORS headers when the origin parameter is present
-  if (fromBrowser) query.set("origin", "*");
-
+  const query = new URLSearchParams({ ...params, format: "json", origin: "*" });
   const response = await fetch(`${WIKI_API_URL}?${query}`);
   if (!response.ok) {
     throw new Error(`Wiki request failed: ${response.status}`);
@@ -41,25 +36,25 @@ const queryWiki = async (
 };
 
 /** Finds a wiki page by name; returns null when the wiki has no such page. */
-export const findWikiPage = async (
-  page: string,
-  { fromBrowser = false } = {},
-): Promise<WikiPage | null> => {
+export const findWikiPage = async (page: string): Promise<WikiPage | null> => {
   const parsePage = async (name: string): Promise<WikiPage | null> => {
-    const data = await queryWiki(
-      { action: "parse", page: name, prop: "text", redirects: "true" },
-      fromBrowser,
-    );
+    const data = await queryWiki({
+      action: "parse",
+      page: name,
+      prop: "text",
+      redirects: "true",
+    });
     return data.parse ? data : null;
   };
 
   const exactMatch = await parsePage(getAlternativeName(page) ?? page);
   if (exactMatch) return exactMatch;
 
-  const search = await queryWiki(
-    { action: "query", list: "search", srsearch: page.replace(/_/g, " ") },
-    fromBrowser,
-  );
+  const search = await queryWiki({
+    action: "query",
+    list: "search",
+    srsearch: page.replace(/_/g, " "),
+  });
   const match = search.query?.search?.[0]?.title;
   return match ? parsePage(match) : null;
 };
