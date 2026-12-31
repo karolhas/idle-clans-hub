@@ -104,7 +104,6 @@ export default function GearPicker({ loadout, worn, onChange }: GearPickerProps)
               width={40}
               height={40}
               className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
-              unoptimized
             />
           ) : (
             !disabled && (

@@ -1,17 +1,21 @@
 import type { NextConfig } from 'next';
 
+const ICON_CACHE = 'public, max-age=604800, stale-while-revalidate=2592000';
+
 const nextConfig: NextConfig = {
     output: 'standalone',
     images: {
-        unoptimized: process.env.NODE_ENV === 'development',
-        dangerouslyAllowSVG: true,
-        contentDispositionType: 'attachment',
-        remotePatterns: [
+        // Icons are already small, see scripts/shrink-icons.mjs
+        unoptimized: true,
+    },
+    async headers() {
+        return [
             {
-                protocol: 'https',
-                hostname: 'idleclansfinder.vercel.app',
+                // By default browsers ask about every icon again on each visit
+                source: '/:dir(gameimages|pvmstats|roles|skills|titles|upgrades)/:file*',
+                headers: [{ key: 'Cache-Control', value: ICON_CACHE }],
             },
-        ],
+        ];
     },
     async redirects() {
         return [

@@ -2,6 +2,7 @@
 // enemies.json in utils/gamedata from the Idle Clans API and downloads icons that
 // equippable and tradeable items are missing. Run: npm run update-game-data
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { shrinkIcon } from "./shrink-icons.mjs";
 
 const API_URL = "https://query.idleclans.com/api";
 const WIKI_API_URL = "https://idleclans.wiki/w/api.php";
@@ -470,7 +471,10 @@ const downloadIcons = async (keys) => {
   await Promise.all(
     available.map(async (key) => {
       const icon = await fetchOk(urls.get(key)).then((r) => r.arrayBuffer());
-      writeFileSync(new URL(`${key}.png`, ICONS_DIR), Buffer.from(icon));
+      writeFileSync(
+        new URL(`${key}.png`, ICONS_DIR),
+        await shrinkIcon(Buffer.from(icon)),
+      );
       console.log(`Icon added: ${key}.png`);
     }),
   );

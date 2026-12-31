@@ -112,6 +112,12 @@ npm run update-game-data
 
 The script reads the Idle Clans API, saves the JSON files in `utils/gamedata` and lists what changed.
 
+Icons are sent to the browser as they are. After adding some by hand, shrink them to the size the site needs:
+
+```bash
+npm run shrink-icons
+```
+
 ## 💎 Future Enhancements
 
 - 📈 **Ranking with filters** - Top 200 players leaderboard.

@@ -27,6 +27,7 @@
     "start": "next start",
     "lint": "eslint .",
     "update-game-data": "node scripts/update-game-data.mjs",
+    "shrink-icons": "node scripts/shrink-icons.mjs",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"
@@ -59,6 +60,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "postcss": "^8.5.35",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.19",
     "ts-jest": "^29.4.16",
     "ts-node": "^10.9.2",

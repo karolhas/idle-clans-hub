@@ -42,7 +42,6 @@ export function EnemyIcon({ enemy, size }: { enemy: Enemy; size: number }) {
       height={size}
       className="object-contain shrink-0"
       style={{ width: size, height: size }}
-      unoptimized
     />
   );
 }
