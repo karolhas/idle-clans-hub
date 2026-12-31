@@ -21,6 +21,7 @@ import {
   getCombatUpgrades,
   getFullEnchantments,
   getLevelsFromPlayer,
+  getGear,
   getLoadoutFromPlayer,
 } from "@/utils/calculator/combatCalculator";
 import { formatGold, formatNumber } from "@/utils/calculator/format";
@@ -214,8 +215,9 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     error: pricesError,
   } = useLatestPricesQuery(usesMarket);
 
+  const worn = useMemo(() => getLoadoutFromPlayer(player), [player]);
   const setup: CombatSetup = useMemo(() => {
-    const loadout = customLoadout ?? getLoadoutFromPlayer(player);
+    const loadout = customLoadout ?? worn;
     const enchantments = {
       profile: player?.enchantmentBoosts ?? {},
       none: {},
@@ -238,6 +240,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     };
   }, [
     player,
+    worn,
     clan,
     customLoadout,
     customLevels,
@@ -286,7 +289,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
       }
     >
       <div>
-        {setup.loadout.rightHand === undefined && (
+        {!getGear(setup.loadout.rightHand) && (
           <p className="mb-4 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-sm">
             {player
               ? `${player.username} is not wearing a weapon right now. Pick the one used for fighting.`
@@ -296,7 +299,11 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
         <p className="mb-4 text-sm text-gray-400">
           Click a slot to change the item.
         </p>
-        <GearPicker loadout={setup.loadout} onChange={setLoadout} />
+        <GearPicker
+          loadout={setup.loadout}
+          worn={worn}
+          onChange={setLoadout}
+        />
 
         <fieldset className={SECTION}>
           <legend className="sr-only">Levels</legend>

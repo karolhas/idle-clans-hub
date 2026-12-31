@@ -84,7 +84,8 @@ type DamageType = "melee" | "archery" | "magic";
 const getDamageType = (style: AttackStyle | undefined): DamageType =>
   style === "archery" || style === "magic" ? style : "melee";
 
-const getGear = (id: number | undefined) =>
+/** Undefined for items that do nothing in a fight, such as skilling gear. */
+export const getGear = (id: number | undefined) =>
   id === undefined ? undefined : gearById.get(id);
 
 const addPercent = (value: number, percent: number) =>
@@ -98,14 +99,16 @@ const addPercentRounded = (value: number, percent: number) =>
 
 const ENCHANTED_SUFFIX = "_enchanted";
 
-/** The gear a player wears, without skilling items that do nothing in a fight. */
+/** Everything a player wears, also skilling items that do nothing in a fight. */
 export function getLoadoutFromPlayer(player: Player | undefined): Loadout {
   return Object.fromEntries(
-    Object.values(player?.equipment ?? {}).flatMap((id) => {
-      const key = getItem(id)?.key;
+    Object.entries(player?.equipment ?? {}).flatMap(([slot, id]) => {
+      const item = getItem(id);
+      // Empty slots are -1, or 0, which is also the id of a log
+      if (!item?.id) return [];
       // Enchantments come separately, so the plain version is enough
-      const gear = getGear(itemIdsByKey.get(key?.replace(ENCHANTED_SUFFIX, "") ?? ""));
-      return gear ? [[gear.slot, gear.id]] : [];
+      const plainKey = item.key.replace(ENCHANTED_SUFFIX, "");
+      return [[slot, itemIdsByKey.get(plainKey) ?? item.id]];
     })
   );
 }

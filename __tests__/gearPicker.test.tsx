@@ -2,6 +2,7 @@ import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import GearPicker from "@/components/calculator/GearPicker";
 import type { Loadout } from "@/types/combat.types";
+import { getItem } from "@/utils/gamedata/items";
 
 beforeAll(() => {
   window.matchMedia = jest.fn().mockReturnValue({ matches: true });
@@ -13,9 +14,9 @@ beforeAll(() => {
   };
 });
 
-function Picker() {
-  const [loadout, setLoadout] = useState<Loadout>({});
-  return <GearPicker loadout={loadout} onChange={setLoadout} />;
+function Picker({ worn = {} }: { worn?: Loadout }) {
+  const [loadout, setLoadout] = useState<Loadout>(worn);
+  return <GearPicker loadout={loadout} worn={worn} onChange={setLoadout} />;
 }
 
 const slot = (name: string) => screen.getByRole("button", { name });
@@ -67,6 +68,16 @@ describe("GearPicker", () => {
     });
     fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
     expect(slot("Right Hand: Otherworldly Bow")).toBeInTheDocument();
+  });
+
+  it("offers a worn skilling item again after it was swapped", () => {
+    render(<Picker worn={{ head: 676 }} />);
+    const hat = getItem(676)!.name;
+    fireEvent.click(slot(`Helmet: ${hat}`));
+    fireEvent.click(screen.getByRole("option", { name: "Citadel Helmet" }));
+    fireEvent.click(slot("Helmet: Citadel Helmet"));
+    fireEvent.click(screen.getByRole("option", { name: hat }));
+    expect(slot(`Helmet: ${hat}`)).toBeInTheDocument();
   });
 
   it("says when nothing matches, and closes on Escape", () => {

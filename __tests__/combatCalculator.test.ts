@@ -179,7 +179,7 @@ describe("getCombatResult", () => {
 });
 
 describe("reading a profile", () => {
-  it("replaces enchanted jewellery and leaves out skilling items", () => {
+  it("replaces enchanted jewellery and leaves out empty slots", () => {
     const player = {
       equipment: {
         amulet: itemId("diamond_amulet_enchanted"),
@@ -192,6 +192,18 @@ describe("reading a profile", () => {
       amulet: itemId("diamond_amulet"),
       cape: itemId("completionist_cape_tier_4"),
     });
+  });
+
+  it("keeps worn skilling items, which change nothing in a fight", () => {
+    const player = {
+      equipment: { head: 676, gloves: 997 },
+    } as unknown as Player;
+    const loadout = getLoadoutFromPlayer(player);
+    expect(loadout).toEqual({ head: 676, gloves: 997 });
+
+    const fight = (worn: Loadout) =>
+      getCombatResult(setup({ loadout: worn }), ENEMIES[0], getGamePrice);
+    expect(fight(loadout)).toEqual(fight({}));
   });
 
   it("reads player and clan upgrades", () => {

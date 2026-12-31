@@ -40,16 +40,27 @@ const OPTIONS_BY_SLOT = new Map<string, ItemOption[]>(
       ),
   ])
 );
+/** Adds the worn item when it is not combat gear, so it can be picked again. */
+function getOptions(slot: string, wornId: number | undefined): ItemOption[] {
+  const options = OPTIONS_BY_SLOT.get(slot) ?? [];
+  const item = getItem(wornId);
+  if (!item || options.some(({ id }) => id === item.id)) return options;
+  const group = slot === "rightHand" ? "Worn now" : undefined;
+  return [{ id: item.id, name: item.name, group }, ...options];
+}
+
 const TWO_HANDED = new Set(
   COMBAT_GEAR.filter(({ twoHanded }) => twoHanded).map(({ id }) => id)
 );
 
 interface GearPickerProps {
   loadout: Loadout;
+  /** What the loaded player wears, which may be skilling items. */
+  worn: Loadout;
   onChange: (loadout: Loadout) => void;
 }
 
-export default function GearPicker({ loadout, onChange }: GearPickerProps) {
+export default function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
   const isTwoHanded = TWO_HANDED.has(loadout.rightHand ?? -1);
 
   const [open, setOpen] = useState<{ slot: string; anchor: HTMLElement }>();
@@ -124,7 +135,7 @@ export default function GearPicker({ loadout, onChange }: GearPickerProps) {
           key={open.slot}
           label={equipmentNames[open.slot]}
           anchor={open.anchor}
-          options={OPTIONS_BY_SLOT.get(open.slot) ?? []}
+          options={getOptions(open.slot, worn[open.slot as GearSlot])}
           selectedId={loadout[open.slot as GearSlot]}
           collapsedGroups={collapsedGroups}
           onToggleGroup={(group) =>
