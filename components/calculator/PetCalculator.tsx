@@ -21,11 +21,10 @@ import { ALL_SKILLS } from "@/utils/calculator/playerState";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
 import { MAX_LEVEL } from "@/utils/common/constants/xpTable";
 import { getAllItems } from "@/utils/gamedata/items";
+import { CalculatorCard, CardTitle } from "./CalculatorPanel";
 import PetResults from "./PetResults";
 import PetTasksTable, { type PetTaskRow } from "./PetTasksTable";
 
-const CARD =
-  "bg-black/60 p-4 sm:p-6 rounded-2xl border-2 border-white/10 backdrop-blur-md shadow-xl";
 const INPUT =
   "w-full px-3 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all";
 const LABEL = "block text-sm font-medium text-gray-400 mb-2";
@@ -182,10 +181,8 @@ export default function PetCalculator({
         ))}
       </div>
 
-      <div className={CARD}>
-        <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 mb-6">
-          {getPetName(skill)}
-        </h2>
+      <CalculatorCard>
+        <CardTitle className="mb-6">{getPetName(skill)}</CardTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div>
             <label htmlFor="petXp" className={LABEL}>
@@ -322,24 +319,24 @@ export default function PetCalculator({
             )}
           </div>
         </fieldset>
-      </div>
+      </CalculatorCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
-        <div className={`${CARD} lg:col-span-3 min-w-0`}>
+        <CalculatorCard className="lg:col-span-3 min-w-0">
           <PetTasksTable
             rows={rows}
             selectedKey={selected.task.key}
             onSelect={setSelectedKey}
             usesMarket={usesMarket}
           />
-        </div>
-        <div className={`${CARD} lg:col-span-2 min-w-0`}>
+        </CalculatorCard>
+        <CalculatorCard className="lg:col-span-2 min-w-0">
           <PetResults
             row={selected}
             plan={getPetPlan(selected.task, goal, currentXp, setup)}
             currentXp={currentXp}
           />
-        </div>
+        </CalculatorCard>
       </div>
     </div>
   );

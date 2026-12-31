@@ -3,6 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import CalculatorHeader from "@/components/calculator/CalculatorHeader";
+import CalculatorPanel, {
+  getClanLabel,
+} from "@/components/calculator/CalculatorPanel";
 import PetCalculator from "@/components/calculator/PetCalculator";
 import { usePetLeaderboardQuery } from "@/hooks/queries/useLeaderboardProfileQuery";
 import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
@@ -77,12 +80,21 @@ export default function PetCalculatorPage() {
           </p>
         </div>
 
-        {/* The key drops values typed for the previous player */}
-        <PetCalculator
-          key={player?.username ?? ""}
-          player={player}
-          petExperiences={petExperiences}
-        />
+        <CalculatorPanel
+          title={player ? `${player.username}'s Pets` : "Pets"}
+          subtitle={
+            player
+              ? getClanLabel(player)
+              : "Load your profile or enter the pet XP below"
+          }
+        >
+          {/* The key drops values typed for the previous player */}
+          <PetCalculator
+            key={player?.username ?? ""}
+            player={player}
+            petExperiences={petExperiences}
+          />
+        </CalculatorPanel>
       </div>
     </main>
   );
