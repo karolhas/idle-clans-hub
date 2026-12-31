@@ -311,3 +311,9 @@ export function keepBestPerSkill(sorted: MoneyMaker[]): MoneyMaker[] {
     return true;
   });
 }
+
+/** False for tasks that sound good but are hard to live from. */
+export const isWorthDoing = (
+  { hardToTrade, needsMaterials }: MoneyMaker,
+  usesMarket: boolean
+): boolean => (usesMarket ? !hardToTrade : !needsMaterials);

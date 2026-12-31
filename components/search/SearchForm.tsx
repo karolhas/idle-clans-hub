@@ -1,74 +1,71 @@
-import { FaSearch, FaTimes } from "react-icons/fa";
-import { FormEvent } from "react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useId, useState, type FormEvent } from "react";
+import { TbSearch } from "react-icons/tb";
+import Segmented from "@/components/ui/Segmented";
+import { getSearchPath, type SearchTab } from "@/utils/search/searchPath";
+
+const TABS: { value: SearchTab; label: string }[] = [
+  { value: "player", label: "Player" },
+  { value: "clan", label: "Clan" },
+];
 
 interface SearchFormProps {
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
-  onSearch: (query: string) => void;
-  placeholder: string;
-  isLoading: boolean;
+  initialTab?: SearchTab;
+  onTabChange?: (tab: SearchTab) => void;
 }
 
+/** Opens the profile of a player or a clan by its exact name. */
 export default function SearchForm({
-  searchQuery,
-  setSearchQuery,
-  onSearch,
-  placeholder,
-  isLoading,
+  initialTab = "player",
+  onTabChange,
 }: SearchFormProps) {
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      onSearch(searchQuery.trim());
-    }
+  const router = useRouter();
+  const inputId = useId();
+  const [tab, setTab] = useState(initialTab);
+  const [query, setQuery] = useState("");
+  const fieldName = tab === "player" ? "Player name" : "Clan name";
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const name = query.trim();
+    if (name) router.push(getSearchPath(tab, name));
   };
 
   return (
-    <div className="relative group">
-      {/* Glow effect */}
-      <div className="absolute -inset-1 bg-emerald-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-      <form onSubmit={handleSubmit} className="relative">
-        <div className="relative">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={placeholder}
-            className="w-full pl-12 pr-32 py-3 bg-[#0a1f1f]/80 border-2 border-white/10 rounded-xl text-base text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all duration-300 backdrop-blur-xl shadow-inner"
-            disabled={isLoading}
-          />
-          <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 group-focus-within:text-emerald-400 transition-colors duration-300">
-            <FaSearch className="w-5 h-5" />
-          </div>
-
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-28 top-1/2 transform -translate-y-1/2 p-2 text-gray-500 hover:text-red-400 transition-colors"
-            >
-              <FaTimes />
-            </button>
-          )}
-
-          <button
-            type="submit"
-            disabled={isLoading || !searchQuery.trim()}
-            className={`absolute right-2 top-1/2 transform -translate-y-1/2 px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 ${
-              isLoading || !searchQuery.trim()
-                ? "bg-white/5 text-gray-500 cursor-not-allowed"
-                : "bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/20 hover:scale-105"
-            }`}
-          >
-            {isLoading ? (
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : (
-              "Search"
-            )}
-          </button>
-        </div>
-      </form>
-    </div>
+    <form onSubmit={handleSubmit} className="ic-toolbar">
+      <Segmented
+        label="What to search for"
+        options={TABS}
+        value={tab}
+        onChange={(next) => {
+          setTab(next);
+          onTabChange?.(next);
+        }}
+      />
+      <label htmlFor={inputId} className="ic-vh">
+        {fieldName}
+      </label>
+      <div className="ic-search max-w-[420px] flex-[1_1_240px]">
+        <TbSearch size={20} />
+        <input
+          id={inputId}
+          type="text"
+          autoComplete="off"
+          placeholder={fieldName}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="ic-input"
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={!query.trim()}
+        className="ic-btn ic-btn-primary"
+      >
+        Search
+      </button>
+    </form>
   );
 }

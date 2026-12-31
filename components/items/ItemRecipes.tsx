@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
+import Panel from "@/components/ui/Panel";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
 import { createMarketPrice } from "@/utils/calculator/petCalculator";
 import { formatTime } from "@/utils/calculator/format";
+import { capitalize } from "@/utils/format";
 import { getItem } from "@/utils/gamedata/items";
 import {
   getRecipesMaking,
@@ -13,11 +15,8 @@ import {
 import { formatGoldPrice } from "@/utils/items/priceChart";
 import ItemIcon from "./ItemIcon";
 import ItemLink from "./ItemLink";
-import Panel from "./Panel";
 
 type GetPrice = ((itemId: number) => number) | null;
-
-const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 const formatLevels = (recipe: Recipe): string =>
   Object.entries(recipe.levels)
@@ -54,7 +53,7 @@ export default function ItemRecipes({
       )}
       {using.length > 0 && (
         <Panel title={`What ${name} is used for`}>
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <ul className="ic-itemgrid">
             {using.map((recipe) => (
               <UsedIn
                 key={`${recipe.skill}-${recipe.name}`}
@@ -84,44 +83,48 @@ function HowToMake({ recipe, getPrice }: { recipe: Recipe; getPrice: GetPrice })
 
   return (
     <div>
-      <p className="text-sm text-gray-300">{facts.join(" · ")}</p>
+      <p className="ic-soft">{facts.join(" · ")}</p>
       {costs.length > 0 && (
         <>
-          <table className="mt-3 w-full text-sm">
+          <table className="ic-table ic-flush ic-dense mt-2">
             <thead>
-              <tr className="text-xs text-gray-400">
-                <th className="pb-2 text-left font-medium">Material</th>
-                <th className="pb-2 text-right font-medium">Amount</th>
-                <th className="pb-2 text-right font-medium">Cost</th>
+              <tr>
+                <th scope="col">Material</th>
+                <th scope="col" className="r">
+                  Amount
+                </th>
+                <th scope="col" className="r">
+                  Cost
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody>
               {costs.map(([id, used]) => (
                 <tr key={id}>
-                  <td className="py-2 text-white">
+                  <td>
                     <ItemName itemId={id} />
                   </td>
-                  <td className="py-2 text-right text-gray-300">
+                  <td className="r ic-soft">
                     {formatGoldPrice(used)}
                   </td>
-                  <td className="py-2 text-right text-gray-300">
+                  <td className="r ic-soft">
                     <Cost value={getPrice && getPrice(id) * used} />
                   </td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t border-white/10 font-semibold text-white">
-                <td className="pt-2" colSpan={2}>
+              <tr className="ic-strong">
+                <td colSpan={2}>
                   {amount > 1 ? "Materials for each item made" : "All materials"}
                 </td>
-                <td className="pt-2 text-right">
+                <td className="r">
                   <Cost value={total === null ? null : total / amount} />
                 </td>
               </tr>
             </tfoot>
           </table>
-          <p className="mt-3 text-xs text-gray-500">
+          <p className="ic-small ic-muted mt-3 max-w-[80ch]">
             Costs use the average market price of the last 24 hours. Items nobody
             sold today use the highest buy offer or the game&apos;s price. Times
             and XP are without boosts.
@@ -151,11 +154,11 @@ function ItemName({ itemId }: { itemId: number }) {
 function UsedIn({ recipe, itemId }: { recipe: Recipe; itemId: number }) {
   const amount = recipe.costs.find(([id]) => id === itemId)?.[1] ?? 0;
   return (
-    <li className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm">
-      <div className="text-white font-medium">
+    <li className="rounded-md bg-surface-sunken px-4 py-3">
+      <div className="ic-strong">
         {recipe.product ? <ItemName itemId={recipe.product[0]} /> : recipe.name}
       </div>
-      <div className="mt-1 text-xs text-gray-400">
+      <div className="ic-small ic-muted mt-1">
         Uses {formatGoldPrice(amount)} · {formatLevels(recipe)}
       </div>
     </li>

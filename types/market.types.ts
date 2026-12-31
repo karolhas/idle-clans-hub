@@ -45,7 +45,8 @@ export interface UnderpricedRow {
   name: string;
   averagePrice1d: number;
   currentPrice: number;
-  priceRatio: number;
+  /** How much below the average, in %. */
+  discount: number;
   priceDiff: number;
   volume?: number | null;
 }

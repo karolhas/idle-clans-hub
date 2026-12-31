@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
-import { calculateBossStats } from "@/utils/bosses/calculations/bossStatsCalculator";
 import { getClanUpgrades } from "@/utils/clan/clanUpgrades";
+import { getBossStats } from "@/utils/player/playerStats";
 import {
   formatProfileDate,
   formatRole,
@@ -40,10 +40,9 @@ describe("profile details", () => {
 describe("arcane tower", () => {
   it("is a floor, not boss kills", () => {
     const stats = { Zeus: 10, ArcaneTowerHighestFloor: 50 } as PvmStats;
-    const result = calculateBossStats(stats);
-    expect(result.bossTotal).toBe(10);
-    expect(result.categorizedBosses.bosses).toEqual({ Zeus: 10 });
-    expect(result.arcaneTowerFloor).toBe(50);
+    expect(getBossStats(stats, null).map(({ id, kills }) => [id, kills])).toEqual([
+      ["Zeus", 10],
+    ]);
   });
 });
 

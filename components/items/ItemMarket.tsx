@@ -1,9 +1,10 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
+import Panel from "@/components/ui/Panel";
 import { useItemOffersQuery } from "@/hooks/queries/useItemMarketQuery";
 import type { PriceLevel } from "@/types/itemMarket.types";
 import { formatGoldPrice } from "@/utils/items/priceChart";
-import Panel from "./Panel";
 import PriceHistory from "./PriceHistory";
 
 /** Live prices of one item. */
@@ -25,18 +26,10 @@ export default function ItemMarket({
   ];
 
   return (
-    <div className="space-y-6">
-      {error && (
-        <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-6 py-4 rounded-xl">
-          {error.message}
-        </div>
-      )}
+    <>
+      {error && <EmptyState title={error.message} isError />}
 
-      <dl
-        className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 ${
-          isPending ? "animate-pulse" : ""
-        }`}
-      >
+      <dl className={`ic-pricegrid ${isPending ? "animate-pulse" : ""}`}>
         {tiles.map(({ label, value }) => (
           // Averages are 0 when nothing was sold
           <Tile key={label} label={label} value={value || undefined} />
@@ -46,7 +39,7 @@ export default function ItemMarket({
 
       <PriceHistory itemId={itemId} name={name} />
 
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="ic-two">
         <Offers
           title="Sell offers"
           empty="Nobody is selling this item right now."
@@ -60,15 +53,15 @@ export default function ItemMarket({
           isPending={isPending}
         />
       </div>
-    </div>
+    </>
   );
 }
 
 function Tile({ label, value }: { label: string; value?: number }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-      <dt className="text-xs text-gray-400">{label}</dt>
-      <dd className="mt-1 text-lg font-semibold text-white">
+    <div>
+      <dt className="ic-small ic-muted">{label}</dt>
+      <dd className="ic-figure-sm mt-1">
         {value === undefined ? "—" : formatGoldPrice(value)}
       </dd>
     </div>
@@ -83,33 +76,33 @@ interface OffersProps {
 }
 
 function Offers({ title, empty, offers, isPending }: OffersProps) {
+  const getMessage = () => {
+    if (offers) return empty;
+    return isPending ? "Loading offers" : "No data.";
+  };
   return (
     <Panel title={title}>
       {offers && offers.length > 0 ? (
-        <table className="w-full text-sm">
+        <table className="ic-table ic-flush ic-dense">
           <thead>
-            <tr className="text-xs text-gray-400">
-              <th className="pb-2 text-left font-medium">Price</th>
-              <th className="pb-2 text-right font-medium">Items</th>
+            <tr>
+              <th scope="col">Price</th>
+              <th scope="col" className="r">
+                Items
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody>
             {offers.map(({ price, volume }) => (
               <tr key={price}>
-                <td className="py-1.5 text-white font-medium">
-                  {formatGoldPrice(price)}
-                </td>
-                <td className="py-1.5 text-right text-gray-300">
-                  {formatGoldPrice(volume)}
-                </td>
+                <td className="ic-strong ic-num">{formatGoldPrice(price)}</td>
+                <td className="r ic-soft">{formatGoldPrice(volume)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : (
-        <p className="text-sm text-gray-400">
-          {offers ? empty : isPending ? "Loading offers..." : "No data."}
-        </p>
+        <p className="ic-soft">{getMessage()}</p>
       )}
     </Panel>
   );

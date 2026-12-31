@@ -35,7 +35,7 @@ const AUTOSTART_STEPS: Partial<Record<InstallPlatform, React.ReactNode>> = {
   chrome: (
     <>
       <li>
-        Go to <code className="text-white">chrome://apps</code>.
+        Go to <code className="text-ink">chrome://apps</code>.
       </li>
       <li>
         Right-click Idle Clans Hub and select <strong>Launch at startup</strong>.
@@ -45,7 +45,7 @@ const AUTOSTART_STEPS: Partial<Record<InstallPlatform, React.ReactNode>> = {
   edge: (
     <>
       <li>
-        Go to <code className="text-white">edge://apps</code>.
+        Go to <code className="text-ink">edge://apps</code>.
       </li>
       <li>
         Select <strong>Details</strong> on Idle Clans Hub and turn on{" "}
@@ -74,7 +74,7 @@ export function AutostartSteps({ platform }: { platform: InstallPlatform }) {
 
   return (
     <>
-      <h3 className="mb-2 mt-5 font-semibold text-white">
+      <h3 className="ic-h3 mb-2 mt-5 text-ink">
         Open it when your computer starts
       </h3>
       <p className="mb-3 text-sm">

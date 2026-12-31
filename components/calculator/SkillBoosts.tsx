@@ -1,548 +1,208 @@
 "use client";
 
-import { BsInfoCircleFill } from "react-icons/bs";
-import { Tooltip } from "react-tooltip";
-import "react-tooltip/dist/react-tooltip.css";
-import { useCalculator } from "./CalculatorContext";
+import type { ReactNode } from "react";
+import Panel from "@/components/ui/Panel";
+import Select, { type SelectOption } from "@/components/ui/Select";
+import Toggle from "@/components/ui/Toggle";
+import type { ScrollTier, SkillBoosts, SkillType } from "@/types/calculator.types";
 import {
   BOOST_OPTIONS,
+  GATHERING_SKILLS,
+  GUARDIANS_TOOLS,
+  MAX_OUTFIT_PIECES,
   OUTFIT_PIECES,
-  TOOLS_BY_SKILL,
+  SKILLS_WITHOUT_CONSUMABLE,
+  SKILLS_WITHOUT_SALES,
   T1_SCROLLS,
   T2_SCROLLS,
   T3_SCROLLS,
-  MAX_OUTFIT_PIECES,
-  GATHERING_SKILLS,
-  GUARDIANS_TOOLS,
-  SKILLS_WITHOUT_CONSUMABLE,
-  SKILLS_WITHOUT_SALES,
+  TOOLS_BY_SKILL,
 } from "@/utils/gamedata/calculator-constants";
+import { toBoostOptions } from "./boostOptions";
+import { useCalculator } from "./CalculatorContext";
 
-export default function SkillBoosts() {
-  const { state, setSkillBoost } = useCalculator();
-  const { currentSkill, skillBoosts } = state;
-  const currentBoosts = skillBoosts[currentSkill];
-  const tools = TOOLS_BY_SKILL[currentSkill] || [];
+/** A skill holds this many scrolls, of any tier. */
+const MAX_SCROLLS = 4;
 
-  // Filter out Clan House, Personal House, and Scrolls as they need special handling
-  const filteredBoostOptions = BOOST_OPTIONS.filter(
-    (option) =>
-      option.name !== "clanHouse" &&
-      option.name !== "personalHouse" &&
-      option.name !== "t1Scrolls" &&
-      option.name !== "t2Scrolls" &&
-      option.name !== "t3Scrolls" &&
-      !(
-        option.name === "consumable" &&
-        SKILLS_WITHOUT_CONSUMABLE.includes(currentSkill)
-      )
-  );
-  const isEnchanting = currentSkill === "enchanting";
-  const guardiansTool = GUARDIANS_TOOLS[currentSkill];
+type ScrollKey = "t1Scrolls" | "t2Scrolls" | "t3Scrolls";
 
-  // Double loot gloves exist for every skill here except Enchanting and Agility
-  const gloveOptions = [
-    { value: "none", name: "None" },
-    ...(currentSkill === "agility"
-      ? [
-          {
-            value: "treasureHunter",
-            name: "Treasure Hunter Gloves (+50% chest chance)",
-          },
-        ]
-      : [{ value: "skilling", name: "Skilling Gloves (5% double loot)" }]),
-    { value: "agility", name: "Agility Gloves (boss keys instead of chests)" },
+const SCROLL_TIERS: { key: ScrollKey; label: string; tiers: ScrollTier[] }[] = [
+  { key: "t1Scrolls", label: "T1 scrolls", tiers: T1_SCROLLS },
+  { key: "t2Scrolls", label: "T2 scrolls", tiers: T2_SCROLLS },
+  { key: "t3Scrolls", label: "T3 scrolls", tiers: T3_SCROLLS },
+];
+
+const SCROLL_NOTE = `Up to ${MAX_SCROLLS} scrolls together`;
+
+type SelectBoost = "skillCape" | "consumable";
+
+const SELECT_BOOSTS: { key: SelectBoost; label: string }[] = [
+  { key: "skillCape", label: "Skill cape" },
+  { key: "consumable", label: "Consumable" },
+];
+
+// Double loot gloves exist for every skill here except Enchanting and Agility
+const getGloveOptions = (
+  skill: SkillType
+): SelectOption<SkillBoosts["gloves"]>[] => [
+  { value: "none", label: "None" },
+  skill === "agility"
+    ? {
+        value: "treasureHunter",
+        label: "Treasure Hunter Gloves (+50% chest chance)",
+      }
+    : { value: "skilling", label: "Skilling Gloves (5% double loot)" },
+  { value: "agility", label: "Agility Gloves (boss keys instead of chests)" },
+];
+
+type ToggleBoost =
+  | "xpBoost"
+  | "negotiationPotion"
+  | "trickeryPotion"
+  | "knowledgePotion"
+  | "guardiansTool"
+  | "forgeryPotion";
+
+interface ToggleOption {
+  key: ToggleBoost;
+  label: string;
+  note: ReactNode;
+}
+
+const getToggles = (skill: SkillType): ToggleOption[] => {
+  const guardiansTool = GUARDIANS_TOOLS[skill];
+  const options: (ToggleOption | false | undefined)[] = [
+    {
+      key: "xpBoost",
+      label: "Daily XP boost, +30%",
+      note: "Counted for 8 of every 24 hours: four boosts of 2 hours, each with a 2 hour break. Instant tasks get it in full.",
+    },
+    !SKILLS_WITHOUT_SALES.includes(skill) && {
+      key: "negotiationPotion",
+      label: "Potion of Negotiation",
+      note: "+5% gold",
+    },
+    GATHERING_SKILLS.includes(skill) && {
+      key: "trickeryPotion",
+      label: "Potion of Trickery",
+      note: "25% chance for the sell price",
+    },
+    {
+      key: "knowledgePotion",
+      label: "Potion of Knowledge",
+      note: "Scrolls work 50% better",
+    },
+    guardiansTool && {
+      key: "guardiansTool",
+      label: guardiansTool.name,
+      note: guardiansTool.effect,
+    },
+    skill === "smithing" && {
+      key: "forgeryPotion",
+      label: "Potion of Forgery",
+      note: "10% chance to save bars",
+    },
   ];
+  return options.filter((option) => Boolean(option)) as ToggleOption[];
+};
 
-  // Handler for scroll selection with updated logic - max 4 scrolls total
-  const handleScrollChange = (
-    tier: "t1Scrolls" | "t2Scrolls" | "t3Scrolls",
-    value: string
-  ) => {
-    // Calculate total scrolls currently selected
-    const currentT1 = parseInt(currentBoosts.t1Scrolls) || 0;
-    const currentT2 = parseInt(currentBoosts.t2Scrolls) || 0;
-    const currentT3 = parseInt(currentBoosts.t3Scrolls) || 0;
+/** Tools, scrolls and potions for the chosen skill. */
+export default function SkillBoostsPanel() {
+  const { state, setSkillBoost } = useCalculator();
+  const { currentSkill } = state;
+  const boosts = state.skillBoosts[currentSkill];
+  const hasTools = currentSkill !== "enchanting";
+  const maxOutfitPieces = MAX_OUTFIT_PIECES[currentSkill];
 
-    // Calculate how many scrolls will be in this tier after change
-    const newTierValue = parseInt(value) || 0;
-
-    // Calculate how many scrolls are currently in the changing tier
-    let currentTierValue = 0;
-    if (tier === "t1Scrolls") currentTierValue = currentT1;
-    else if (tier === "t2Scrolls") currentTierValue = currentT2;
-    else if (tier === "t3Scrolls") currentTierValue = currentT3;
-
-    // Calculate the total that will exist after the change
-    const totalAfterChange =
-      currentT1 + currentT2 + currentT3 - currentTierValue + newTierValue;
-
-    // Only allow the change if total will be <= 4
-    if (totalAfterChange <= 4) {
-      setSkillBoost(currentSkill, tier, value);
-    }
-  };
-
-  // Calculate current total scrolls
-  const currentT1Count = parseInt(currentBoosts.t1Scrolls) || 0;
-  const currentT2Count = parseInt(currentBoosts.t2Scrolls) || 0;
-  const currentT3Count = parseInt(currentBoosts.t3Scrolls) || 0;
-  const totalScrolls = currentT1Count + currentT2Count + currentT3Count;
-
-  // Check if we've reached max scrolls (4) and this tier has 0 selected
-  const isT1Disabled = totalScrolls >= 4 && currentT1Count === 0;
-  const isT2Disabled = totalScrolls >= 4 && currentT2Count === 0;
-  const isT3Disabled = totalScrolls >= 4 && currentT3Count === 0;
-
-  // Calculate how many scrolls are still available
-  const scrollsAvailable = 4 - totalScrolls;
-
-  // Funkcja sprawdzająca, czy opcja powinna być zablokowana
-  const isOptionDisabled = (
-    scrollValue: string,
-    currentTierCount: number,
-    selectedValue: string
-  ) => {
-    const value = parseInt(scrollValue) || 0;
-
-    // Zawsze pozwalamy wybrać 0 (usunąć scrolle)
-    if (value === 0) return false;
-
-    // Jeśli to jest aktualnie wybrana wartość, pozwalamy
-    if (scrollValue === selectedValue) return false;
-
-    // Jeśli to jest mniejsza wartość niż obecna, pozwalamy
-    if (currentTierCount > 0 && value <= currentTierCount) return false;
-
-    // Sprawdzamy, czy wartość mieści się w dostępnych slotach + obecnie wybranych w tym tierze
-    return value > scrollsAvailable + currentTierCount;
+  const scrollsUsed = SCROLL_TIERS.reduce(
+    (sum, { key }) => sum + Number(boosts[key]),
+    0
+  );
+  /** Scrolls of one tier can fill only what the other tiers leave. */
+  const getScrollOptions = (key: ScrollKey, tiers: ScrollTier[]) => {
+    const available = MAX_SCROLLS - scrollsUsed + Number(boosts[key]);
+    return toBoostOptions(tiers).map((option) => ({
+      ...option,
+      isDisabled: Number(option.value) > available,
+    }));
   };
 
   return (
-    <div className="bg-black/60 p-6 rounded-2xl border-2 border-white/10 relative backdrop-blur-md shadow-xl hover:border-teal-500/50 hover:shadow-teal-900/20 transition-all duration-300 group">
-      <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 group-hover:text-teal-400 transition-colors mb-6 flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-teal-500"></span>
-        Skill Boosts
-      </h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        {/* Tool - Enchanting has none */}
-        {!isEnchanting && (
-          <div>
-            <label
-              htmlFor="tool"
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              Tool
-            </label>
-            <select
-              id="tool"
-              value={currentBoosts.tool}
-              onChange={(e) =>
-                setSkillBoost(currentSkill, "tool", e.target.value)
-              }
-              className="w-full px-4 py-2.5 bg-black/90 border border-white/5 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
-            >
-              {tools.map((tool) => (
-                <option key={tool.value} value={tool.value}>
-                  {tool.name} {tool.boost > 0 ? `(+${tool.boost}%)` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
+    <Panel title="Skill boosts">
+      <div className="ic-form">
+        {hasTools && (
+          <Select
+            id="tool"
+            label="Tool"
+            value={boosts.tool}
+            onChange={(tool) => setSkillBoost(currentSkill, "tool", tool)}
+            options={toBoostOptions(TOOLS_BY_SKILL[currentSkill] ?? [])}
+          />
         )}
-
-        {/* T1 Scrolls */}
-        <div>
-          <label
-            htmlFor="t1Scrolls"
-            className={`block text-sm font-medium mb-2 ${
-              !isT1Disabled ? "text-gray-400" : "text-gray-600"
-            }`}
-          >
-            T1 Scrolls {isT1Disabled && `(Max 4 scrolls reached)`}
-            {!isT1Disabled &&
-              totalScrolls > 0 &&
-              ` (${scrollsAvailable} slots left)`}
-          </label>
-          <select
-            id="t1Scrolls"
-            value={currentBoosts.t1Scrolls}
-            onChange={(e) => handleScrollChange("t1Scrolls", e.target.value)}
-            disabled={isT1Disabled}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all ${
-              !isT1Disabled
-                ? "bg-black/90 border-white/5 text-white"
-                : "bg-black/20 border-white/5 text-gray-600 cursor-not-allowed"
-            }`}
-          >
-            {T1_SCROLLS.map((scroll) => (
-              <option
-                key={scroll.value}
-                value={scroll.value}
-                disabled={isOptionDisabled(
-                  scroll.value,
-                  currentT1Count,
-                  currentBoosts.t1Scrolls
-                )}
-                className={
-                  isOptionDisabled(
-                    scroll.value,
-                    currentT1Count,
-                    currentBoosts.t1Scrolls
-                  )
-                    ? "text-gray-500 bg-gray-900"
-                    : ""
-                }
-              >
-                {scroll.name} {scroll.boost > 0 ? `(+${scroll.boost}%)` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* T2 Scrolls */}
-        <div>
-          <label
-            htmlFor="t2Scrolls"
-            className={`block text-sm font-medium mb-2 ${
-              !isT2Disabled ? "text-gray-400" : "text-gray-600"
-            }`}
-          >
-            T2 Scrolls {isT2Disabled && `(Max 4 scrolls reached)`}
-            {!isT2Disabled &&
-              totalScrolls > 0 &&
-              ` (${scrollsAvailable} slots left)`}
-          </label>
-          <select
-            id="t2Scrolls"
-            value={currentBoosts.t2Scrolls}
-            onChange={(e) => handleScrollChange("t2Scrolls", e.target.value)}
-            disabled={isT2Disabled}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all ${
-              !isT2Disabled
-                ? "bg-black/90 border-white/5 text-white"
-                : "bg-black/20 border-white/5 text-gray-600 cursor-not-allowed"
-            }`}
-          >
-            {T2_SCROLLS.map((scroll) => (
-              <option
-                key={scroll.value}
-                value={scroll.value}
-                disabled={isOptionDisabled(
-                  scroll.value,
-                  currentT2Count,
-                  currentBoosts.t2Scrolls
-                )}
-                className={
-                  isOptionDisabled(
-                    scroll.value,
-                    currentT2Count,
-                    currentBoosts.t2Scrolls
-                  )
-                    ? "text-gray-500 bg-gray-900"
-                    : ""
-                }
-              >
-                {scroll.name} {scroll.boost > 0 ? `(+${scroll.boost}%)` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* T3 Scrolls */}
-        <div>
-          <label
-            htmlFor="t3Scrolls"
-            className={`block text-sm font-medium mb-2 ${
-              !isT3Disabled ? "text-gray-400" : "text-gray-600"
-            }`}
-          >
-            T3 Scrolls {isT3Disabled && `(Max 4 scrolls reached)`}
-            {!isT3Disabled &&
-              totalScrolls > 0 &&
-              ` (${scrollsAvailable} slots left)`}
-          </label>
-          <select
-            id="t3Scrolls"
-            value={currentBoosts.t3Scrolls}
-            onChange={(e) => handleScrollChange("t3Scrolls", e.target.value)}
-            disabled={isT3Disabled}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all ${
-              !isT3Disabled
-                ? "bg-black/90 border-white/5 text-white"
-                : "bg-black/20 border-white/5 text-gray-600 cursor-not-allowed"
-            }`}
-          >
-            {T3_SCROLLS.map((scroll) => (
-              <option
-                key={scroll.value}
-                value={scroll.value}
-                disabled={isOptionDisabled(
-                  scroll.value,
-                  currentT3Count,
-                  currentBoosts.t3Scrolls
-                )}
-                className={
-                  isOptionDisabled(
-                    scroll.value,
-                    currentT3Count,
-                    currentBoosts.t3Scrolls
-                  )
-                    ? "text-gray-500 bg-gray-900"
-                    : ""
-                }
-              >
-                {scroll.name} {scroll.boost > 0 ? `(+${scroll.boost}%)` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Outfit Pieces */}
-        <div>
-          <label
-            htmlFor="outfitPieces"
-            className="block text-sm font-medium text-gray-400 mb-2"
-          >
-            Outfit Pieces
-          </label>
-          <select
-            id="outfitPieces"
-            value={currentBoosts.outfitPieces}
-            onChange={(e) =>
-              setSkillBoost(
-                currentSkill,
-                "outfitPieces",
-                parseInt(e.target.value, 10)
-              )
-            }
-            disabled={MAX_OUTFIT_PIECES[currentSkill] === 0}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all ${
-              MAX_OUTFIT_PIECES[currentSkill] === 0
-                ? "bg-black/20 border-white/5 text-gray-600 cursor-not-allowed"
-                : "bg-black/90 border-white/5 text-white"
-            }`}
-          >
-            {OUTFIT_PIECES.filter(
-              (piece) => piece.value <= MAX_OUTFIT_PIECES[currentSkill]
-            ).map((piece) => (
-              <option key={piece.value} value={piece.value}>
-                {piece.value} {piece.boost > 0 ? `(+${piece.boost}%)` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Other standard boost options */}
-        {filteredBoostOptions.map((option) => (
-          <div key={option.name}>
-            <label
-              htmlFor={option.name}
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              {option.label}
-            </label>
-            <select
-              id={option.name}
-              value={
-                currentBoosts[
-                  option.name as keyof typeof currentBoosts
-                ] as string
-              }
-              onChange={(e) =>
-                setSkillBoost(
-                  currentSkill,
-                  option.name as keyof typeof currentBoosts,
-                  e.target.value
-                )
-              }
-              className="w-full px-4 py-2.5 bg-black/90 border border-white/5 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-emerald-500/50 transition-all"
-            >
-              {option.options.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.name} {opt.boost > 0 ? `(+${opt.boost}%)` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
+        {SCROLL_TIERS.map(({ key, label, tiers }) => (
+          <Select
+            key={key}
+            id={key}
+            label={label}
+            note={SCROLL_NOTE}
+            value={boosts[key]}
+            onChange={(count) => setSkillBoost(currentSkill, key, count)}
+            options={getScrollOptions(key, tiers)}
+          />
         ))}
-
-        {/* Gloves */}
-        {!isEnchanting && (
-          <div>
-            <label
-              htmlFor="gloves"
-              className="block text-sm font-medium text-gray-400 mb-2"
-            >
-              Gloves
-            </label>
-            <select
-              id="gloves"
-              value={currentBoosts.gloves}
-              onChange={(e) =>
-                setSkillBoost(currentSkill, "gloves", e.target.value)
-              }
-              className="w-full px-4 py-2.5 bg-black/90 border border-white/5 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
-            >
-              {gloveOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        {maxOutfitPieces > 0 && (
+          <Select
+            id="outfitPieces"
+            label="Outfit pieces"
+            value={boosts.outfitPieces}
+            onChange={(pieces) =>
+              setSkillBoost(currentSkill, "outfitPieces", pieces)
+            }
+            options={toBoostOptions(
+              OUTFIT_PIECES.filter(({ value }) => value <= maxOutfitPieces).map(
+                ({ value, boost }) => ({ value, boost, name: String(value) })
+              )
+            )}
+          />
+        )}
+        {SELECT_BOOSTS.filter(
+          ({ key }) =>
+            key !== "consumable" ||
+            !SKILLS_WITHOUT_CONSUMABLE.includes(currentSkill)
+        ).map(({ key, label }) => (
+          <Select
+            key={key}
+            id={key}
+            label={label}
+            value={boosts[key]}
+            onChange={(value) => setSkillBoost(currentSkill, key, value)}
+            options={toBoostOptions(
+              BOOST_OPTIONS.find(({ name }) => name === key)?.options ?? []
+            )}
+          />
+        ))}
+        {hasTools && (
+          <Select
+            id="gloves"
+            label="Gloves"
+            value={boosts.gloves}
+            onChange={(gloves) => setSkillBoost(currentSkill, "gloves", gloves)}
+            options={getGloveOptions(currentSkill)}
+          />
         )}
       </div>
 
-      {/* Checkboxes - full width section */}
-      <div className="mt-6 border-t border-white/5 pt-4">
-        <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-          Additional Boosts
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {/* XP Boost */}
-          <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-            <input
-              id="xpBoost"
-              type="checkbox"
-              checked={currentBoosts.xpBoost}
-              onChange={(e) =>
-                setSkillBoost(currentSkill, "xpBoost", e.target.checked)
-              }
-              className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-            />
-            <label
-              htmlFor="xpBoost"
-              className="ml-3 block text-sm text-gray-300"
-            >
-              Daily XP Boost (+30%)
-              <BsInfoCircleFill
-                className="inline-block ml-1 text-gray-400 cursor-help"
-                size={14}
-                data-tooltip-id="xp-boost-tooltip"
-              />
-            </label>
-            <Tooltip
-              id="xp-boost-tooltip"
-              place="top"
-              content="Counts 8 of every 24 hours: four 2 hour boosts with a 2 hour cooldown after each. Instant tasks get it in full."
-              style={{
-                backgroundColor: "#003030",
-                color: "#fff",
-                borderRadius: "6px",
-              }}
-            />
-          </div>
-
-          {/* Negotiation Potion */}
-          {!SKILLS_WITHOUT_SALES.includes(currentSkill) && (
-            <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-              <input
-                id="negotiationPotion"
-                type="checkbox"
-                checked={currentBoosts.negotiationPotion}
-                onChange={(e) =>
-                  setSkillBoost(
-                    currentSkill,
-                    "negotiationPotion",
-                    e.target.checked
-                  )
-                }
-                className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-              />
-              <label
-                htmlFor="negotiationPotion"
-                className="ml-3 block text-sm text-gray-300"
-              >
-                Negotiation Potion (+5% gold)
-              </label>
-            </div>
-          )}
-
-          {/* Trickery Potion - gathering skills only */}
-          {GATHERING_SKILLS.includes(currentSkill) && (
-            <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-              <input
-                id="trickeryPotion"
-                type="checkbox"
-                checked={currentBoosts.trickeryPotion}
-                onChange={(e) =>
-                  setSkillBoost(currentSkill, "trickeryPotion", e.target.checked)
-                }
-                className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-              />
-              <label
-                htmlFor="trickeryPotion"
-                className="ml-3 block text-sm text-gray-300"
-              >
-                Trickery Potion (25% chance for the sell price)
-              </label>
-            </div>
-          )}
-
-          {/* Knowledge Potion */}
-          <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-            <input
-              id="knowledgePotion"
-              type="checkbox"
-              checked={currentBoosts.knowledgePotion}
-              onChange={(e) =>
-                setSkillBoost(currentSkill, "knowledgePotion", e.target.checked)
-              }
-              className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-            />
-            <label
-              htmlFor="knowledgePotion"
-              className="ml-3 block text-sm text-gray-300"
-            >
-              Knowledge Potion (+50% Scroll effect)
-            </label>
-          </div>
-
-          {/* Guardian's tool of the current skill */}
-          {guardiansTool && (
-            <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-              <input
-                id="guardiansTool"
-                type="checkbox"
-                checked={currentBoosts.guardiansTool}
-                onChange={(e) =>
-                  setSkillBoost(currentSkill, "guardiansTool", e.target.checked)
-                }
-                className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-              />
-              <label
-                htmlFor="guardiansTool"
-                className="ml-3 block text-sm text-gray-300"
-              >
-                {guardiansTool.name} ({guardiansTool.effect})
-              </label>
-            </div>
-          )}
-
-          {/* Forgery Potion for Smithing skill */}
-          {currentSkill === "smithing" && (
-            <div className="flex items-center p-3 bg-black/90 rounded-lg border border-white/5">
-              <input
-                id="forgeryPotion"
-                type="checkbox"
-                checked={currentBoosts.forgeryPotion}
-                onChange={(e) =>
-                  setSkillBoost(currentSkill, "forgeryPotion", e.target.checked)
-                }
-                className="h-4 w-4 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/90"
-              />
-              <label
-                htmlFor="forgeryPotion"
-                className="ml-3 block text-sm text-gray-300"
-              >
-                Forgery Potion (10% chance to save bars)
-              </label>
-            </div>
-          )}
-        </div>
+      <div className="ic-stack ic-divided !gap-3">
+        {getToggles(currentSkill).map(({ key, label, note }) => (
+          <Toggle
+            key={key}
+            label={label}
+            note={note}
+            isOn={boosts[key]}
+            onChange={(isOn) => setSkillBoost(currentSkill, key, isOn)}
+          />
+        ))}
       </div>
-    </div>
+    </Panel>
   );
 }

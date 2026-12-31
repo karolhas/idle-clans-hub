@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { FaSearch } from "react-icons/fa";
+import EmptyState from "@/components/ui/EmptyState";
+import SearchField from "@/components/ui/SearchField";
+import Select from "@/components/ui/Select";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
-import { getItemSlug, getPageItems } from "@/utils/items/itemPages";
 import type { ItemCategory } from "@/utils/gamedata/items";
 import { ITEM_CATEGORIES } from "@/utils/items/itemCategories";
+import { getItemSlug, getPageItems } from "@/utils/items/itemPages";
 import { formatGoldPrice } from "@/utils/items/priceChart";
-import { MarketFilter } from "@/components/market/MarketTable";
 import ItemIcon from "./ItemIcon";
 
 const CATEGORY_OPTIONS: { value: ItemCategory | "all"; label: string }[] = [
-  { value: "all", label: "All" },
+  { value: "all", label: "All kinds of items" },
   ...ITEM_CATEGORIES,
 ];
 
@@ -35,37 +36,26 @@ export default function ItemList() {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
-        <div className="relative w-full sm:w-80">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search items..."
-            aria-label="Search items"
-            className="w-full pl-10 pr-3 py-2.5 bg-black/20 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 transition-colors"
-          />
-          <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm" />
-        </div>
-        <p className="text-sm text-gray-400">
+      <div className="ic-toolbar">
+        <SearchField label="Search items" value={query} onChange={setQuery} />
+        <Select
+          id="item-category"
+          label="Category"
+          isLabelHidden
+          options={CATEGORY_OPTIONS}
+          value={category}
+          onChange={setCategory}
+          className="w-60"
+        />
+        <p className="ic-small ic-muted ml-auto">
           {items.length} items. Prices are the lowest sell offers.
         </p>
-        <div className="sm:ml-auto">
-          <MarketFilter
-            label="Category"
-            value={category}
-            options={CATEGORY_OPTIONS}
-            onChange={setCategory}
-          />
-        </div>
       </div>
 
-      {error && <p className="mb-6 text-sm text-red-400">{error.message}</p>}
-      {items.length === 0 && (
-        <p className="py-12 text-center text-gray-400">No items match.</p>
-      )}
+      {error && <p className="ic-loss">{error.message}</p>}
+      {items.length === 0 && <EmptyState title="No items match." />}
 
-      <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <ul className="ic-itemgrid">
         {items.map((item) => {
           const price = lowestPrices.get(item.id);
           return (
@@ -73,13 +63,13 @@ export default function ItemList() {
               <Link
                 href={`/items/${getItemSlug(item)}`}
                 prefetch={false}
-                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm hover:bg-white/10 hover:border-emerald-500/40 transition-colors"
+                className="ic-itemcard"
               >
                 <ItemIcon item={item} />
-                <span className="flex-1 min-w-0 text-white font-medium">
+                <span className="ic-strong min-w-0 flex-1 leading-5">
                   {item.name}
                 </span>
-                <span className="text-gray-300">
+                <span className="ic-num ic-soft">
                   {price ? formatGoldPrice(price) : "—"}
                 </span>
               </Link>

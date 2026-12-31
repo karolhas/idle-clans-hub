@@ -1,18 +1,24 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import { useSearchParams, usePathname } from "next/navigation";
-
-
-import { MAX_LEVEL, XP_TABLE } from "@/utils/common/constants/xpTable";
-import { getLevel } from "@/utils/common/calculations/xpCalculations";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { TbUser } from "react-icons/tb";
+import RecentNames from "@/components/search/RecentNames";
+import Bar from "@/components/ui/Bar";
+import EmptyState from "@/components/ui/EmptyState";
+import Pic from "@/components/ui/Pic";
+import Skeleton from "@/components/ui/Skeleton";
 import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
+import { getLevel } from "@/utils/common/calculations/xpCalculations";
+import { MAX_LEVEL, XP_TABLE } from "@/utils/common/constants/xpTable";
+import { capitalize, formatNumber, pluralize } from "@/utils/format";
+import { getSkillTier } from "@/utils/player/prestige";
 
+const PICTURE_SIZE = 32;
+const MAX_RECENT = 8;
 
 type SkillRow = {
-
   key: string;
   /** Display name (Capitalized) */
   skill: string;
@@ -23,8 +29,6 @@ type SkillRow = {
 };
 
 const CAPE_LEVELS = [90, 100, 110, 120];
-
-const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 const byXpLeft = (a: SkillRow, b: SkillRow) => a.toNext - b.toNext;
 
@@ -74,16 +78,17 @@ export default function NextSkill({ initialPlayer = "" }: Props) {
   const urlPlayer = searchParams.get("player")?.trim() ?? "";
 
   const [playerName, setPlayerName] = useState(initialPlayer);
-  const [isCapeCollapsed, setIsCapeCollapsed] = useState(false);
-  const { searches: savedSearches, add: saveSearch } = useRecentSearches(
-    "nextSkill",
-    8
-  );
+  const {
+    searches: savedSearches,
+    add: saveSearch,
+    clear: clearSearches,
+  } = useRecentSearches("nextSkill", MAX_RECENT);
 
   const {
     data: player,
     error: fetchError,
-    isFetching: loading,
+    isFetching,
+    isLoading,
     refetch,
   } = usePlayerQuery(urlPlayer);
 
@@ -95,11 +100,6 @@ export default function NextSkill({ initialPlayer = "" }: Props) {
     () => getNextSkillPlan(player?.skillExperiences ?? {}),
     [player]
   );
-
-  let error = "";
-  if (fetchError)
-    error = "Could not fetch profile. Check the name and try again.";
-  else if (player && skills.length === 0) error = "No skill data available.";
 
   // The player in the URL decides what is loaded
   const search = (name: string) => {
@@ -116,203 +116,121 @@ export default function NextSkill({ initialPlayer = "" }: Props) {
     window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
   };
 
-  const handleEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") search(playerName);
-  };
-
-  const focusSkillName = useMemo(() => {
-    const first = skills.find((s) => s.level < MAX_LEVEL);
-    return first?.skill ?? null;
-  }, [skills]);
-
-  const hasSkills = useMemo(() => skills.length > 0, [skills]);
-
-  const renderSkillIcon = (key: string, size = 20) => (
-    <Image
-      src={`/skills/${key}.png`}
-      alt={`${key} icon`}
-      width={size}
-      height={size}
-      className="inline-block mr-2 rounded-sm"
-    />
-  );
+  // The first skill is the recommended one, until everything is maxed
+  const focusKey = missing[0]?.key;
 
   return (
-    <div className="mx-auto max-w-5xl">
-      {/* Centered header + search */}
-      <div className="text-center">
-        <h1 className="text-2xl md:text-3xl font-bold text-emerald-400 mb-4">
-          What&apos;s My Next Skill?
-        </h1>
-
-        <div className="mx-auto max-w-xl">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <input
-              type="text"
-              placeholder="Enter player name..."
-              value={playerName}
-              onChange={(e) => setPlayerName(e.target.value)}
-              onKeyDown={handleEnter}
-              className="w-[280px] px-3 py-2 rounded-md border border-emerald-700 bg-[#001f1f] text-white outline-none"
-            />
-            <button
-              onClick={() => search(playerName)}
-              disabled={loading || !playerName.trim()}
-              className="px-3 py-2 rounded-md bg-emerald-600 text-white disabled:opacity-60"
-            >
-              {loading ? "Loading…" : "Search"}
-            </button>
-          </div>
-
-          {/* Recent searches */}
-          {savedSearches.length > 0 && (
-            <div className="mt-3 text-sm text-gray-300">
-              <span className="mr-2">Recent:</span>
-              {savedSearches.map((s) => (
-                <button
-                  key={s}
-                  className="inline-flex items-center text-xs px-2 py-1 mr-2 mb-2 rounded bg-emerald-800/50 hover:bg-emerald-700 text-white"
-                  onClick={() => search(s)}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
+    <>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          search(playerName);
+        }}
+        className="ic-toolbar"
+      >
+        <div className="ic-search max-w-[420px] flex-[1_1_240px]">
+          <TbUser size={20} />
+          <input
+            type="text"
+            aria-label="Player name"
+            placeholder="Player name"
+            autoComplete="off"
+            value={playerName}
+            onChange={(event) => setPlayerName(event.target.value)}
+            className="ic-input"
+          />
         </div>
-      </div>
+        <button
+          type="submit"
+          disabled={isFetching || !playerName.trim()}
+          className="ic-btn ic-btn-primary"
+        >
+          {isFetching ? "Loading" : "Show"}
+        </button>
+      </form>
+      <RecentNames
+        title="Recent players"
+        names={savedSearches}
+        onPick={search}
+        onClear={clearSearches}
+      />
 
-      {error && (
-        <div className="mt-6 text-red-400 bg-red-900/20 border border-red-800/50 rounded px-3 py-2 text-center">
-          {error}
-        </div>
+      {isLoading && <Skeleton label="Loading the profile" height={320} />}
+      {fetchError && (
+        <EmptyState title="The profile did not load." isError>
+          Check the name and try again.
+        </EmptyState>
+      )}
+      {player && skills.length === 0 && (
+        <EmptyState title="This profile has no skills yet." />
       )}
 
-      {/* Cape box */}
-      {hasSkills && nextCapeLevel && (
-        <div className="mt-6 rounded-lg border border-emerald-800/50 bg-[#002a2a]">
-          <button
-            type="button"
-            className="w-full flex items-center justify-between px-4 py-3 text-emerald-300 hover:text-white"
-            onClick={() => setIsCapeCollapsed((collapsed) => !collapsed)}
-          >
-            <span>
-              Completionist Cape Progress — Next: Level{" "}
-              {nextCapeLevel}
-            </span>
-            <span
-              className={`transition-transform ${
-                !isCapeCollapsed ? "rotate-0" : "-rotate-90"
-              }`}
-            >
-              ▼
-            </span>
-          </button>
-
-          {!isCapeCollapsed && (
-            <div className="px-4 pb-4">
-              {missing.length === 0 ? (
-                <p className="text-emerald-300">
-                  You already meet the next cape requirement.
-                </p>
-              ) : (
-                <>
-                  <p className="text-gray-200 mb-2">
-                    Missing <strong>{missing.length}</strong>{" "}
-                    skill{missing.length > 1 ? "s" : ""}
-                  </p>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {missing.map((s) => (
-                      <li
-                        key={s.key}
-                        className="flex items-center text-gray-100 bg-[#003333] border border-[#004444] rounded px-3 py-2"
-                      >
-
-                        {renderSkillIcon(s.key, 20)}
-                        <span className="mr-2">{s.skill}</span> — Level {s.level}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-          )}
-        </div>
+      {nextCapeLevel && (
+        <section className="ic-panel">
+          <h2 className="ic-h2">
+            Completionist cape: level {nextCapeLevel} in every skill
+          </h2>
+          <p className="ic-soft mb-3">
+            {missing.length} {pluralize(missing.length, "skill")} to go
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {missing.map(({ key, skill, level }) => (
+              <li key={key} className="ic-tag !h-9">
+                <Pic src={`/skills/${key}.png`} size={20} />
+                {skill} {level}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      {/* Table */}
-      {hasSkills && (
-        <div className="mt-6 overflow-x-auto rounded-lg border border-emerald-800/40">
-          <table className="w-full text-left">
-            <thead className="bg-emerald-900/40 text-emerald-100">
+      {skills.length > 0 && (
+        <section className="ic-panel ic-panel-table">
+          <table className="ic-table ic-fit">
+            <thead>
               <tr>
-                <th className="px-3 py-2">Skill</th>
-                <th className="px-3 py-2">Level</th>
-                <th className="px-3 py-2">XP</th>
-                <th className="px-3 py-2">Progress</th>
+                <th scope="col">Skill</th>
+                <th scope="col" className="r">
+                  Level
+                </th>
+                <th scope="col" className="r">
+                  XP
+                </th>
+                <th scope="col" className="ic-hide-sm">
+                  Next level
+                </th>
               </tr>
             </thead>
             <tbody>
-              {skills.map((s) => (
-                <tr key={s.key} className="odd:bg-[#001a1a]">
-                  <td className="px-3 py-2">
-
-                    {renderSkillIcon(s.key, 22)}
-                    <span className="text-white align-middle">{s.skill}</span>
-
-                    {s.skill === focusSkillName && s.level < MAX_LEVEL && (
-                      <span
-                        className="
-                          ml-2 inline-flex items-center gap-1
-                          uppercase tracking-wide font-bold
-                          text-[10px] md:text-[11px]
-                          px-2.5 py-1 rounded
-                          bg-amber-500 text-black
-                          ring-2 ring-amber-300 shadow
-                          animate-pulse
-                        "
-                        title="Closest to next requirement"
-                      >
-                        <span aria-hidden>🎯</span>
-                        Focus
-                      </span>
-                    )}
-
-                    {/* Maxed badge */}
-                    {s.level === MAX_LEVEL && (
-                      <span className="ml-2 text-[10px] px-2 py-0.5 rounded bg-emerald-700 text-white">
-                        Maxed
-                      </span>
-                    )}
+              {skills.map(({ key, skill, level, xp, toNext, progress }) => (
+                <tr key={key} data-tier={getSkillTier(level, xp)}>
+                  <th scope="row">
+                    <span className="ic-item">
+                      <Pic src={`/skills/${key}.png`} size={PICTURE_SIZE} />
+                      {skill}
+                      {key === focusKey && (
+                        <span className="ic-tag ic-tag-accent">Next</span>
+                      )}
+                    </span>
+                  </th>
+                  <td className="r ic-t ic-strong">{level}</td>
+                  <td className="r">
+                    {level < MAX_LEVEL
+                      ? `${formatNumber(toNext)} left`
+                      : formatNumber(xp)}
                   </td>
-                  <td className="px-3 py-2">{s.level}</td>
-                  <td className="px-3 py-2 font-semibold">
-                    {s.level < MAX_LEVEL
-                      ? `${Math.floor(s.toNext).toLocaleString()} XP left`
-                      : `${Math.floor(s.xp).toLocaleString()} XP`}
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="w-full h-5 bg-[#003333] rounded overflow-hidden border border-[#004444]">
-                      <div
-                        className="h-full bg-emerald-600 text-white text-xs flex items-center justify-end pr-2"
-                        style={{ width: `${s.progress.toFixed(1)}%` }}
-                      >
-                        {s.progress.toFixed(1)}%
-                      </div>
-                    </div>
+                  <td className="ic-hide-sm w-[36%]">
+                    <Bar
+                      value={progress}
+                      label={`${progress.toFixed(1)}% of this level`}
+                    />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
       )}
-
-      {!error && !hasSkills && (
-        <p className="mt-6 text-gray-300 text-center">
-          Search a player to show skills and cape progress.
-        </p>
-      )}
-    </div>
+    </>
   );
 }

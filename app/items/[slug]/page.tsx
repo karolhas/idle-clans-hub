@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FaArrowLeft } from "react-icons/fa";
 import ItemIcon from "@/components/items/ItemIcon";
 import ItemMarket from "@/components/items/ItemMarket";
 import ItemRecipes from "@/components/items/ItemRecipes";
+import BackLink from "@/components/ui/BackLink";
 import { fetchCachedAveragePrice } from "@/lib/api/itemMarket";
 import { SITE_URL } from "@/lib/site";
 import type { GameItem } from "@/utils/gamedata/items";
@@ -66,35 +65,24 @@ export default async function ItemPage({ params }: Props) {
   const average = await fetchCachedAveragePrice(item.id);
 
   return (
-    <main className="min-h-screen bg-[#031111] py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <nav aria-label="Breadcrumb" className="text-sm">
-          <Link
-            href="/items"
-            className="inline-flex items-center gap-1.5 text-gray-400 hover:text-emerald-400 transition-colors"
-          >
-            <FaArrowLeft className="w-3 h-3" />
-            All items
-          </Link>
-        </nav>
-
-        <header className="flex items-center gap-5 rounded-2xl border-2 border-emerald-700/30 bg-gradient-to-br from-[#001515] to-[#001212] p-6 md:p-8">
-          <ItemIcon item={item} className="w-14 h-14 md:w-16 md:h-16" />
+    <>
+      <header>
+        <BackLink href="/items">All items</BackLink>
+        <div className="mt-4 flex items-center gap-5">
+          <ItemIcon item={item} className="h-16 w-16" />
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white">
-              {item.name}
-            </h1>
-            <p className="mt-2 text-gray-400 max-w-3xl">
+            <h1 className="ic-h1">{item.name}</h1>
+            <p className="ic-soft mt-1.5 max-w-[72ch]">
               {getSummary(item)}
               {average &&
                 ` On ${formatDay(average.date)}, its average market price was ${formatGoldPrice(average.price)} gold.`}
             </p>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <ItemMarket itemId={item.id} name={item.name} />
-        <ItemRecipes itemId={item.id} name={item.name} />
-      </div>
-    </main>
+      <ItemMarket itemId={item.id} name={item.name} />
+      <ItemRecipes itemId={item.id} name={item.name} />
+    </>
   );
 }

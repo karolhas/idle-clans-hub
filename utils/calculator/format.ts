@@ -1,7 +1,8 @@
+// Sums of fractions can end just below a whole number
+const ROUNDING_ERROR = 1e-6;
+
 export const formatNumber = (value: number): string =>
-  Math.floor(value + 1e-6)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  Math.floor(value + ROUNDING_ERROR).toLocaleString("en-US");
 
 // Rare drops need decimals, everything else is a whole number
 export const formatAmount = (value: number): string =>
@@ -21,7 +22,7 @@ export const formatTime = (seconds: number): string => {
   return `${secs}s`;
 };
 
-/** Same as formatNumber, but keeps the sign: "-1 234". */
+/** Same as formatNumber, but keeps the sign: "-1,234". */
 export const formatGold = (value: number): string => {
   const rounded = Math.round(value);
   return `${rounded < 0 ? "-" : ""}${formatNumber(Math.abs(rounded))}`;

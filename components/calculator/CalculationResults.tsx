@@ -1,58 +1,20 @@
 "use client";
 
-import { ReactNode } from "react";
-import { useCalculator } from "./CalculatorContext";
+import EmptyState from "@/components/ui/EmptyState";
+import Panel from "@/components/ui/Panel";
 import { calculateResults } from "@/utils/calculator/calculate";
 import {
   formatAmount,
   formatNumber,
   formatTime,
 } from "@/utils/calculator/format";
+import { useCalculator } from "./CalculatorContext";
+import { Figure, Figures, ResultGroup, ResultRow } from "./Results";
 
-export function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="bg-black/20 border border-white/5 rounded-lg p-4">
-      <h3 className="text-emerald-400 font-medium mb-3 text-xs uppercase tracking-wider">
-        {title}
-      </h3>
-      {children}
-    </div>
-  );
-}
+// Materials are counted from fractions, which can end just above a whole number
+const ROUNDING_ERROR = 1e-6;
 
-export function Stat({
-  label,
-  children,
-  highlight = false,
-}: {
-  label: string;
-  children: ReactNode;
-  highlight?: boolean;
-}) {
-  return (
-    <div>
-      <div className="text-xs text-gray-400">{label}</div>
-      <div
-        className={`text-sm font-mono font-bold mt-1 ${
-          highlight ? "text-emerald-400" : "text-white"
-        }`}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex justify-between items-center gap-4 border-b border-white/5 last:border-0 pb-2 last:pb-0">
-      <div className="text-xs text-gray-400">{label}</div>
-      <div className="text-base text-white font-mono font-bold text-right">
-        {children}
-      </div>
-    </div>
-  );
-}
+const formatBoost = (percent: number) => `+${percent.toFixed(1)}%`;
 
 export default function CalculationResults() {
   const { state } = useCalculator();
@@ -60,12 +22,9 @@ export default function CalculationResults() {
 
   if (!result) {
     return (
-      <div className="bg-black/60 border border-white/10 rounded-xl p-8 backdrop-blur-sm text-center animate-fade-in">
-        <h2 className="text-lg font-bold text-teal-400 mb-2">Results</h2>
-        <div className="text-gray-300">
-          Select an item to view detailed calculations
-        </div>
-      </div>
+      <EmptyState title="Pick a task from the table.">
+        The time, loot and materials it takes to reach your goal will show here.
+      </EmptyState>
     );
   }
 
@@ -74,160 +33,140 @@ export default function CalculationResults() {
   const noTimer = isRitual ? "Fight" : "Instant";
 
   return (
-    <div className="bg-black/60 p-6 rounded-2xl border-2 border-white/10 relative backdrop-blur-md shadow-xl hover:border-teal-500/50 hover:shadow-teal-900/20 transition-all duration-300 group mb-6">
-      <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 group-hover:text-teal-400 transition-colors mb-6 flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-teal-500"></span>
-        Calculation Results
-      </h2>
+    <Panel title={item.name}>
+      <Figures>
+        <Figure
+          label="Time to your goal"
+          note={
+            dailyBoost &&
+            !instant &&
+            `${formatTime(result.totalSecondsWithoutDaily)} without the daily boost`
+          }
+        >
+          {instant ? noTimer : formatTime(result.totalSeconds)}
+        </Figure>
+        <Figure label="Tasks">{formatNumber(result.actions)}</Figure>
+        {result.totalItems !== null && (
+          <Figure label="Items you get">
+            {formatNumber(result.totalItems)}
+          </Figure>
+        )}
+        {sellsForGold && (
+          <Figure label="Gold">{formatNumber(result.totalGold)}</Figure>
+        )}
+      </Figures>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card title="Selected Item">
-          <p className="text-white text-lg font-medium mb-4">{item.name}</p>
-          <div className="grid grid-cols-3 gap-2">
-            <Stat label="Base XP">{item.exp}</Stat>
-            <Stat label="Base Time">
-              {instant ? noTimer : `${item.seconds}s`}
-            </Stat>
-            <Stat label="Base Gold">
-              {sellsForGold ? item.goldValue : "N/A"}
-            </Stat>
-          </div>
-          {result.successChance !== null && (
-            <div className="mt-4">
-              <Stat label="Success Chance (from your levels)">
-                {result.successChance.toFixed(1)}%
-              </Stat>
-            </div>
+      <div className="ic-two ic-divided">
+        <ResultGroup
+          title="One task"
+          columns={["Base", "Boost", "Yours"]}
+          note={
+            <>
+              {isRitual &&
+                "A ritual is a fight, so its time depends on your combat gear. XP counts only when you win. "}
+              {dailyBoost &&
+                `${result.xpPerActionBoosted.toFixed(2)} XP while the daily boost runs. `}
+              {result.successChance !== null &&
+                `Success chance from your levels: ${result.successChance.toFixed(1)}%.`}
+            </>
+          }
+        >
+          <ResultRow
+            label="XP"
+            values={[
+              item.exp,
+              formatBoost(result.xpBoost),
+              result.xpPerAction.toFixed(2),
+            ]}
+          />
+          <ResultRow
+            label="Time"
+            values={
+              instant
+                ? [noTimer, "None", noTimer]
+                : [
+                    `${item.seconds} s`,
+                    `${formatBoost(result.speedBoost)} speed`,
+                    `${result.secondsPerAction.toFixed(2)} s`,
+                  ]
+            }
+          />
+          {sellsForGold && (
+            <ResultRow
+              label="Gold"
+              values={[
+                formatNumber(item.goldValue),
+                formatBoost(result.goldBoost),
+                result.goldPerAction.toFixed(1),
+              ]}
+            />
           )}
-        </Card>
-
-        <Card title="Boosted Values">
-          <div className="grid grid-cols-3 gap-x-2 gap-y-4">
-            <Stat label="XP Boost" highlight>
-              +{result.xpBoost.toFixed(1)}%
-            </Stat>
-            <Stat label="Speed" highlight>
-              {instant ? "N/A" : `+${result.speedBoost.toFixed(1)}%`}
-            </Stat>
-            <Stat label="Gold Boost" highlight>
-              {sellsForGold ? `+${result.goldBoost.toFixed(1)}%` : "N/A"}
-            </Stat>
-            <Stat label="XP / Action">{result.xpPerAction.toFixed(2)}</Stat>
-            <Stat label="Time / Action">
-              {instant ? noTimer : `${result.secondsPerAction.toFixed(2)}s`}
-            </Stat>
-            <Stat label="Gold / Action">
-              {sellsForGold ? result.goldPerAction.toFixed(1) : "N/A"}
-            </Stat>
-          </div>
-          {isRitual && (
-            <p className="mt-3 text-xs text-gray-400">
-              A ritual is a fight, so its time depends on your combat gear. XP
-              counts only when you win.
-            </p>
-          )}
-          {dailyBoost && (
-            <p className="mt-3 text-xs text-gray-400">
-              {result.xpPerActionBoosted.toFixed(2)} XP per action while the
-              daily boost runs
-            </p>
-          )}
-        </Card>
+        </ResultGroup>
 
         {!instant && (
-          <Card title="Hourly Rates">
-            <div className="grid grid-cols-2 gap-4">
-              <Stat label={dailyBoost ? "XP (no daily boost)" : "XP"}>
-                {formatNumber(result.xpPerHour)}
-              </Stat>
-              {dailyBoost && (
-                <>
-                  <Stat label="XP (daily boost on)" highlight>
-                    {formatNumber(result.xpPerHourBoosted)}
-                  </Stat>
-                  <Stat label="XP (24h average)" highlight>
-                    {formatNumber(result.xpPerHourAverage)}
-                  </Stat>
-                </>
-              )}
-              <Stat label="Actions">{formatNumber(result.actionsPerHour)}</Stat>
-              {result.itemsPerHour !== null && (
-                <Stat label="Items">{formatNumber(result.itemsPerHour)}</Stat>
-              )}
-              {sellsForGold && (
-                <Stat label="Gold">{formatNumber(result.goldPerHour)}</Stat>
-              )}
-            </div>
-          </Card>
-        )}
-
-        <Card title="To Reach Your Target">
-          <div className="space-y-3">
-            <Row label="Actions">{formatNumber(result.actions)}</Row>
-            {result.totalItems !== null && (
-              <Row label="Items Received">
-                {formatNumber(result.totalItems)}
-              </Row>
+          <ResultGroup title="Per hour">
+            <ResultRow
+              label={dailyBoost ? "XP without the daily boost" : "XP"}
+              values={[formatNumber(result.xpPerHour)]}
+            />
+            {dailyBoost && (
+              <>
+                <ResultRow
+                  label="XP while it runs"
+                  values={[formatNumber(result.xpPerHourBoosted)]}
+                />
+                <ResultRow
+                  label="XP, average of 24 hours"
+                  values={[formatNumber(result.xpPerHourAverage)]}
+                />
+              </>
             )}
-            <Row label={dailyBoost ? "Time (8h boosted a day)" : "Time"}>
-              {instant ? noTimer : formatTime(result.totalSeconds)}
-            </Row>
-            {dailyBoost && !instant && (
-              <Row label="Time without Daily Boost">
-                {formatTime(result.totalSecondsWithoutDaily)}
-              </Row>
+            <ResultRow
+              label="Tasks"
+              values={[formatNumber(result.actionsPerHour)]}
+            />
+            {result.itemsPerHour !== null && (
+              <ResultRow
+                label="Items"
+                values={[formatNumber(result.itemsPerHour)]}
+              />
             )}
             {sellsForGold && (
-              <Row label="Gold">{formatNumber(result.totalGold)}</Row>
+              <ResultRow
+                label="Gold"
+                values={[formatNumber(result.goldPerHour)]}
+              />
             )}
-          </div>
-        </Card>
-
-        {result.extras.length > 0 && (
-          <Card title="Extra Gains & Savings">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-xs text-gray-400">
-                  <th scope="col" className="text-left font-normal pb-2">
-                    <span className="sr-only">Gain</span>
-                  </th>
-                  <th scope="col" className="text-right font-normal pb-2">
-                    Per hour
-                  </th>
-                  <th scope="col" className="text-right font-normal pb-2 pl-3">
-                    To target
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.extras.map((row) => (
-                  <tr key={row.label}>
-                    <td className="py-1 text-xs text-gray-400">{row.label}</td>
-                    <td className="py-1 text-right text-white font-mono">
-                      {formatAmount(row.perHour ?? 0)}
-                    </td>
-                    <td className="py-1 pl-3 text-right text-white font-mono">
-                      {formatAmount(row.total)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
+          </ResultGroup>
         )}
 
         {result.materials.length > 0 && (
-          <Card title="Materials Needed">
-            <div className="space-y-3">
-              {result.materials.map((row) => (
-                <Row key={row.label} label={row.label}>
-                  {formatNumber(Math.ceil(row.total - 1e-6))}
-                </Row>
-              ))}
-            </div>
-          </Card>
+          <ResultGroup title="Materials you need">
+            {result.materials.map(({ label, total }) => (
+              <ResultRow
+                key={label}
+                label={label}
+                values={[formatNumber(Math.ceil(total - ROUNDING_ERROR))]}
+              />
+            ))}
+          </ResultGroup>
+        )}
+
+        {result.extras.length > 0 && (
+          <ResultGroup
+            title="Extra gains and savings"
+            columns={["Per hour", "To your goal"]}
+          >
+            {result.extras.map(({ label, perHour, total }) => (
+              <ResultRow
+                key={label}
+                label={label}
+                values={[formatAmount(perHour ?? 0), formatAmount(total)]}
+              />
+            ))}
+          </ResultGroup>
         )}
       </div>
-    </div>
+    </Panel>
   );
 }

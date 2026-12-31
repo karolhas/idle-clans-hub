@@ -17,3 +17,6 @@ export const ITEM_CATEGORIES: { value: ItemCategory; label: string }[] = [
   { value: "tokens", label: "Tokens" },
   { value: "other", label: "Books & other" },
 ];
+
+export const getCategoryLabel = (category?: ItemCategory): string | undefined =>
+  ITEM_CATEGORIES.find(({ value }) => value === category)?.label;

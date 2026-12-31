@@ -20,22 +20,22 @@ interface SkillTable {
 
 const XP: SkillColumn = {
   header: "XP",
-  value: (item) => item.exp.toLocaleString(),
+  value: (item) => item.exp.toLocaleString("en-US"),
 };
 const TIME: SkillColumn = {
-  header: "Time (s)",
+  header: "Seconds",
   value: (item) => item.seconds || "-",
 };
 export const XP_PER_SECOND: SkillColumn = {
-  header: "XP/s",
+  header: "XP per s",
   value: (item) => (item.seconds ? item.expPerSecond.toFixed(2) : "-"),
 };
 const GOLD: SkillColumn = {
-  header: "Gold Value",
-  value: (item) => item.goldValue.toLocaleString(),
+  header: "Gold",
+  value: (item) => item.goldValue.toLocaleString("en-US"),
 };
 export const GOLD_PER_SECOND: SkillColumn = {
-  header: "Gold/s",
+  header: "Gold per s",
   value: (item) => item.goldPerSecond.toFixed(2),
 };
 
@@ -44,7 +44,7 @@ const STANDARD = [...TIMED, GOLD, GOLD_PER_SECOND];
 
 const getIngredientTexts = (item: SkillItem): string[] =>
   Object.entries(item.ingredients ?? {}).map(
-    ([name, amount]) => `${amount.toLocaleString()} ${name}`
+    ([name, amount]) => `${amount.toLocaleString("en-US")} ${name}`
   );
 
 const getSmithingMaterials = (item: SkillItem): string => {
@@ -63,73 +63,73 @@ const getSmithingMaterials = (item: SkillItem): string => {
 
 const getInvocationCost = (item: SkillItem): string => {
   const parts = getIngredientTexts(item);
-  if (item.goldCost) parts.unshift(`${item.goldCost.toLocaleString()} Gold`);
+  if (item.goldCost) parts.unshift(`${item.goldCost.toLocaleString("en-US")} Gold`);
   return parts.join(", ");
 };
 
 export const SKILL_TABLES: Record<SkillType, SkillTable> = {
   crafting: {
-    title: "Select Craft Items",
+    title: "Items to craft",
     nameHeader: "Item",
     columns: STANDARD,
     grouped: true,
   },
   mining: {
-    title: "Select Mining Resources",
+    title: "Ores to mine",
     nameHeader: "Ore",
     columns: STANDARD,
   },
   smithing: {
-    title: "Select Smithing Items",
+    title: "Items to smith",
     nameHeader: "Item",
     columns: [{ header: "Materials", value: getSmithingMaterials }, ...STANDARD],
     grouped: true,
   },
   carpentry: {
-    title: "Select Carpentry Planks",
+    title: "Planks to make",
     nameHeader: "Plank",
     columns: [
       ...STANDARD,
       {
-        header: "Gold Cost",
-        value: (item) => (item.goldCost ?? 0).toLocaleString(),
+        header: "Gold cost",
+        value: (item) => (item.goldCost ?? 0).toLocaleString("en-US"),
       },
     ],
   },
   farming: {
-    title: "Select Farming Crops",
+    title: "Crops to grow",
     nameHeader: "Crop",
     columns: STANDARD,
   },
   foraging: {
-    title: "Select Foraging Items",
+    title: "Items to forage",
     nameHeader: "Item",
     columns: STANDARD,
   },
   cooking: {
-    title: "Select Item to Cook",
+    title: "Food to cook",
     nameHeader: "Item",
     columns: STANDARD,
     grouped: true,
   },
   enchanting: {
-    title: "Select Scrolls to Enchant",
+    title: "Scrolls to enchant",
     nameHeader: "Scroll",
     // Scrolls keep the required Magic level in their category
-    columns: [{ header: "Magic Req", value: (item) => item.category ?? "-" }, XP],
+    columns: [{ header: "Magic level", value: (item) => item.category ?? "-" }, XP],
   },
   woodcutting: {
-    title: "Select Wood to Cut",
+    title: "Trees to cut",
     nameHeader: "Wood",
     columns: STANDARD,
   },
   agility: {
-    title: "Select Agility Tasks",
+    title: "Agility tasks",
     nameHeader: "Task",
     columns: TIMED,
   },
   fishing: {
-    title: "Select Fish to Catch",
+    title: "Fish to catch",
     nameHeader: "Fish",
     columns: [
       { ...XP, header: "Fishing XP" },
@@ -138,12 +138,12 @@ export const SKILL_TABLES: Record<SkillType, SkillTable> = {
     ],
   },
   plundering: {
-    title: "Select Plundering Locations",
+    title: "Places to plunder",
     nameHeader: "Location",
     columns: [
       ...TIMED,
       {
-        header: "Success Rate",
+        header: "Success",
         value: (item) => `${(item.successChance ?? 0).toFixed(1)}%`,
       },
     ],
@@ -163,17 +163,17 @@ export const SKILL_TABLES: Record<SkillType, SkillTable> = {
       }),
   },
   brewing: {
-    title: "Select Potions to Brew",
+    title: "Potions to brew",
     nameHeader: "Potion",
     columns: STANDARD,
   },
   invocation: {
-    title: "Select Invocation Tasks",
+    title: "Invocation tasks",
     nameHeader: "Task",
     columns: [
       ...TIMED,
       {
-        header: "Relic Chance",
+        header: "Relic chance",
         value: (item) => (item.relicChance ? `${item.relicChance}%` : "-"),
       },
       { header: "Cost", value: getInvocationCost },

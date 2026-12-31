@@ -25,12 +25,3 @@ export interface CategorizedBosses {
   clanBosses: Record<string, number>;
   eliteBosses: Record<string, number>;
 }
-
-export interface BossStatsResult {
-  categorizedBosses: CategorizedBosses;
-  raidTotal: number;
-  bossTotal: number;
-  clanBossTotal: number;
-  eliteBossTotal: number;
-  arcaneTowerFloor: number;
-}

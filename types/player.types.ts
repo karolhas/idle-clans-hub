@@ -41,6 +41,8 @@ export interface Player {
     lastOnline?: string;
     hoursOffline?: number;
     taskNameOnLogout?: string;
+    /** Name of the server while the player is online. */
+    activeServerId?: string | null;
     equipment?: Equipment;
     enchantmentBoosts?: EnchantmentBoosts;
     clan?: PlayerClan;

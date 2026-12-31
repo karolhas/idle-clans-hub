@@ -6,22 +6,17 @@ import {
 } from "@/utils/calculator/format";
 import type { PetItemAmount, PetPlan } from "@/utils/calculator/petCalculator";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
-import { CardTitle } from "./CalculatorPanel";
-import { Card, Row } from "./CalculationResults";
 import type { PetTaskRow } from "./PetTasksTable";
+import { ResultGroup, ResultRow } from "./Results";
 
-function ItemsCard({ title, items }: { title: string; items: PetItemAmount[] }) {
+function Items({ title, items }: { title: string; items: PetItemAmount[] }) {
   if (items.length === 0) return null;
   return (
-    <Card title={title}>
-      <div className="space-y-3">
-        {items.map(({ name, amount }) => (
-          <Row key={name} label={name}>
-            {formatAmount(amount)}
-          </Row>
-        ))}
-      </div>
-    </Card>
+    <ResultGroup title={title}>
+      {items.map(({ name, amount }) => (
+        <ResultRow key={name} label={name} values={[formatAmount(amount)]} />
+      ))}
+    </ResultGroup>
   );
 }
 
@@ -33,30 +28,36 @@ interface PetResultsProps {
 
 export default function PetResults({ row, plan, currentXp }: PetResultsProps) {
   return (
-    <>
-      <CardTitle className="mb-1">{row.task.name}</CardTitle>
-      <p className="text-sm text-gray-400 mb-6">
-        {row.task.xp.toLocaleString("en-US")} XP every{" "}
-        {formatTime(row.rates.secondsPerTask)}
-      </p>
+    <section className="ic-panel ic-stack">
+      <div>
+        <h2 className="ic-h2">{row.task.name}</h2>
+        <p className="ic-small ic-soft">
+          {row.task.xp.toLocaleString("en-US")} XP every{" "}
+          {formatTime(row.rates.secondsPerTask)}
+        </p>
+      </div>
 
       {plan.tasks === 0 ? (
-        <p className="text-gray-300">Your pet has already reached this goal.</p>
+        <p className="ic-soft">Your pet has already reached this goal.</p>
       ) : (
-        <div className="space-y-4">
-          <Card title="To Reach Your Goal">
-            <div className="space-y-3">
-              <Row label="Time">{formatTime(plan.seconds)}</Row>
-              <Row label="Tasks">{formatNumber(plan.tasks)}</Row>
-              <Row label="XP (you get the same)">{formatNumber(plan.xp)}</Row>
-              <Row label="Pet Level After">{getLevel(currentXp + plan.xp)}</Row>
-              <Row label="Gold">{formatGold(plan.gold)}</Row>
-            </div>
-          </Card>
-          <ItemsCard title="Items Needed" items={plan.materials} />
-          <ItemsCard title="Items Received (average)" items={plan.loot} />
-        </div>
+        <>
+          <ResultGroup title="To reach your goal">
+            <ResultRow label="Time" values={[formatTime(plan.seconds)]} />
+            <ResultRow label="Tasks" values={[formatNumber(plan.tasks)]} />
+            <ResultRow
+              label="XP (you get the same)"
+              values={[formatNumber(plan.xp)]}
+            />
+            <ResultRow
+              label="Pet level after"
+              values={[getLevel(currentXp + plan.xp)]}
+            />
+            <ResultRow label="Gold" values={[formatGold(plan.gold)]} />
+          </ResultGroup>
+          <Items title="Items you need" items={plan.materials} />
+          <Items title="Items you get, on average" items={plan.loot} />
+        </>
       )}
-    </>
+    </section>
   );
 }

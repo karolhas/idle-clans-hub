@@ -19,7 +19,6 @@ interface UseLeaderboardQueryResult {
     error: string | null;
     hasMore: boolean;
     loadMoreData: () => void;
-    dataSource: "cache" | "api" | null;
     lastUpdated: Date | null;
     forceRefresh: () => void;
 }
@@ -29,6 +28,8 @@ export function useLeaderboardQuery(
     entityType: EntityType,
     category: LeaderboardCategory,
     stat: LeaderboardStat | null,
+    /** First place on the list; more than 1 to start near a player. */
+    startRank = 1,
 ): UseLeaderboardQueryResult {
     const {
         data,
@@ -39,12 +40,11 @@ export function useLeaderboardQuery(
         fetchNextPage,
         refetch,
         dataUpdatedAt,
-        isFetchedAfterMount,
     } = useInfiniteQuery<LeaderboardData, Error>({
-        queryKey: ["leaderboard", gameMode, entityType, category, stat],
+        queryKey: ["leaderboard", gameMode, entityType, category, stat, startRank],
         queryFn: ({ pageParam }) =>
             fetchLeaderboard(gameMode, entityType, category, stat!, pageParam as number, MAX_COUNT),
-        initialPageParam: 1,
+        initialPageParam: startRank,
         getNextPageParam: (lastPage, _allPages, lastPageParam) => {
             if (entityType === "clan") return undefined;
             return lastPage.entries.length === MAX_COUNT
@@ -61,12 +61,6 @@ export function useLeaderboardQuery(
     );
 
     const isLoading = isFetching && !isFetchingNextPage;
-
-    const dataSource: "cache" | "api" | null = data
-        ? isFetchedAfterMount
-            ? "api"
-            : "cache"
-        : null;
 
     const lastUpdated = dataUpdatedAt ? new Date(dataUpdatedAt) : null;
 
@@ -87,7 +81,6 @@ export function useLeaderboardQuery(
         error: error?.message ?? null,
         hasMore: hasNextPage ?? false,
         loadMoreData,
-        dataSource,
         lastUpdated,
         forceRefresh,
     };
