@@ -26,6 +26,10 @@ import {
 import { formatGold, formatNumber } from "@/utils/calculator/format";
 import { createMarketPrice, getGamePrice } from "@/utils/calculator/petCalculator";
 import { MAX_LEVEL } from "@/utils/common/constants/xpTable";
+import CalculatorPanel, {
+  CalculatorCard,
+  getClanLabel,
+} from "./CalculatorPanel";
 import CombatResults from "./CombatResults";
 import EnemiesTable, {
   COMPARE_ENEMIES,
@@ -34,8 +38,6 @@ import EnemiesTable, {
 } from "./EnemiesTable";
 import GearPicker from "./GearPicker";
 
-const CARD =
-  "bg-black/30 p-4 sm:p-6 rounded-2xl border border-white/10 hover:border-teal-500/50 transition-colors";
 const INPUT =
   "w-full px-3 py-2.5 bg-black/30 [&_option]:bg-black border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all";
 const LABEL = "block text-sm font-medium text-gray-400 mb-2";
@@ -166,7 +168,7 @@ function BestEnemy({ title, row, value, onSelect }: BestEnemyProps) {
     <button
       type="button"
       onClick={() => onSelect(row.enemy.id)}
-      className={`${CARD} flex items-center gap-4 text-left`}
+      className="bg-black/30 p-4 sm:p-6 rounded-2xl border border-white/10 hover:border-teal-500/50 transition-colors flex items-center gap-4 text-left"
     >
       <EnemyIcon enemy={row.enemy} size={56} />
       <span>
@@ -275,18 +277,15 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     rows.find(({ enemy }) => enemy.id === selectedId) ?? bestXp ?? rows[0];
 
   return (
-    <div className="bg-white/5 border border-white/10 p-4 sm:p-6 md:p-8 rounded-2xl shadow-2xl backdrop-blur-xl space-y-8">
+    <CalculatorPanel
+      title={player ? `${player.username}'s Combat` : "Combat"}
+      subtitle={
+        player
+          ? getClanLabel(player)
+          : "Load your profile or pick your gear below"
+      }
+    >
       <div>
-        <div className="mb-8 border-b border-white/5 pb-6">
-          <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300">
-            {player ? `${player.username}'s Calculator` : "Your Gear"}
-          </h2>
-          {player && (
-            <p className="text-gray-400">
-              {player.guildName ? `Clan: ${player.guildName}` : "No Clan"}
-            </p>
-          )}
-        </div>
         {setup.loadout.rightHand === undefined && (
           <p className="mb-4 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-sm">
             {player
@@ -459,7 +458,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
         </details>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 empty:hidden">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8 empty:hidden">
         <BestEnemy
           title="Best XP"
           row={bestXp}
@@ -482,8 +481,8 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className={`${CARD} lg:col-span-2 min-w-0`}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8 items-start">
+        <CalculatorCard className="lg:col-span-2 min-w-0">
           <EnemiesTable
             rows={rows}
             selectedId={selected?.enemy.id}
@@ -509,11 +508,11 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
             {usesMarket &&
               " Rare items may sell only a few times a day, so check the demand first."}
           </p>
-        </div>
-        <div className={`${CARD} min-w-0`}>
+        </CalculatorCard>
+        <CalculatorCard className="min-w-0">
           {selected && <CombatResults row={selected} />}
-        </div>
+        </CalculatorCard>
       </div>
-    </div>
+    </CalculatorPanel>
   );
 }
