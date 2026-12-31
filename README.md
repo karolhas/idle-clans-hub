@@ -39,6 +39,7 @@ Plan your progression effectively.
 - Accounts for boosts, upgrades, and clan bonuses.
 - Accurate time estimates based on your current setup.
 - **Pet Calculator**: Plans pet levels and compares pet tasks by XP and gold.
+- **Money Makers**: Ranks skilling tasks by gold per hour at live market prices.
 
 ![Calculator](public/docs/calculator_page.png)
 
@@ -111,7 +112,6 @@ The script reads the Idle Clans API, saves `utils/gamedata/items.json` and lists
 
 - 📈 **Ranking with filters** - Top 200 players leaderboard.
 - 🪧 **Your Next Skill** - Recommendations for your next skill cape.
-- **Profit Maker** - Advanced market crafting analysis.
 
 ## 🤝 Contributions
 

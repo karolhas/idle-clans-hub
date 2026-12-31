@@ -3,11 +3,12 @@
 import type { FormEvent } from "react";
 import Link from "next/link";
 import type { IconType } from "react-icons";
-import { FaCalculator, FaChartLine, FaPaw, FaSearch, FaTimes } from "react-icons/fa";
+import { FaCalculator, FaChartLine, FaCoins, FaPaw, FaSearch, FaTimes } from "react-icons/fa";
 
 const TABS = [
   { id: "xp", href: "/calculator", label: "Skills", icon: FaChartLine },
   { id: "pets", href: "/calculator/pets", label: "Pets", icon: FaPaw },
+  { id: "money", href: "/calculator/money-makers", label: "Money Makers", icon: FaCoins },
 ] as const;
 
 type CalculatorTab = (typeof TABS)[number]["id"];
@@ -15,6 +16,7 @@ type CalculatorTab = (typeof TABS)[number]["id"];
 const TITLES: Record<CalculatorTab, { title: string; icon: IconType }> = {
   xp: { title: "XP Calculator", icon: FaCalculator },
   pets: { title: "Pet Calculator", icon: FaPaw },
+  money: { title: "Money Makers", icon: FaCoins },
 };
 
 interface CalculatorHeaderProps {

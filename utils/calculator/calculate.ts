@@ -89,6 +89,14 @@ export interface CalculationResult {
     secondsPerAction: number;
     goldPerAction: number;
     actionsPerHour: number;
+    /** Average loot per action compared to the base amount. */
+    lootMultiplier: number;
+    /** Share of the materials still used when some can be saved. */
+    materialMultiplier: number;
+    /** Fishing: chance that the fish is cooked automatically, 0 to 1. */
+    cookChance: number;
+    /** Gold paid per action after discounts. */
+    goldCostPerAction: number;
     itemsPerHour: number | null;
     totalItems: number | null;
     goldPerHour: number;
@@ -300,10 +308,13 @@ export function calculateResults(
 
     let sellValue = item.goldValue;
     let sideGold = 0;
+    let cookChance = 0;
+    let materialMultiplier = 1;
+    let goldCostPerAction = 0;
 
     if (skill === 'fishing') {
         const cooked = findItem('cooking', item.name);
-        const cookChance =
+        cookChance =
             cooked && levelOf('cooking') >= cooked.level
                 ? gatheringBuffs.efficientFisherman * 0.1
                 : 0;
@@ -372,6 +383,7 @@ export function calculateResults(
             if (isBar) saveChance = gatheringBuffs.smeltingMagic * 0.1;
             else if (boosts.forgeryPotion) saveChance = FORGERY_SAVE_CHANCE;
         }
+        materialMultiplier = 1 - saveChance;
         addMaterial(isBar ? 'Ores' : 'Bars', units * (1 - saveChance));
         if (tin) addMaterial('Tin Ores', tin * (1 - saveChance));
         if (item.coalNeeded) addMaterial('Coal', item.coalNeeded);
@@ -384,7 +396,8 @@ export function calculateResults(
     }
     if (skill === 'farming') {
         const saveChance = gatheringBuffs.farmingTrickery * 0.1;
-        addMaterial('Seeds', 1 - saveChance);
+        materialMultiplier = 1 - saveChance;
+        addMaterial('Seeds', materialMultiplier);
         if (saveChance > 0) addExtra('Seeds Saved', saveChance);
     }
     if (skill === 'carpentry') {
@@ -395,15 +408,15 @@ export function calculateResults(
             skill === 'carpentry'
                 ? PLANK_BARGAIN_DISCOUNT[gatheringBuffs.plankBargain] ?? 0
                 : 0;
-        addMaterial('Gold Cost', item.goldCost * (1 - discount));
+        goldCostPerAction = item.goldCost * (1 - discount);
+        addMaterial('Gold Cost', goldCostPerAction);
     }
     if (item.flaxNeeded) {
+        if (upgradeBuffs.delicateManufacturing && !isTopTier)
+            materialMultiplier = 1 - DELICATE_MANUFACTURING_SAVING;
         addMaterial(
             item.name.replace(/ (Robe|Trousers)$/, ' Flax'),
-            item.flaxNeeded *
-                (upgradeBuffs.delicateManufacturing && !isTopTier
-                    ? 1 - DELICATE_MANUFACTURING_SAVING
-                    : 1)
+            item.flaxNeeded * materialMultiplier
         );
     }
     // The Treasury Key is only used up by a successful plunder
@@ -412,6 +425,8 @@ export function calculateResults(
         (skill === 'brewing' && boosts.guardiansTool
             ? 1 - BREWSPOON_SAVING
             : 1);
+    if (skill === 'brewing' || skill === 'plundering')
+        materialMultiplier = ingredientShare;
     Object.entries(item.ingredients ?? {}).forEach(([name, amount]) =>
         addMaterial(name, amount * ingredientShare)
     );
@@ -468,6 +483,10 @@ export function calculateResults(
         secondsPerAction,
         goldPerAction,
         actionsPerHour,
+        lootMultiplier,
+        materialMultiplier,
+        cookChance,
+        goldCostPerAction,
         itemsPerHour: givesItems ? itemsPerAction * actionsPerHour : null,
         totalItems: givesItems ? itemsPerAction * actions : null,
         goldPerHour: goldPerAction * actionsPerHour,
