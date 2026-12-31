@@ -58,6 +58,8 @@ Deep dive into player statistics.
 Analyze clan performance.
 
 - Detailed member lists and hierarchies.
+- **Clan Activity**: XP each member gained in the last 24 hours, 3 days or 7 days.
+- **Clan Cup**: The clan's place in every objective of the current and previous cup.
 - Clan upgrade progression.
 - Aggregated skill statistics.
 

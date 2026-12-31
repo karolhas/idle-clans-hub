@@ -5,6 +5,8 @@ import {
     fetchLeaderboard,
     fetchClanLeaderboardProfile,
     fetchClanLogs,
+    fetchClanExperience,
+    fetchClanCupStandings,
 } from "@/lib/api/apiService";
 
 jest.mock("axios");
@@ -173,5 +175,50 @@ describe("fetchClanLogs", () => {
     it("returns no logs on 404", async () => {
         mockedAxios.get.mockRejectedValueOnce(notFound);
         await expect(fetchClanLogs("Ghost", 500)).resolves.toEqual([]);
+    });
+});
+
+describe("fetchClanExperience", () => {
+    beforeEach(() => {
+        mockedAxios.get.mockReset();
+        mockIsAxiosError();
+    });
+
+    it("returns null when nobody gained XP", async () => {
+        mockedAxios.get.mockRejectedValueOnce(notFound);
+        await expect(fetchClanExperience("Ghost", 168)).resolves.toBeNull();
+    });
+
+    it("throws on other errors, so a failure is not shown as no activity", async () => {
+        mockedAxios.get.mockRejectedValueOnce({ isAxiosError: true, response: { status: 500 } });
+        await expect(fetchClanExperience("BDP", 168)).rejects.toThrow();
+    });
+});
+
+describe("fetchClanCupStandings", () => {
+    const standings = [{ objective: "Mining", score: 1, rank: 2 }];
+
+    beforeEach(() => {
+        mockedAxios.get.mockReset();
+        mockIsAxiosError();
+    });
+
+    it("finds an ironman clan after the default mode has no results", async () => {
+        mockedAxios.get.mockImplementation((_url, config) =>
+            (config?.params as { gameMode: string }).gameMode === "ironman"
+                ? Promise.resolve({ data: standings })
+                : Promise.reject(notFound)
+        );
+
+        await expect(fetchClanCupStandings("Stark", true)).resolves.toEqual(standings);
+        expect(mockedAxios.get).toHaveBeenCalledWith(
+            expect.stringContaining("/ClanCup/standings/Stark"),
+            expect.objectContaining({ params: { gameMode: "default", previousCup: true } })
+        );
+    });
+
+    it("returns no standings when the clan is in no cup", async () => {
+        mockedAxios.get.mockRejectedValue(notFound);
+        await expect(fetchClanCupStandings("Ghost", false)).resolves.toEqual([]);
     });
 });
