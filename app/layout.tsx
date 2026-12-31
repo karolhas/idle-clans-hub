@@ -10,7 +10,8 @@ import { PRE_PAINT_SCRIPT } from "@/utils/preferences/prePaintScript";
 import { Providers } from "./providers";
 
 const textFont = Zalando_Sans({
-  subsets: ["latin", "latin-ext"],
+  // Other letters load only on pages that show them
+  subsets: ["latin"],
   variable: "--font-zalando",
   display: "swap",
   // Next has no measurements of this font for a matching fallback
@@ -18,7 +19,7 @@ const textFont = Zalando_Sans({
 });
 
 const displayFont = Zalando_Sans_Expanded({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-zalando-expanded",
   display: "swap",
   // Next has no measurements of this font for a matching fallback
