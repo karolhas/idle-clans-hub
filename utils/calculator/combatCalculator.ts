@@ -442,8 +442,11 @@ function getEnemyAttacksPerKill(
     return attacksToKill / intervalRatio - 0.5;
   }
 
-  // Chance of every amount of health left after each of the player's attacks
-  let chances = new Array<number>(enemy.health + 1).fill(0);
+  // Chance of every amount of health left after each of the player's attacks.
+  // The zeros above full health let the loop below look one hit further, and two
+  // reused arrays keep it fast: it runs up to 300,000 times for every enemy
+  let chances = new Float64Array(enemy.health + maxHit + 2);
+  let next = new Float64Array(chances.length);
   chances[enemy.health] = 1;
   const chancePerHit = hitChance / (maxHit - minHit + 1);
   let playerAttacks = 0;
@@ -451,16 +454,16 @@ function getEnemyAttacksPerKill(
 
   for (let attack = 1; ; attack++) {
     for (; playerAttacks < Math.floor(attack * intervalRatio); playerAttacks++) {
-      const next = new Array<number>(enemy.health + 1).fill(0);
       let inReach = 0;
       for (let left = enemy.health; left > 0; left--) {
-        inReach += chances[left + minHit] ?? 0;
-        inReach -= chances[left + maxHit + 1] ?? 0;
+        inReach += chances[left + minHit];
+        inReach -= chances[left + maxHit + 1];
         next[left] = chances[left] * (1 - hitChance) + inReach * chancePerHit;
       }
-      chances = next;
+      [chances, next] = [next, chances];
     }
-    const alive = chances.reduce((sum, chance) => sum + chance, 0);
+    let alive = 0;
+    for (let left = 1; left <= enemy.health; left++) alive += chances[left];
     if (alive < ALIVE_CUTOFF) return enemyAttacks;
     enemyAttacks += alive;
   }

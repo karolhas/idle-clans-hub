@@ -12,7 +12,7 @@ interface WikiModalProps {
 }
 
 export function WikiModal({ isOpen, onClose, itemName }: WikiModalProps) {
-  const { content, error, isLoading } = useWikiContent(itemName);
+  const { data: content, error, isLoading } = useWikiContent(itemName);
   const modalRef = useRef<HTMLDivElement>(null);
 
   useModalDismiss(modalRef, onClose, isOpen);

@@ -61,7 +61,6 @@ export default function EquipmentDisplay({ equipment }: EquipmentDisplayProps) {
                     ? "drop-shadow(0 0 8px rgba(0, 191, 255, 0.6))"
                     : "none",
                 }}
-                unoptimized
                 onError={() => setFailedImages((failed) => [...failed, image])}
               />
             )}

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
 import type { ClanData } from "@/types/clan.types";
 import type {
@@ -251,21 +251,23 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     dailyBoost,
   ]);
 
+  // The results follow a moment later, so that typing never waits for them
+  const calculatedSetup = useDeferredValue(setup);
+  const onAssignment = calculatedSetup.goal === "assignment";
   const rows: EnemyRow[] = useMemo(() => {
     const getPrice =
       usesMarket && prices ? createMarketPrice(prices) : getGamePrice;
     return ENEMIES.filter(
       (enemy) =>
-        (goal !== "assignment" || enemy.assignable) &&
-        (withBosses || !enemy.boss)
+        (!onAssignment || enemy.assignable) && (withBosses || !enemy.boss)
     ).map((enemy) => ({
       enemy,
-      result: getCombatResult(setup, enemy, getPrice),
-      unlocked: setup.levels.exterminating >= (enemy.exterminatingLevel ?? 0),
+      result: getCombatResult(calculatedSetup, enemy, getPrice),
+      unlocked:
+        calculatedSetup.levels.exterminating >= (enemy.exterminatingLevel ?? 0),
     }));
-  }, [setup, goal, withBosses, usesMarket, prices]);
+  }, [calculatedSetup, onAssignment, withBosses, usesMarket, prices]);
 
-  const onAssignment = goal === "assignment";
   const survivable = rows.filter(
     ({ unlocked, result }) => unlocked && !result.deadly
   );

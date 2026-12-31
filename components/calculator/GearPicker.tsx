@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import Image from "next/image";
 import { Tooltip } from "react-tooltip";
 import EquipmentLayout from "@/components/player/EquipmentLayout";
@@ -60,7 +60,7 @@ interface GearPickerProps {
   onChange: (loadout: Loadout) => void;
 }
 
-export default function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
+function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
   const isTwoHanded = TWO_HANDED.has(loadout.rightHand ?? -1);
 
   const [open, setOpen] = useState<{ slot: string; anchor: HTMLElement }>();
@@ -104,7 +104,6 @@ export default function GearPicker({ loadout, worn, onChange }: GearPickerProps)
               width={40}
               height={40}
               className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
-              unoptimized
             />
           ) : (
             !disabled && (
@@ -152,3 +151,6 @@ export default function GearPicker({ loadout, worn, onChange }: GearPickerProps)
     </>
   );
 }
+
+/** Skips rendering while other inputs of the calculator change. */
+export default memo(GearPicker);

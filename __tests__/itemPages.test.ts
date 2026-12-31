@@ -1,5 +1,4 @@
 import { existsSync } from "node:fs";
-import axios from "axios";
 import { fetchItemOffers, fetchItemPriceHistory } from "@/lib/api/itemMarket";
 import type { PricePoint } from "@/types/itemMarket.types";
 import { getItemImage } from "@/utils/equipmentHelper";
@@ -98,24 +97,32 @@ describe("price chart", () => {
 });
 
 describe("item market API", () => {
-  afterEach(() => jest.restoreAllMocks());
+  const originalFetch = global.fetch;
+  const answerWith = (body: unknown) => {
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => body,
+    })) as unknown as typeof fetch;
+  };
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
 
   it("sorts offers from the best one", async () => {
-    jest.spyOn(axios, "get").mockResolvedValue({
-      data: {
-        lowestSellPricesWithVolume: [
-          { key: 90, value: 2 },
-          { key: 88, value: 5 },
-        ],
-        highestBuyPricesWithVolume: [
-          { key: 50, value: 1 },
-          { key: 53, value: 7 },
-        ],
-        averagePrice1Day: 64,
-        averagePrice7Days: 78,
-        averagePrice30Days: 73,
-        tradeVolume1Day: 10,
-      },
+    answerWith({
+      lowestSellPricesWithVolume: [
+        { key: 90, value: 2 },
+        { key: 88, value: 5 },
+      ],
+      highestBuyPricesWithVolume: [
+        { key: 50, value: 1 },
+        { key: 53, value: 7 },
+      ],
+      averagePrice1Day: 64,
+      averagePrice7Days: 78,
+      averagePrice30Days: 73,
+      tradeVolume1Day: 10,
     });
     const offers = await fetchItemOffers(2);
     expect(offers.sellOffers[0]).toEqual({ price: 88, volume: 5 });
@@ -123,17 +130,15 @@ describe("item market API", () => {
   });
 
   it("reads price history", async () => {
-    jest.spyOn(axios, "get").mockResolvedValue({
-      data: [
-        {
-          timestamp: "2026-12-30T00:00:00Z",
-          lowesSellPrice: 52,
-          highestSellPrice: 122,
-          averagePrice: 89,
-          tradeVolume: 26652,
-        },
-      ],
-    });
+    answerWith([
+      {
+        timestamp: "2026-12-30T00:00:00Z",
+        lowesSellPrice: 52,
+        highestSellPrice: 122,
+        averagePrice: 89,
+        tradeVolume: 26652,
+      },
+    ]);
     expect(await fetchItemPriceHistory(2, "30d")).toEqual([
       {
         time: Date.UTC(2026, 11, 30),

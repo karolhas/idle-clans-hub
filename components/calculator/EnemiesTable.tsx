@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import Image from "next/image";
 import type { Enemy } from "@/types/combat.types";
 import { formatGold, formatNumber } from "@/utils/calculator/format";
@@ -42,7 +42,6 @@ export function EnemyIcon({ enemy, size }: { enemy: Enemy; size: number }) {
       height={size}
       className="object-contain shrink-0"
       style={{ width: size, height: size }}
-      unoptimized
     />
   );
 }
@@ -54,7 +53,7 @@ interface EnemiesTableProps {
   onAssignment: boolean;
 }
 
-export default function EnemiesTable({
+function EnemiesTable({
   rows,
   selectedId,
   onSelect,
@@ -180,3 +179,6 @@ export default function EnemiesTable({
     </>
   );
 }
+
+/** Skips rendering while only the inputs above the table change. */
+export default memo(EnemiesTable);
