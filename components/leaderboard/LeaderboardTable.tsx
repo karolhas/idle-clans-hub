@@ -126,6 +126,8 @@ export default function LeaderboardTable({
                 <td className="px-6 py-4 whitespace-nowrap">
                   {/* Pets are listed under the name of their owner */}
                   <Link
+                    // Loading all the listed profiles in advance is a waste
+                    prefetch={false}
                     href={`/${entityType === 'clan' ? 'clan' : 'player'}/${encodeURIComponent(entry.name)}`}
                     className="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
                   >

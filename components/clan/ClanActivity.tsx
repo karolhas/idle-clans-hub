@@ -109,6 +109,7 @@ function MemberRow({ member, place, topXp }: MemberRowProps) {
       <span className="truncate">
         <Link
           href={getSearchPath("player", memberName)}
+          prefetch={false}
           className={`font-medium hover:text-emerald-400 transition-colors ${
             isIdle ? "text-gray-500" : "text-gray-200"
           }`}
