@@ -9,6 +9,8 @@ export interface GameItem {
   value: number;
   notSellable?: boolean;
   untradeable?: boolean;
+  /** Removed from the game, or never added to it. */
+  unavailable?: boolean;
   /** Invocation power for sacrificing one; absent when it can't be sacrificed. */
   ritualPower?: number;
   /** In the order of STAT_KEYS in utils/itemStats.ts; absent when all are 0. */

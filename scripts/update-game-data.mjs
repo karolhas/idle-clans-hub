@@ -1,11 +1,13 @@
-// Refreshes utils/gamedata/items.json and pet-tasks.json from the Idle Clans API
-// and downloads icons that equippable items are missing. Run: npm run update-game-data
+// Refreshes utils/gamedata/items.json, pet-tasks.json and recipes.json from the
+// Idle Clans API and downloads icons that equippable and tradeable items are
+// missing. Run: npm run update-game-data
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const API_URL = "https://query.idleclans.com/api";
 const WIKI_API_URL = "https://idleclans.wiki/w/api.php";
 const ITEMS_FILE = new URL("../utils/gamedata/items.json", import.meta.url);
 const PET_TASKS_FILE = new URL("../utils/gamedata/pet-tasks.json", import.meta.url);
+const RECIPES_FILE = new URL("../utils/gamedata/recipes.json", import.meta.url);
 const ICONS_DIR = new URL("../public/gameimages/", import.meta.url);
 
 // Order must match STAT_KEYS in utils/itemStats.ts
@@ -187,6 +189,60 @@ const getPetTasks = (gameData, items) => {
   );
 };
 
+const RECIPE_NAME_OVERRIDES = {
+  ...TASK_NAME_OVERRIDES,
+  storage_name_foodstorage: "Food Storage",
+  storage_name_seedstorage: "Seed Storage",
+  storage_name_orestorage: "Ore Storage",
+  storage_name_ammunitionstorage: "Ammunition Storage",
+  storage_name_potionstorage: "Potion Storage",
+  storage_name_keystorage: "Key Storage",
+};
+// Skills that have no task group of their own in the API
+const COMBAT_SKILLS = { 1: "attack", 2: "strength", 3: "defence", 4: "archery", 5: "magic", 6: "health" };
+
+/** Every skilling task that gives or uses an item, before any boosts. */
+const getRecipes = (gameData, items) => {
+  const names = new Map(items.map(({ id, name }) => [id, name]));
+  const groups = Object.entries(gameData.Tasks).filter(([skill]) => skill !== "Combat");
+  const skillNames = new Map(Object.entries(COMBAT_SKILLS).map(([id, name]) => [Number(id), name]));
+  groups
+    // Item creation is split between skills that have their own group
+    .filter(([skill]) => skill !== "ItemCreation")
+    .forEach(([skill, [{ Items }]]) => skillNames.set(Items[0].Skill, skill.toLowerCase()));
+
+  return groups.flatMap(([, categories]) =>
+    categories
+      .flatMap(({ Items }) => Items)
+      .filter((raw) => !raw.Disabled && !raw.Hidden)
+      .filter((raw) => raw.ItemReward >= 0 || raw.Costs?.length)
+      .map((raw) => {
+        const hasProduct = raw.ItemReward >= 0;
+        const requirements = [
+          { Skill: raw.Skill, Level: raw.LevelRequirement },
+          ...raw.AdditionalLevelRequirements,
+        ];
+        return {
+          skill: skillNames.get(raw.Skill),
+          name:
+            RECIPE_NAME_OVERRIDES[raw.Name] ??
+            (hasProduct ? names.get(raw.ItemReward) : undefined) ??
+            getName(raw.Name),
+          levels: Object.fromEntries(
+            requirements.map(({ Skill, Level }) => {
+              if (!skillNames.has(Skill)) throw new Error(`Unknown skill ${Skill}`);
+              return [skillNames.get(Skill), Level];
+            }),
+          ),
+          seconds: raw.BaseTime / 1000,
+          xp: raw.ExpReward,
+          costs: (raw.Costs ?? []).map(({ Item, Amount }) => [Item, Amount]),
+          ...(hasProduct && { product: [raw.ItemReward, raw.ItemAmount || 1] }),
+        };
+      }),
+  );
+};
+
 const fetchOk = async (url) => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
@@ -252,6 +308,7 @@ const items = rawItems
       value: raw.BaseValue,
       ...(raw.CanNotBeSoldToGameShop && { notSellable: true }),
       ...(raw.CanNotBeTraded && { untradeable: true }),
+      ...((raw.Discontinued || raw.Unobtainable) && { unavailable: true }),
       ...(ritualPower && { ritualPower }),
       ...(stats.some(Boolean) && { stats }),
     };
@@ -285,13 +342,28 @@ writeFileSync(
 );
 console.log(`Saved ${petTasks.length} pet tasks`);
 
+const recipes = getRecipes(gameData, items);
+writeFileSync(
+  RECIPES_FILE,
+  `[\n${recipes.map((recipe) => JSON.stringify(recipe)).join(",\n")}\n]\n`,
+);
+console.log(`Saved ${recipes.length} recipes`);
+
+const isTradeable = (raw) =>
+  !raw.CanNotBeTraded && !raw.Discontinued && !raw.Unobtainable;
+
 // Enchanted jewellery shares its icon with the plain version
 const missingIcons = rawItems
-  .filter(({ EquipmentSlot, Name }) => EquipmentSlot && !Name.endsWith("_enchanted"))
+  .filter((raw) => raw.EquipmentSlot || isTradeable(raw))
+  .filter(({ Name }) => !Name.endsWith("_enchanted"))
   .map(({ Name }) => Name)
-  .filter((key) => !existsSync(new URL(`${key}.png`, ICONS_DIR)))
-  .slice(0, 50); // the wiki accepts 50 titles per request
-const failed = await downloadIcons(missingIcons);
+  .filter((key) => !existsSync(new URL(`${key}.png`, ICONS_DIR)));
+
+const TITLES_PER_REQUEST = 50; // limit of the wiki
+const failed = [];
+for (let i = 0; i < missingIcons.length; i += TITLES_PER_REQUEST) {
+  failed.push(...(await downloadIcons(missingIcons.slice(i, i + TITLES_PER_REQUEST))));
+}
 if (failed.length > 0) {
   console.log(`No icon on the wiki for: ${failed.join(", ")}`);
 }

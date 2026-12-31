@@ -5,6 +5,7 @@ import {
   FaChartLine,
   FaCoins,
   FaFire,
+  FaSearch,
   FaShoppingCart,
   FaStore,
   FaSync,
@@ -70,18 +71,27 @@ export default function MarketPage() {
                 </p>
               </div>
 
-              <button
-                className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 flex items-center gap-2 shadow-lg ${
-                  loading
-                    ? "bg-white/5 text-gray-500 cursor-not-allowed"
-                    : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-900/20 hover:scale-105"
-                }`}
-                onClick={refresh}
-                disabled={loading}
-              >
-                <FaSync className={loading ? "animate-spin" : ""} />
-                {loading ? "Refreshing..." : "Refresh Data"}
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/items"
+                  className="px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/10 transition-colors"
+                >
+                  <FaSearch />
+                  All Item Prices
+                </Link>
+                <button
+                  className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 flex items-center gap-2 shadow-lg ${
+                    loading
+                      ? "bg-white/5 text-gray-500 cursor-not-allowed"
+                      : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-900/20 hover:scale-105"
+                  }`}
+                  onClick={refresh}
+                  disabled={loading}
+                >
+                  <FaSync className={loading ? "animate-spin" : ""} />
+                  {loading ? "Refreshing..." : "Refresh Data"}
+                </button>
+              </div>
             </div>
 
             {/* Controls Section */}
@@ -171,7 +181,15 @@ export default function MarketPage() {
             market. Underpriced items are compared with the 24-hour average. The
             Ritual Power tab shows the cheapest items to sacrifice for
             Invocation. Use
-            the toggles above to match your in-game setup. For a full walkthrough of this tool, read our{" "}
+            the toggles above to match your in-game setup. For the price history,
+            offers and recipes of one item, open its page from the{" "}
+            <Link
+              href="/items"
+              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2"
+            >
+              item list
+            </Link>
+            . For a full walkthrough of this tool, read our{" "}
             <Link
               href="/guides/how-to-use-market-analytics"
               className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2"
