@@ -11,9 +11,9 @@ import { FaCheck, FaChevronDown, FaSearch } from "react-icons/fa";
 import { getItemImage } from "@/utils/equipmentHelper";
 import { getItem } from "@/utils/gamedata/items";
 
-const WIDTH = 288;
-const HEIGHT = 384;
-const MIN_HEIGHT = 260;
+const WIDTH = 224;
+const HEIGHT = 288;
+const MIN_HEIGHT = 200;
 const GAP = 8;
 
 export interface ItemOption {
@@ -178,8 +178,8 @@ export default function ItemPicker({
       style={{ ...position, width: WIDTH }}
       className="absolute z-50 flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0a1f1f] shadow-2xl focus:outline-none"
     >
-      <div className="relative p-2 border-b border-white/10">
-        <FaSearch className="absolute left-5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500 pointer-events-none" />
+      <div className="relative p-1.5 border-b border-white/10">
+        <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-500 pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
@@ -197,7 +197,7 @@ export default function ItemPicker({
             // The first match, below its group's header
             setActive(event.target.value.trim() && options[0]?.group ? 1 : 0);
           }}
-          className="w-full pl-9 pr-3 py-2 text-base sm:text-sm bg-black/30 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
+          className="w-full pl-8 pr-2 py-1 text-base sm:text-xs bg-black/30 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
         />
       </div>
 
@@ -227,7 +227,7 @@ export default function ItemPicker({
                 aria-label={`${row.group}, ${row.count} items${
                   isCollapsed ? ", collapsed" : ""
                 }`}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-emerald-400 select-none ${
+                className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider text-emerald-400 select-none ${
                   isSearching ? "" : "cursor-pointer"
                 } ${highlight}`}
               >
@@ -237,7 +237,7 @@ export default function ItemPicker({
                 </span>
                 {!isSearching && (
                   <FaChevronDown
-                    className={`w-3 h-3 text-gray-500 transition-transform ${
+                    className={`w-2.5 h-2.5 text-gray-500 transition-transform ${
                       isCollapsed ? "-rotate-90" : ""
                     }`}
                   />
@@ -254,18 +254,18 @@ export default function ItemPicker({
               key={option?.id ?? "empty"}
               {...rowProps}
               aria-selected={selected}
-              className={`flex items-center gap-3 px-3 py-1.5 rounded-lg text-sm cursor-pointer ${
+              className={`flex items-center gap-2 px-2 py-1.5 sm:py-1 rounded-md text-xs cursor-pointer ${
                 index === active ? "text-white" : "text-gray-300"
               } ${highlight}`}
             >
-              <span className="shrink-0 w-8 h-8 flex items-center justify-center text-gray-600">
+              <span className="shrink-0 w-5 h-5 flex items-center justify-center text-gray-600">
                 {item ? (
                   <Image
                     src={getItemImage(item)}
                     alt=""
-                    width={32}
-                    height={32}
-                    className="w-8 h-8 object-contain"
+                    width={20}
+                    height={20}
+                    className="w-5 h-5 object-contain"
                     unoptimized
                   />
                 ) : (
@@ -276,13 +276,13 @@ export default function ItemPicker({
                 {option?.name ?? "Empty"}
               </span>
               {selected && (
-                <FaCheck className="shrink-0 w-3 h-3 text-emerald-400" />
+                <FaCheck className="shrink-0 w-2.5 h-2.5 text-emerald-400" />
               )}
             </div>
           );
         })}
         {!rows.length && (
-          <p className="px-3 py-6 text-center text-sm text-gray-500">
+          <p className="px-2 py-4 text-center text-xs text-gray-500">
             No items found
           </p>
         )}
