@@ -81,7 +81,8 @@ export default function EnemiesTable({
   return (
     <>
       <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
-        <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300">
+        <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-teal-500" />
           Enemies
         </h2>
         <label className="flex items-center gap-2 text-sm text-gray-400">
@@ -89,7 +90,7 @@ export default function EnemiesTable({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as EnemySort)}
-            className="py-1.5 px-3 text-sm rounded-lg bg-black border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50"
+            className="py-1.5 px-3 text-sm rounded-lg bg-black/30 [&_option]:bg-black border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50"
           >
             <option value="xp">XP per hour</option>
             {onAssignment && (
@@ -103,7 +104,7 @@ export default function EnemiesTable({
 
       <div className="max-h-[40rem] overflow-auto custom-scrollbar">
         <table className="min-w-full whitespace-nowrap text-sm">
-          <thead className="bg-black sticky top-0 z-10">
+          <thead className="bg-[#0b1413] sticky top-0 z-10">
             <tr>
               {headers.map((header, index) => (
                 <th

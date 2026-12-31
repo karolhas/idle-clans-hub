@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
 import type { ClanData } from "@/types/clan.types";
@@ -34,11 +35,9 @@ import EnemiesTable, {
 import GearPicker from "./GearPicker";
 
 const CARD =
-  "bg-black/60 p-4 sm:p-6 rounded-2xl border-2 border-white/10 backdrop-blur-md shadow-xl";
-const CARD_TITLE =
-  "text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 mb-6";
+  "bg-black/30 p-4 sm:p-6 rounded-2xl border border-white/10 hover:border-teal-500/50 transition-colors";
 const INPUT =
-  "w-full px-3 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all";
+  "w-full px-3 py-2.5 bg-black/30 [&_option]:bg-black border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all";
 const LABEL = "block text-sm font-medium text-gray-400 mb-2";
 const SECTION = "mt-6 pt-6 border-t border-white/5";
 
@@ -139,7 +138,7 @@ interface ToggleProps {
 
 function Toggle({ label, effect, checked, onChange }: ToggleProps) {
   return (
-    <label className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-emerald-500/30 transition-colors cursor-pointer">
+    <label className="flex items-start gap-3 p-3 rounded-xl bg-black/30 border border-white/10 hover:border-emerald-500/30 transition-colors cursor-pointer">
       <input
         type="checkbox"
         checked={checked}
@@ -167,7 +166,7 @@ function BestEnemy({ title, row, value, onSelect }: BestEnemyProps) {
     <button
       type="button"
       onClick={() => onSelect(row.enemy.id)}
-      className={`${CARD} flex items-center gap-4 text-left hover:border-emerald-500/40 transition-colors`}
+      className={`${CARD} flex items-center gap-4 text-left`}
     >
       <EnemyIcon enemy={row.enemy} size={56} />
       <span>
@@ -276,9 +275,18 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     rows.find(({ enemy }) => enemy.id === selectedId) ?? bestXp ?? rows[0];
 
   return (
-    <div className="space-y-6">
-      <div className={CARD}>
-        <h2 className={CARD_TITLE}>Your Gear</h2>
+    <div className="bg-white/5 border border-white/10 p-4 sm:p-6 md:p-8 rounded-2xl shadow-2xl backdrop-blur-xl space-y-8">
+      <div>
+        <div className="mb-8 border-b border-white/5 pb-6">
+          <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300">
+            {player ? `${player.username}'s Calculator` : "Your Gear"}
+          </h2>
+          {player && (
+            <p className="text-gray-400">
+              {player.guildName ? `Clan: ${player.guildName}` : "No Clan"}
+            </p>
+          )}
+        </div>
         {setup.loadout.rightHand === undefined && (
           <p className="mb-4 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-sm">
             {player
@@ -295,8 +303,18 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
           <legend className="sr-only">Levels</legend>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             {COMBAT_SKILLS.map((skill) => (
-              <label key={skill} className="block">
-                <span className="block text-xs text-gray-400 mb-1 capitalize">
+              <label
+                key={skill}
+                className="flex flex-col items-center p-3 rounded-xl bg-black/30 border border-white/10 hover:border-white/20 transition-colors"
+              >
+                <Image
+                  src={`/skills/${skill}.png`}
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 mb-2 object-contain drop-shadow-md"
+                />
+                <span className="mb-2 text-xs font-medium text-gray-400 capitalize tracking-wide">
                   {skill}
                 </span>
                 <input
@@ -310,7 +328,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
                       [skill]: e.target.value,
                     }))
                   }
-                  className={INPUT}
+                  className={`${INPUT} text-center`}
                 />
               </label>
             ))}
