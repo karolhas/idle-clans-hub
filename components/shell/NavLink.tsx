@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import IntentLink from "@/components/ui/IntentLink";
 import { getActivePage, type NavPage } from "@/utils/navigation";
 
 interface NavLinkProps {
@@ -21,7 +21,7 @@ export default function NavLink({
   const isActive = getActivePage(usePathname()) === href;
 
   return (
-    <Link
+    <IntentLink
       href={href}
       title={title}
       onClick={onClick}
@@ -30,6 +30,6 @@ export default function NavLink({
     >
       <Icon size={iconSize} />
       <span>{title}</span>
-    </Link>
+    </IntentLink>
   );
 }

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { IconType } from "react-icons";
 import { TbChevronRight, TbExternalLink } from "react-icons/tb";
+import IntentLink from "./IntentLink";
 
 const ARROW_SIZE = 18;
 
@@ -23,7 +23,7 @@ export default function ToolLink({
 }: ToolLinkProps) {
   const newTab = { target: "_blank", rel: "noopener noreferrer" };
   return (
-    <Link href={href} className="ic-tool" {...(isExternal && newTab)}>
+    <IntentLink href={href} className="ic-tool" {...(isExternal && newTab)}>
       <Icon />
       <span>
         <span className="ic-strong block">{title}</span>
@@ -34,6 +34,6 @@ export default function ToolLink({
       ) : (
         <TbChevronRight size={ARROW_SIZE} />
       )}
-    </Link>
+    </IntentLink>
   );
 }
