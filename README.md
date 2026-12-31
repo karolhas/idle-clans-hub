@@ -39,6 +39,7 @@ Plan your progression effectively.
 - Accounts for boosts, upgrades, and clan bonuses.
 - Accurate time estimates based on your current setup.
 - **Pet Calculator**: Plans pet levels and compares pet tasks by XP and gold.
+- **Combat Calculator**: Finds the enemy that gives your gear the most XP or gold per hour.
 
 ![Calculator](public/docs/calculator_page.png)
 
