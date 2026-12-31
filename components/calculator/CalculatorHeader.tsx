@@ -6,6 +6,7 @@ import type { IconType } from "react-icons";
 import {
   FaCalculator,
   FaChartLine,
+  FaCoins,
   FaFistRaised,
   FaPaw,
   FaSearch,
@@ -15,6 +16,7 @@ import {
 const TABS = [
   { id: "xp", href: "/calculator", label: "Skills", icon: FaChartLine },
   { id: "pets", href: "/calculator/pets", label: "Pets", icon: FaPaw },
+  { id: "money", href: "/calculator/money-makers", label: "Money Makers", icon: FaCoins },
   {
     id: "combat",
     href: "/calculator/combat",
@@ -28,6 +30,7 @@ type CalculatorTab = (typeof TABS)[number]["id"];
 const TITLES: Record<CalculatorTab, { title: string; icon: IconType }> = {
   xp: { title: "XP Calculator", icon: FaCalculator },
   pets: { title: "Pet Calculator", icon: FaPaw },
+  money: { title: "Money Makers", icon: FaCoins },
   combat: { title: "Combat Calculator", icon: FaFistRaised },
 };
 
@@ -75,7 +78,7 @@ export default function CalculatorHeader({
               key={id}
               href={href}
               aria-current={activeTab === id ? "page" : undefined}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-300 ${
+              className={`flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${
                 activeTab === id
                   ? "bg-emerald-600/90 text-white shadow-[0_0_20px_rgba(16,185,129,0.2)] border border-emerald-500/50"
                   : "text-gray-400 hover:text-white hover:bg-white/5 border border-transparent"

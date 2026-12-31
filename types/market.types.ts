@@ -14,6 +14,13 @@ export interface LatestPriceEntry {
 
 export type LatestPricesResponse = LatestPriceEntry[];
 
+export interface MarketSummaryEntry {
+  itemId: number;
+  tradeVolume: number;
+}
+
+export type MarketSummaryResponse = Record<string, MarketSummaryEntry>;
+
 // Local index of items from utils/gamedata/items.json
 export interface IndexedItem {
   id: number;

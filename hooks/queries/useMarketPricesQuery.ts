@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { fetchLatestMarketPrices } from "@/lib/api/market";
+import { fetchLatestMarketPrices, fetchMarketSummary } from "@/lib/api/market";
 import {
     computeGameSell,
     getIndexedItem,
@@ -13,6 +13,7 @@ import {
 } from "@/utils/market";
 import type {
     LatestPriceEntry,
+    MarketSummaryResponse,
     ProfitableRow,
     RitualBuyRow,
     RitualSacrificeRow,
@@ -21,6 +22,7 @@ import type {
 
 // Returning to the page sooner than this reuses the loaded prices
 const PRICES_STALE_TIME = 60 * 1000;
+const SUMMARY_STALE_TIME = 5 * 60 * 1000;
 
 // A new array on every render would recompute all rows
 const NO_PRICES: LatestPriceEntry[] = [];
@@ -41,6 +43,15 @@ export function useLatestPricesQuery(enabled = true) {
         queryKey: ["market", "prices"],
         queryFn: () => fetchLatestMarketPrices(true),
         staleTime: PRICES_STALE_TIME,
+        enabled,
+    });
+}
+
+export function useMarketSummaryQuery(enabled = true) {
+    return useQuery<MarketSummaryResponse, Error>({
+        queryKey: ["market", "summary", "1d"],
+        queryFn: fetchMarketSummary,
+        staleTime: SUMMARY_STALE_TIME,
         enabled,
     });
 }

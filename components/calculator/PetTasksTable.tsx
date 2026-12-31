@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CardTitle } from "./CalculatorPanel";
 import type { PetTask } from "@/types/pet.types";
 import { formatGold, formatNumber, formatTime } from "@/utils/calculator/format";
 import type { PetTaskRates } from "@/utils/calculator/petCalculator";
@@ -53,9 +54,7 @@ export default function PetTasksTable({
   return (
     <>
       <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
-        <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300">
-          Pet Tasks
-        </h2>
+        <CardTitle>Pet Tasks</CardTitle>
         <label className="flex items-center gap-2 text-sm text-gray-400">
           Sort by:
           <select

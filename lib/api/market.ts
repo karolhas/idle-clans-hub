@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { LatestPricesResponse } from '@/types/market.types';
+import type { LatestPricesResponse, MarketSummaryResponse } from '@/types/market.types';
 import { API_BASE_URL, MARKET_TIMEOUT } from './config';
 
 export const fetchLatestMarketPrices = async (
@@ -21,5 +21,18 @@ export const fetchLatestMarketPrices = async (
       throw new Error(msg);
     }
     throw new Error('Failed to load market prices');
+  }
+};
+
+/** Trades of the last 24 hours by item id; items without trades are left out. */
+export const fetchMarketSummary = async (): Promise<MarketSummaryResponse> => {
+  try {
+    const response = await axios.get<MarketSummaryResponse>(
+      `${API_BASE_URL}/PlayerMarket/items/prices/summary`,
+      { params: { period: '1d' }, timeout: MARKET_TIMEOUT }
+    );
+    return response.data ?? {};
+  } catch {
+    throw new Error('Failed to load market volumes');
   }
 };

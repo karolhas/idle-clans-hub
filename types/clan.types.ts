@@ -35,3 +35,26 @@ export interface ClanLog {
     memberUsername?: string;
     clanName?: string;
 }
+
+export interface ClanMemberExperience {
+    /** Same name as memberName in the member list, also after a rename. */
+    username: string;
+    totalExperience: number;
+    skills: Record<string, { experience: number; level: number }>;
+}
+
+/** XP gained by a clan within the last periodHours. */
+export interface ClanExperience {
+    periodHours: number;
+    totalExperience: number;
+    skillTotals: Record<string, number>;
+    playerContributions: ClanMemberExperience[];
+}
+
+/** A clan's place in one Clan Cup objective: by score, or by time in ms. */
+export interface ClanCupStanding {
+    objective: string;
+    rank: number;
+    score?: number;
+    bestTime?: { time: number; achievedAt: string };
+}

@@ -18,6 +18,67 @@ export const ALL_SKILLS: SkillType[] = [
     'fishing', 'plundering', 'brewing', 'invocation',
 ];
 
+const initialSkillBoosts = ALL_SKILLS.reduce(
+    (acc, skill) => {
+        acc[skill] = { ...INITIAL_SKILL_BOOSTS };
+        return acc;
+    },
+    {} as Record<SkillType, SkillBoosts>
+);
+
+/** Nothing owned and no player loaded. */
+export const INITIAL_CALCULATOR_STATE: CalculatorState = {
+    generalBuffs: {
+        clanHouse: 'none',
+        personalHouse: 'none',
+        completionistCape: 'none',
+        holidayEvent: 0,
+        bonusExperience: 0,
+        offerTheyCanRefuse: false,
+        gatherers: false,
+        groupEffort: false,
+        potioneering: false,
+    },
+    gatheringBuffs: {
+        theFisherman: 0,
+        powerForager: 0,
+        theLumberjack: 0,
+        efficientFisherman: 0,
+        farmingTrickery: 0,
+        smeltingMagic: 0,
+        plankBargain: 0,
+    },
+    upgradeBuffs: {
+        arrowCrafter: false,
+        responsibleDrinking: false,
+        delicateManufacturing: false,
+        lastNegotiation: false,
+        prestigiousWoodworking: false,
+        betterFisherman: false,
+        betterLumberjack: false,
+    },
+    potions: {
+        negotiationPotion: {
+            active: false,
+            cost: 0,
+        },
+        trickeryPotion: {
+            active: false,
+            cost: 0,
+        },
+        knowledgePotion: {
+            active: false,
+            cost: 0,
+        },
+    },
+    currentSkill: 'crafting',
+    skillBoosts: initialSkillBoosts,
+    currentExp: 0,
+    targetLevel: 120,
+    selectedItem: null,
+    playerSkillExperiences: {},
+};
+
 type ScrollCounts = Pick<SkillBoosts, 't1Scrolls' | 't2Scrolls' | 't3Scrolls'>;
 
 /** Finds the (at most four) scrolls that add up to the boost in the profile. */

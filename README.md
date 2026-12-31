@@ -28,6 +28,7 @@ Find the best deals and opportunities in the game.
 - **Profit Finder**: Identifies items you can buy from players and sell to the game for immediate profit.
 - **Market History**: Highlights underpriced items based on historical data.
 - **Ritual Power**: Compares the gold cost of ritual power for items you can buy or already own.
+- **Item Pages**: Price history, current offers and recipes of every tradeable item.
 
 ![Market](public/docs/market_page.png)
 
@@ -39,6 +40,7 @@ Plan your progression effectively.
 - Accounts for boosts, upgrades, and clan bonuses.
 - Accurate time estimates based on your current setup.
 - **Pet Calculator**: Plans pet levels and compares pet tasks by XP and gold.
+- **Money Makers**: Ranks skilling tasks by gold per hour at live market prices.
 - **Combat Calculator**: Finds the enemy that gives your gear the most XP or gold per hour.
 
 ![Calculator](public/docs/calculator_page.png)
@@ -59,6 +61,8 @@ Deep dive into player statistics.
 Analyze clan performance.
 
 - Detailed member lists and hierarchies.
+- **Clan Activity**: XP each member gained in the last 24 hours, 3 days or 7 days.
+- **Clan Cup**: The clan's place in every objective of the current and previous cup.
 - Clan upgrade progression.
 - Aggregated skill statistics.
 
@@ -100,19 +104,18 @@ yarn dev
 
 ### Updating game data
 
-After a game update, refresh item names, values, bonuses and equipment icons:
+After a game update, refresh item names, values, bonuses, recipes and icons:
 
 ```bash
 npm run update-game-data
 ```
 
-The script reads the Idle Clans API, saves `utils/gamedata/items.json` and lists what changed.
+The script reads the Idle Clans API, saves the JSON files in `utils/gamedata` and lists what changed.
 
 ## 💎 Future Enhancements
 
 - 📈 **Ranking with filters** - Top 200 players leaderboard.
 - 🪧 **Your Next Skill** - Recommendations for your next skill cape.
-- **Profit Maker** - Advanced market crafting analysis.
 
 ## 🤝 Contributions
 

@@ -975,6 +975,33 @@ export const guides: Guide[] = [
     `,
   },
   {
+    slug: "how-to-use-money-makers",
+    title: "How to Use Money Makers",
+    description:
+      "How to find the skilling task that earns you the most gold per hour at today's market prices.",
+    category: "using-the-hub",
+    lastUpdated: "2026-12-31",
+    readingTimeMinutes: 2,
+    content: `
+      <h2>What is Money Makers?</h2>
+      <p>Money Makers ranks skilling tasks by gold per hour. You will find it on the Calculator page, under the Money Makers tab. Select a task to see everything you get and use in an hour.</p>
+
+      <h2>Loading Your Profile</h2>
+      <p>Enter your username and click "Load Profile." Levels, enchantments, houses, upgrades, and clan bonuses come from your profile. The profile does not list all of your tools, so they are assumed from your level. Tick skill capes and outfits yourself if you wear them.</p>
+
+      <h2>How Gold is Counted</h2>
+      <ul>
+        <li><strong>Loot:</strong> Sold on the player market at the 24-hour average, minus the 1% tax, or to the game shop if it pays more.</li>
+        <li><strong>Materials:</strong> Bought at the 24-hour average, or at the lowest offer if nothing was sold today. If you gather them yourself, you could still sell them, so they count as a cost.</li>
+        <li><strong>Ironmen:</strong> Everything uses the game shop's prices, because you can't trade. Tasks that use materials are hidden until you tick "Tasks with materials," because the result does not count the time to gather them.</li>
+      </ul>
+
+      <h2>Checking Demand</h2>
+      <p>An item can have a high price and still be impossible to sell in bulk. Traded/24h shows how many units players traded in the last day, for the loot or material that would limit you first. Tasks that need more trades in a full day than the market had are hidden until you tick "Hard to trade."</p>
+      <p>Prices change all the time, and selling a lot at once can lower them. Compare a few of the top results before you buy materials for a long session.</p>
+    `,
+  },
+  {
     slug: "how-to-use-market-analytics",
     title: "How to Use Market Analytics",
     description:
