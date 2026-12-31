@@ -18,10 +18,10 @@ import {
   getTicks,
 } from "@/utils/items/priceChart";
 
-const LINE_COLOR = "#10b981";
-const BAR_COLOR = "#64748b";
-const GRID_COLOR = "rgba(255,255,255,0.08)";
-const SURFACE_COLOR = "#0c1c1c";
+const LINE_COLOR = "var(--accent)";
+const BAR_COLOR = "var(--muted)";
+const GRID_COLOR = "var(--line)";
+const SURFACE_COLOR = "var(--surface)";
 
 const PRICE_HEIGHT = 220;
 const VOLUME_HEIGHT = 56;
@@ -114,7 +114,7 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
           role="img"
           aria-label={label}
           tabIndex={0}
-          className="block touch-pan-y rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          className="block touch-pan-y rounded-md"
           onPointerMove={handlePointer}
           onPointerDown={handlePointer}
           onPointerLeave={() => setActiveIndex(null)}
@@ -135,7 +135,7 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
                 y={y(tick)}
                 dy="0.32em"
                 textAnchor="end"
-                className="fill-gray-400 text-xs"
+                className="fill-muted text-xs"
               >
                 {formatCompact(tick)}
               </text>
@@ -145,7 +145,7 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
           <text
             x={MARGIN.left}
             y={VOLUME_TOP - 8}
-            className="fill-gray-400 text-xs"
+            className="fill-muted text-xs"
           >
             Items sold
           </text>
@@ -154,7 +154,7 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
             y={VOLUME_TOP}
             dy="0.32em"
             textAnchor="end"
-            className="fill-gray-400 text-xs"
+            className="fill-muted text-xs"
           >
             {formatCompact(maxVolume)}
           </text>
@@ -190,7 +190,7 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
                 x={Math.min(x(time), width - MARGIN.right - 14)}
                 y={HEIGHT - 6}
                 textAnchor="middle"
-                className="fill-gray-400 text-xs"
+                className="fill-muted text-xs"
               >
                 {formatAxisTime(time, period)}
               </text>
@@ -203,7 +203,7 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
               x2={x(activePoint.time)}
               y1={MARGIN.top}
               y2={VOLUME_BOTTOM}
-              stroke="rgba(255,255,255,0.3)"
+              stroke="var(--line-strong)"
             />
           )}
           <polyline
@@ -228,7 +228,7 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
       {activePoint && (
         <div
           role="status"
-          className="absolute top-0 z-10 pointer-events-none rounded-lg border border-white/10 bg-[#062020] px-3 py-2 text-xs shadow-xl"
+          className="ic-cap pointer-events-none absolute top-0 z-10 rounded-md border border-line-strong bg-surface-raised px-3 py-2"
           style={{
             width: TOOLTIP_WIDTH,
             left:
@@ -237,7 +237,7 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
                 : x(activePoint.time) + 12,
           }}
         >
-          <div className="text-gray-400 mb-1">
+          <div className="ic-muted mb-1">
             {formatPointTime(activePoint.time, period)}
           </div>
           <TooltipRow label="Average" value={activePoint.average} />
@@ -253,8 +253,8 @@ export default function PriceChart({ points, period, label }: PriceChartProps) {
 function TooltipRow({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex justify-between gap-3">
-      <span className="text-gray-400">{label}</span>
-      <span className="text-white font-semibold">{formatGoldPrice(value)}</span>
+      <span className="ic-soft">{label}</span>
+      <span className="ic-strong">{formatGoldPrice(value)}</span>
     </div>
   );
 }

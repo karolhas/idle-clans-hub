@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CardTitle } from "./CalculatorPanel";
+import SortButton from "@/components/ui/SortButton";
 import type { PetTask } from "@/types/pet.types";
 import { formatGold, formatNumber, formatTime } from "@/utils/calculator/format";
 import type { PetTaskRates } from "@/utils/calculator/petCalculator";
@@ -41,95 +41,79 @@ export default function PetTasksTable({
   const sorted = [...rows].sort(
     (a, b) => Number(b.unlocked) - Number(a.unlocked) || COMPARE[sortBy](a, b)
   );
-  const headers = [
-    "Task",
-    "Level",
-    "XP/h",
-    "Gold/h",
-    ...(showSuccess ? ["Success"] : []),
-    "Time/task",
-    "Time to goal",
+  const columns: { key?: SortKey; label: string }[] = [
+    { key: "level", label: "Level" },
+    { key: "xp", label: "XP per hour" },
+    { key: "gold", label: "Gold per hour" },
+    ...(showSuccess ? [{ label: "Success" }] : []),
+    { label: "One task" },
+    { label: "Your goal" },
   ];
+  // Levels are read from the lowest one, the rest from the best
+  const getDirection = (key: SortKey) =>
+    key !== sortBy ? null : key === "level" ? "asc" : "desc";
 
   return (
-    <>
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
-        <CardTitle>Pet Tasks</CardTitle>
-        <label className="flex items-center gap-2 text-sm text-gray-400">
-          Sort by:
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className="py-1.5 px-3 text-sm rounded-lg bg-black border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50"
-          >
-            <option value="xp">XP per hour</option>
-            <option value="gold">Gold per hour</option>
-            <option value="level">Level</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="max-h-[34rem] overflow-auto custom-scrollbar">
-        <table className="min-w-full whitespace-nowrap text-sm">
-          <thead className="bg-black sticky top-0 z-10">
+    <section aria-label="Pet tasks" className="ic-panel ic-panel-table">
+      <div className="ic-tablebox">
+        <table className="ic-table ic-pick ic-dense">
+          <thead>
             <tr>
-              {headers.map((header, index) => (
-                <th
-                  key={header}
-                  scope="col"
-                  className={`px-3 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider ${
-                    index === 0 ? "text-left" : "text-right"
-                  }`}
-                >
-                  {header}
-                </th>
-              ))}
+              <th scope="col">Task</th>
+              {columns.map(({ key, label }) => {
+                const direction = key ? getDirection(key) : null;
+                return (
+                  <th
+                    key={label}
+                    scope="col"
+                    aria-sort={
+                      direction ? (`${direction}ending` as const) : undefined
+                    }
+                    className="r"
+                  >
+                    {key ? (
+                      <SortButton
+                        direction={direction}
+                        onClick={() => setSortBy(key)}
+                      >
+                        {label}
+                      </SortButton>
+                    ) : (
+                      label
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5 text-right text-gray-300 font-mono">
+          <tbody>
             {sorted.map(({ task, rates, unlocked, secondsToGoal }) => (
               <tr
                 key={task.key}
+                data-on={task.key === selectedKey}
+                data-locked={!unlocked}
                 onClick={() => unlocked && onSelect(task.key)}
-                className={`border-l-2 transition-colors ${
-                  unlocked ? "cursor-pointer hover:bg-white/5" : "opacity-40"
-                } ${
-                  task.key === selectedKey
-                    ? "bg-emerald-500/10 border-emerald-500"
-                    : "border-transparent"
-                }`}
               >
-                <td className="px-3 py-3 text-left font-sans font-medium">
+                <th scope="row">
                   <button
                     type="button"
                     disabled={!unlocked}
                     aria-pressed={task.key === selectedKey}
+                    className="font-semibold"
                   >
                     {task.name}
                   </button>
-                </td>
-                <td
-                  className={`px-3 py-3 ${
-                    unlocked ? "text-emerald-400" : "text-red-400"
-                  }`}
-                >
-                  {task.level}
-                </td>
-                <td className="px-3 py-3">{formatNumber(rates.xpPerHour)}</td>
-                <td
-                  className={`px-3 py-3 ${
-                    rates.goldPerHour < 0 ? "text-red-400" : ""
-                  }`}
-                >
+                </th>
+                <td className="r">{task.level}</td>
+                <td className="r ic-strong">{formatNumber(rates.xpPerHour)}</td>
+                <td className={`r ${rates.goldPerHour < 0 ? "text-loss" : ""}`}>
                   {formatGold(rates.goldPerHour)}
                 </td>
                 {showSuccess && (
-                  <td className="px-3 py-3">
-                    {(rates.successChance ?? 0).toFixed(1)}%
-                  </td>
+                  <td className="r">{(rates.successChance ?? 0).toFixed(1)}%</td>
                 )}
-                <td className="px-3 py-3">{formatTime(rates.secondsPerTask)}</td>
-                <td className="px-3 py-3">
+                <td className="r ic-soft">{formatTime(rates.secondsPerTask)}</td>
+                <td className="r ic-soft">
                   {secondsToGoal > 0 ? formatTime(secondsToGoal) : "Done"}
                 </td>
               </tr>
@@ -137,13 +121,13 @@ export default function PetTasksTable({
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-xs text-gray-500">
+      <p className="ic-panel-foot ic-small ic-muted">
         Gold is the value of the loot minus the items used.
         {usesMarket &&
           " Rare items may sell only a few times a day, so check the demand first."}
         {showSuccess &&
           " The success chance comes from the levels of your other pets. Failed plunders still give XP."}
       </p>
-    </>
+    </section>
   );
 }

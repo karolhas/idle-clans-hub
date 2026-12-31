@@ -20,14 +20,6 @@ jest.mock("next/navigation", () => ({
 }));
 
 jest.mock("@/lib/api/apiService");
-jest.mock("@/lib/store/searchStore", () => ({
-    useSearchStore: jest.fn(() => ({
-        playerSearchQuery: "",
-        clanSearchQuery: "",
-        setPlayerSearchQuery: jest.fn(),
-        setClanSearchQuery: jest.fn(),
-    })),
-}));
 
 const mockedFetchPlayer = apiService.fetchPlayerProfile as jest.MockedFunction<
     typeof apiService.fetchPlayerProfile

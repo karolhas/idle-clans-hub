@@ -12,6 +12,7 @@ import {
     UpgradeBuffs,
 } from '@/types/calculator.types';
 import { applyPlayer, INITIAL_CALCULATOR_STATE } from '@/utils/calculator/playerState';
+import { getTargetFor } from '@/utils/calculator/targetLevel';
 import { Player } from '@/types/player.types';
 
 // Create the context
@@ -84,26 +85,16 @@ export function CalculatorProvider({
         }));
     };
 
-    // Helper function to update current exp based on current skill
-    const updateCurrentSkillExp = (skill: SkillType) => {
+    const setCurrentSkill = (skill: SkillType) => {
         setState((prev) => {
-            const skillExp =
-                prev.playerSkillExperiences[skill.toLowerCase()] || 0;
+            const currentExp = prev.playerSkillExperiences[skill] || 0;
             return {
                 ...prev,
-                currentExp: skillExp,
+                currentSkill: skill,
+                currentExp,
+                targetLevel: getTargetFor(currentExp, prev.targetLevel),
             };
         });
-    };
-
-    const setCurrentSkill = (skill: SkillType) => {
-        setState((prev) => ({
-            ...prev,
-            currentSkill: skill,
-        }));
-
-        // Update experience after setting the skill
-        updateCurrentSkillExp(skill);
     };
 
     const setSkillBoost = (

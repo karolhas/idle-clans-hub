@@ -1,18 +1,28 @@
 import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
+import { Zalando_Sans, Zalando_Sans_Expanded } from "next/font/google";
+import "./styles/base.css";
+import "./styles/tokens.css";
+import "./styles/hub.css";
 import "./globals.css";
-import "./modal-styles.css";
-import "react-tooltip/dist/react-tooltip.css";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import CookieBanner from "@/components/layout/CookieBanner";
+import AppShell from "@/components/shell/AppShell";
+import CookieBanner from "@/components/shell/CookieBanner";
+import { PRE_PAINT_SCRIPT } from "@/utils/preferences/prePaintScript";
 import { Providers } from "./providers";
 
-const roboto = Roboto({
-  weight: ["100", "300", "400", "500", "700", "900"],
-  subsets: ["latin"],
-  variable: "--font-roboto",
+const textFont = Zalando_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-zalando",
   display: "swap",
+  // Next has no measurements of this font for a matching fallback
+  adjustFontFallback: false,
+});
+
+const displayFont = Zalando_Sans_Expanded({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-zalando-expanded",
+  display: "swap",
+  // Next has no measurements of this font for a matching fallback
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -44,20 +54,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning={true}>
+    // The script below adds the player's choices to <html> before React starts
+    <html
+      lang="en"
+      className={`${textFont.variable} ${displayFont.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <meta
           name="google-adsense-account"
           content="ca-pub-6722789074992707"
         />
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
       </head>
-      <body
-        className={`${roboto.variable} font-sans bg-[#031111] min-h-screen text-white flex flex-col`}
-      >
+      <body className="ic">
         <Providers>
-          <Navbar />
-          <div className="flex-1">{children}</div>
-          <Footer />
+          <AppShell>{children}</AppShell>
         </Providers>
         <CookieBanner />
       </body>

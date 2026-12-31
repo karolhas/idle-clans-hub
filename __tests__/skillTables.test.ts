@@ -29,7 +29,7 @@ describe("calculator tables", () => {
 
     it("shows what invocation tasks cost", () => {
         expect(getRow("invocation", "Abandoned Dig Site")).toMatchObject({
-            "Relic Chance": "0.4%",
+            "Relic chance": "0.4%",
             Cost: "296 Gold",
         });
     });

@@ -1,20 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
 import { getSearchPath, type SearchTab } from "@/utils/search/searchPath";
-import UnifiedSearch from "./UnifiedSearch";
+import RecentNames from "./RecentNames";
+import SearchForm from "./SearchForm";
 
 export default function SearchInterface() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<SearchTab>("player");
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const playerSearches = useRecentSearches("player");
-  const clanSearches = useRecentSearches("clan");
-  const recent = activeTab === "player" ? playerSearches : clanSearches;
+  const [tab, setTab] = useState<SearchTab>("player");
+  const recentSearches = {
+    player: useRecentSearches("player"),
+    clan: useRecentSearches("clan"),
+  };
+  const { searches, clear } = recentSearches[tab];
 
   // Old shared links look like /search?q=name&type=clan
   const linkedName = searchParams.get("q")?.trim();
@@ -24,27 +25,15 @@ export default function SearchInterface() {
     if (linkedName) router.replace(getSearchPath(linkedTab, linkedName));
   }, [linkedName, linkedTab, router]);
 
-  const handleTabChange = (tab: SearchTab) => {
-    setActiveTab(tab);
-    setSearchQuery("");
-  };
-
-  const handleSearch = (query: string) =>
-    router.push(getSearchPath(activeTab, query));
-
   return (
-    <div className="w-full">
-      <UnifiedSearch
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        onSearch={handleSearch}
-        isLoading={Boolean(linkedName)}
-        recentSearches={recent.searches}
-        onRecentSearchClick={handleSearch}
-        onClearHistory={recent.clear}
+    <>
+      <SearchForm onTabChange={setTab} />
+      <RecentNames
+        title={tab === "player" ? "Recent players" : "Recent clans"}
+        names={searches}
+        onPick={(name) => router.push(getSearchPath(tab, name))}
+        onClear={clear}
       />
-    </div>
+    </>
   );
 }

@@ -17,7 +17,7 @@ export default function ItemLink({
       href={path}
       // Lists show many items, and loading them all in advance is a waste
       prefetch={false}
-      className="hover:text-emerald-300 hover:underline underline-offset-2"
+      className="underline-offset-2 hover:text-accent-text hover:underline"
     >
       {children}
     </Link>

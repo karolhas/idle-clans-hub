@@ -1,28 +1,23 @@
 "use client";
 
-import Image from "next/image";
-import {
-  FaClock,
-  FaHeart,
-  FaShieldAlt,
-  FaSkull,
-  FaStar,
-  FaWaveSquare,
-} from "react-icons/fa";
+import Pic from "@/components/ui/Pic";
 import { getRaid, type RaidData } from "@/utils/bosses/bossData";
-import { DropsSection } from "./DropsSection";
+import { capitalize } from "@/utils/format";
+import type { Tier } from "@/utils/player/prestige";
+import DropList from "./DropList";
 import {
   EncyclopediaWindow,
-  InfoRow,
   RequirementsSection,
   Section,
 } from "./EncyclopediaWindow";
 
-const DIFFICULTY_COLORS: Record<string, string> = {
-  Low: "bg-green-900/20 text-green-300",
-  Medium: "bg-yellow-900/20 text-yellow-300",
-  High: "bg-orange-900/20 text-orange-300",
-  Extreme: "bg-red-900/20 text-red-300",
+const SKILL_SIZE = 32;
+
+const DIFFICULTY_TIERS: Record<string, Tier> = {
+  Low: "green",
+  Medium: "blue",
+  High: "orange",
+  Extreme: "red",
 };
 
 interface RaidWindowProps {
@@ -35,31 +30,26 @@ export function RaidWindow({ name, onClose }: RaidWindowProps) {
 
   return (
     <EncyclopediaWindow
-      icon={FaShieldAlt}
-      subtitle="Raid Encyclopedia"
+      subtitle="Raid"
       name={name}
       data={raid}
       onClose={onClose}
     >
       {raid && (
         <>
-          <p className="wiki-section text-teal-200 leading-relaxed text-center">
-            {raid.description}
-          </p>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div>
+          <p className="ic-soft max-w-[72ch]">{raid.description}</p>
+          <div className="ic-two">
+            <div className="ic-stack">
+              <RecommendedSkills skills={raid.skills.recommended} />
               <RequirementsSection
-                title="Access Requirements"
+                title="Kills needed to enter"
                 requirements={raid.requirements}
               />
               <DefenseMechanics mechanics={raid.mechanics} />
               <SurvivalMechanics mechanics={raid.survivalMechanics} />
               <WaveStructure waves={raid.waveStructure} />
-              <RecommendedSkills skills={raid.skills.recommended} />
             </div>
-            <div>
-              <DropsSection source={raid.name} drops={raid.drops} />
-            </div>
+            <DropList source={raid.name} drops={raid.drops} />
           </div>
         </>
       )}
@@ -67,26 +57,38 @@ export function RaidWindow({ name, onClose }: RaidWindowProps) {
   );
 }
 
-function Tags({
-  title,
-  tags,
-  color,
-}: {
-  title: string;
-  tags: string[];
-  color: string;
-}) {
+interface FactRow {
+  label: string;
+  value?: string;
+}
+
+function FactTable({ rows }: { rows: FactRow[] }) {
   return (
-    <div className="pt-3 border-t border-teal-500/20">
-      <h4 className="text-sm font-semibold text-teal-200 mb-2">{title}</h4>
-      <div className="flex flex-wrap gap-2">
-        {tags.map((tag) => (
-          <span key={tag} className={`px-2 py-1 rounded text-xs ${color}`}>
-            {tag}
-          </span>
-        ))}
-      </div>
-    </div>
+    <table className="ic-stats">
+      <tbody>
+        {rows.map(
+          ({ label, value }) =>
+            value && (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                <td className="!text-base">{value}</td>
+              </tr>
+            )
+        )}
+      </tbody>
+    </table>
+  );
+}
+
+function Tags({ tags }: { tags: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <li key={tag} className="ic-tag">
+          {tag}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -95,36 +97,20 @@ function DefenseMechanics({ mechanics }: Pick<RaidData, "mechanics">) {
   if (!mechanics?.citadelHealth) return null;
 
   const features = [
-    mechanics.resourceManagement && "Resource Management",
-    mechanics.defenseUpgrades && "Defense Upgrades",
+    mechanics.resourceManagement && "Resource management",
+    mechanics.defenseUpgrades && "Defense upgrades",
   ].filter((feature) => typeof feature === "string");
 
   return (
-    <Section icon={FaShieldAlt} title="Defense Mechanics">
-      <div className="space-y-3">
-        <InfoRow
-          icon={FaSkull}
-          iconColor="text-teal-400"
-          label="Waves"
-          value={mechanics.waves}
-        />
-        <InfoRow
-          icon={FaHeart}
-          iconColor="text-red-400"
-          label="Citadel Health"
-          value={mechanics.citadelHealth}
-        />
-        <Tags
-          title="Features"
-          tags={features}
-          color="bg-teal-900/20 text-teal-300"
-        />
-        <Tags
-          title="Enemy Types"
-          tags={mechanics.enemyTypes ?? []}
-          color="bg-red-900/20 text-red-300"
-        />
-      </div>
+    <Section title="How it works">
+      <FactTable
+        rows={[
+          { label: "Waves", value: mechanics.waves },
+          { label: "Citadel health", value: mechanics.citadelHealth },
+          { label: "Enemies", value: mechanics.enemyTypes?.join(", ") },
+          { label: "Features", value: features.join(", ") },
+        ]}
+      />
     </Section>
   );
 }
@@ -137,26 +123,15 @@ function SurvivalMechanics({
   if (!mechanics) return null;
 
   return (
-    <Section icon={FaClock} title="Survival Mechanics">
-      <div className="space-y-3">
-        <InfoRow
-          icon={FaSkull}
-          iconColor="text-teal-400"
-          label="Waves"
-          value={mechanics.waves}
-        />
-        <InfoRow
-          icon={FaClock}
-          iconColor="text-orange-400"
-          label="Survival Time"
-          value={mechanics.survivalTime}
-        />
-        <Tags
-          title="Blood Moon Effects"
-          tags={mechanics.bloodMoonEffects}
-          color="bg-red-900/20 text-red-300"
-        />
-      </div>
+    <Section title="How it works">
+      <FactTable
+        rows={[
+          { label: "Waves", value: mechanics.waves },
+          { label: "Lasts", value: mechanics.survivalTime },
+        ]}
+      />
+      <h4 className="ic-label mb-2 mt-3">Blood moon effects</h4>
+      <Tags tags={mechanics.bloodMoonEffects} />
     </Section>
   );
 }
@@ -165,57 +140,42 @@ function WaveStructure({ waves }: { waves: RaidData["waveStructure"] }) {
   if (!waves) return null;
 
   return (
-    <Section icon={FaWaveSquare} title="Wave Structure">
-      <div className="space-y-3">
-        {waves.map((wave) => (
-          <div key={wave.waveRange} className="wiki-wave">
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="text-sm font-semibold text-teal-200">
-                Waves {wave.waveRange}
-              </h4>
+    <Section title="Waves">
+      <ul className="ic-stack !gap-4">
+        {waves.map(({ waveRange, difficulty, enemyTypes }) => (
+          <li key={waveRange}>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h4 className="ic-strong">Waves {waveRange}</h4>
               <span
-                className={`px-2 py-1 rounded text-xs font-medium ${
-                  DIFFICULTY_COLORS[wave.difficulty]
-                }`}
+                data-tier={DIFFICULTY_TIERS[difficulty]}
+                className="ic-badge ic-badge-sm"
               >
-                {wave.difficulty}
+                {difficulty}
               </span>
             </div>
-            <div className="flex flex-wrap gap-1">
-              {wave.enemyTypes.map((enemy) => (
-                <span
-                  key={enemy}
-                  className="px-2 py-1 bg-slate-700/50 rounded text-xs text-slate-300"
-                >
-                  {enemy}
-                </span>
-              ))}
-            </div>
-          </div>
+            <Tags tags={enemyTypes} />
+          </li>
         ))}
-      </div>
+      </ul>
     </Section>
   );
 }
 
 function RecommendedSkills({ skills }: { skills: Record<string, number> }) {
   return (
-    <Section icon={FaStar} title="Recommended Skills">
-      <div className="bonus-grid">
+    <Section title="Recommended levels">
+      <ul className="ic-levels">
         {Object.entries(skills).map(([skill, level]) => (
-          <div key={skill} className="bonus-item">
-            <Image
+          <li key={skill} title={capitalize(skill)}>
+            <Pic
               src={`/skills/${skill}.png`}
-              alt={skill}
-              width={20}
-              height={20}
-              className="w-5 h-5"
+              alt={capitalize(skill)}
+              size={SKILL_SIZE}
             />
-            <div className="bonus-label capitalize">{skill}</div>
-            <div className="bonus-value">{level}</div>
-          </div>
+            {level}
+          </li>
         ))}
-      </div>
+      </ul>
     </Section>
   );
 }

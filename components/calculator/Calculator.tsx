@@ -1,164 +1,75 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import EmptyState from "@/components/ui/EmptyState";
+import type { Player } from "@/types/player.types";
+import { ALL_SKILLS } from "@/utils/calculator/playerState";
+import CalculationResults from "./CalculationResults";
 import { CalculatorProvider, useCalculator } from "./CalculatorContext";
-import GeneralBuffs from "./GeneralBuffs";
+import CurrentXPCard from "./CurrentXPCard";
 import GatheringBuffs from "./GatheringBuffs";
+import GeneralBuffs from "./GeneralBuffs";
 import SkillBoosts from "./SkillBoosts";
 import SkillItems from "./SkillItems";
-import CalculationResults from "./CalculationResults";
-import CurrentXPCard from "./CurrentXPCard";
-import { Player } from "@/types/player.types";
-import Image from "next/image";
-import { SkillType } from "@/types/calculator.types";
-import React from "react";
+import SkillPicker from "./SkillPicker";
 
-// Non-combat skills for skill cards
-const NON_COMBAT_SKILLS: SkillType[] = [
-  "crafting",
-  "mining",
-  "smithing",
-  "carpentry",
-  "farming",
-  "foraging",
-  "cooking",
-  "enchanting",
-  "woodcutting",
-  "agility",
-  "fishing",
-  "plundering",
-  "brewing",
-  "invocation",
-];
+interface CalculatorProps {
+  playerData: Player;
+}
 
-function SkillCards({
-  onSelectSkill,
-  selectedSkill,
-}: {
-  onSelectSkill: (skill: SkillType) => void;
-  selectedSkill?: SkillType | null;
-}): React.ReactElement {
+export default function Calculator({ playerData }: CalculatorProps) {
   return (
-    <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 gap-3 mb-8">
-      {NON_COMBAT_SKILLS.map((skill) => (
-        <div
-          key={skill}
-          className={`flex flex-col items-center p-3 rounded-xl cursor-pointer transition-all duration-300 group relative overflow-hidden
-                        ${
-                          selectedSkill === skill
-                            ? "bg-emerald-900/40 border border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                            : "bg-black/30 border border-white/10 hover:bg-white/10 hover:border-white/20 hover:shadow-lg"
-                        }
-                    `}
-          onClick={() => onSelectSkill(skill)}
-        >
-          <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-          <div className="relative w-10 h-10 mb-2 transform group-hover:scale-110 transition-transform duration-300">
-            <Image
-              src={`/skills/${skill}.png`}
-              alt={skill}
-              fill
-              sizes="40px"
-              className="object-contain drop-shadow-md"
-            />
-          </div>
-          <span
-            className={`text-xs font-medium capitalize tracking-wide transition-colors ${
-              selectedSkill === skill
-                ? "text-emerald-300"
-                : "text-gray-400 group-hover:text-white"
-            }`}
-          >
-            {skill}
-          </span>
-        </div>
-      ))}
-    </div>
+    <CalculatorProvider>
+      <CalculatorContent playerData={playerData} />
+    </CalculatorProvider>
   );
 }
 
-function CalculatorContent({
-  playerData,
-}: {
-  playerData: Player;
-}): React.ReactElement {
+function CalculatorContent({ playerData }: CalculatorProps) {
   const { state, loadPlayerData, setCurrentSkill } = useCalculator();
 
   // Choosing a skill opens the calculator, loading a player closes it again
   const [openedFor, setOpenedFor] = useState<Player | null>(null);
-  const showCalculator = openedFor === playerData;
+  const isOpen = openedFor === playerData;
 
   useEffect(() => {
     loadPlayerData(playerData);
   }, [playerData, loadPlayerData]);
 
   return (
-    <div>
-      {/* Skill Cards Section - Always visible */}
-      <SkillCards
-        selectedSkill={showCalculator ? state.currentSkill : null}
-        onSelectSkill={(skill) => {
+    <>
+      <SkillPicker
+        label="Skill"
+        skills={ALL_SKILLS}
+        value={isOpen ? state.currentSkill : null}
+        onChange={(skill) => {
           setCurrentSkill(skill);
           setOpenedFor(playerData);
         }}
+        getImage={(skill) => `/skills/${skill}.png`}
       />
 
-      {/* Hide everything else until a skill is selected */}
-      {showCalculator && (
-        <div className="animate-fade-in">
-          {/* Current XP & Target Level card */}
+      {!isOpen && (
+        <EmptyState title="Pick a skill.">
+          You will see what each task gives, and how long the next level takes.
+        </EmptyState>
+      )}
+      {isOpen && (
+        <div className="ic-stack ic-enter">
           <CurrentXPCard />
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-            <div className="space-y-6">
+          <div className="ic-split">
+            <div className="ic-stack min-w-0">
+              <SkillItems />
+              <CalculationResults />
+            </div>
+            <div className="ic-stack min-w-0">
               <SkillBoosts />
               <GeneralBuffs />
               <GatheringBuffs />
             </div>
-            <div className="space-y-6">
-              <SkillItems />
-              <CalculationResults />
-            </div>
           </div>
         </div>
       )}
-
-      {/* Show a message if no skill is selected */}
-      {!showCalculator && (
-        <div className="bg-black/30 border border-emerald-500/20 rounded-2xl p-12 text-center backdrop-blur-sm mt-8 animate-fade-in">
-          <div className="inline-flex items-center justify-center p-4 bg-white/5 rounded-full mb-6">
-            <div className="w-12 h-12 relative opacity-50">
-              {/* Placeholder icon using existing skills or generic icon */}
-              <Image
-                src="/skills/woodcutting.png"
-                alt="Select Skill"
-                width={48}
-                height={48}
-                className="object-contain grayscale"
-              />
-            </div>
-          </div>
-          <h3 className="text-xl font-bold text-emerald-400 mb-3">
-            Select a Skill
-          </h3>
-          <p className="text-gray-400 max-w-md mx-auto leading-relaxed">
-            Choose a skill from the list above to start calculating XP
-            requirements, resource costs, and efficiency stats.
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function Calculator({
-  playerData,
-}: {
-  playerData: Player;
-}): React.ReactElement {
-  return (
-    <CalculatorProvider>
-      <CalculatorContent playerData={playerData} />
-    </CalculatorProvider>
+    </>
   );
 }

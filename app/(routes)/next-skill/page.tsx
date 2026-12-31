@@ -1,5 +1,5 @@
-// app/(routes)/next-skill/page.tsx
 import NextSkill from "@/components/next-skill/NextSkill";
+import PageHeader from "@/components/ui/PageHeader";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -13,8 +13,12 @@ export default async function NextSkillPage({
   const player = typeof rawPlayer === "string" ? rawPlayer : "";
 
   return (
-    <div className="min-h-[calc(100vh-120px)] px-4 py-6">
+    <>
+      <PageHeader title="What's my next skill?">
+        The skill closest to its next level, and what is missing for the next
+        completionist cape.
+      </PageHeader>
       <NextSkill initialPlayer={player} />
-    </div>
+    </>
   );
 }

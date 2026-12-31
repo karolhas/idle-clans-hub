@@ -8,15 +8,15 @@ A powerful web application for searching and viewing detailed player statistics,
 - **Core**: [React 19](https://react.dev/) with [TypeScript](https://www.typescriptlang.org/)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
 - **State**: [Zustand](https://github.com/pmndrs/zustand) (UI/search state) · [TanStack Query](https://tanstack.com/query/latest) (server state, caching, infinite queries)
-- **Icons & UI**: [React Icons](https://react-icons.github.io/react-icons/) · [React Tooltip](https://react-tooltip.com/)
+- **Icons & UI**: [React Icons](https://react-icons.github.io/react-icons/)
 - **Security**: [DOMPurify](https://github.com/cure53/DOMPurify) (content sanitization)
 - **Testing**: [Jest](https://jestjs.io/) · [React Testing Library](https://testing-library.com/react)
 
 ## ✨ Features
 
-### 📊 Dashboard
+### 📊 Home
 
-Your central hub for game overview and quick stats.
+Your character at a glance: the next goal, the best gold right now, next ranks and boss milestones. New visitors see what the Hub can do.
 
 ![Dashboard](public/docs/dashboard_page.png)
 
@@ -49,6 +49,8 @@ Plan your progression effectively.
 Deep dive into player statistics.
 
 - View detailed skill levels, experience, and tiers.
+- Colours and effects show what is rare: white, green, blue, purple, orange and red.
+- See the XP gained in each skill in the last 24 hours or 7 days (players in a clan).
 - Inspect equipment and enchantment boosts.
 - Check PvM statistics (Bosses, Raids).
 - View recent activity logs.
@@ -71,7 +73,9 @@ Analyze clan performance.
 
 - **Smart Caching**: TanStack Query caches API data with configurable stale times for fast navigation and reduced API load.
 - **Logs Viewer**: Searchable history of player and clan activities.
-- **Dark Mode**: Fully responsive dark theme for comfortable viewing.
+- **8 Themes**: Pick the colours of your favourite gemstone; seven are dark and one is light. Animated effects can be turned off.
+- **Your Characters**: Save your players in the browser and the home page becomes yours: goals, best gold, XP gained and clan. No account needed.
+- **Game News**: Updates and events from the developers in one place.
 - **Installable App**: Install the Hub from Chrome, Edge or Safari to open it in its own window, and set it to start with your computer.
 - **Direct Integration**: Real-time data fetching from Idle Clans API.
 

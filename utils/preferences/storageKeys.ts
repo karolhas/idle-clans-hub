@@ -1,0 +1,8 @@
+/** Names of the player's choices in localStorage. */
+export const STORAGE_KEYS = {
+  theme: "hub-theme",
+  effects: "hub-fx",
+  rail: "hub-rail",
+  characters: "hub-characters",
+  hiddenEvent: "hub-hidden-event",
+} as const;

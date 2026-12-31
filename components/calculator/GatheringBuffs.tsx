@@ -1,6 +1,9 @@
 "use client";
 
-import { useCalculator } from "./CalculatorContext";
+import Panel from "@/components/ui/Panel";
+import Select from "@/components/ui/Select";
+import Toggle from "@/components/ui/Toggle";
+import { capitalize } from "@/utils/format";
 import { SKILLS_WITHOUT_SALES } from "@/utils/gamedata/calculator-constants";
 import { BUFF_TIERS_MAP } from "@/utils/gamedata/gathering-buff-tiers";
 import {
@@ -8,7 +11,7 @@ import {
   SkillType,
   UpgradeBuffs,
 } from "@/types/calculator.types";
-import { BsInfoCircleFill } from "react-icons/bs";
+import { useCalculator } from "./CalculatorContext";
 
 const WIKI_URL = "https://idleclans.wiki/w/";
 
@@ -118,9 +121,9 @@ function WikiLink({ page, label }: { page: string; label: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label} on the wiki`}
-      className="inline-block ml-1 text-gray-400 hover:text-emerald-400 transition-colors"
+      className="ic-link"
     >
-      <BsInfoCircleFill className="inline-block" size={14} />
+      Wiki
     </a>
   );
 }
@@ -142,56 +145,42 @@ export default function GatheringBuffs() {
   if (tierUpgrades.length + ownedUpgrades.length === 0) return null;
 
   return (
-    <div className="bg-black/60 p-6 rounded-2xl border-2 border-white/10 relative backdrop-blur-md shadow-xl hover:border-teal-500/50 hover:shadow-teal-900/20 transition-all duration-300 group">
-      <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 group-hover:text-teal-400 transition-colors mb-6 flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-teal-500"></span>
-        Player Upgrades
-      </h2>
-
-      <div className="space-y-4">
-        {tierUpgrades.map(({ key, label, page }) => (
-          <div key={key}>
-            <div className="mb-2 text-sm font-medium text-gray-400">
-              <label htmlFor={key}>{label}</label>
-              <WikiLink page={page} label={label} />
-            </div>
-            <select
+    <Panel title="Player upgrades">
+      {tierUpgrades.length > 0 && (
+        <div className="ic-form mb-4">
+          {tierUpgrades.map(({ key, label, page }) => (
+            <Select
+              key={key}
               id={key}
-              value={gatheringBuffs[key]}
-              onChange={(e) => setGatheringBuff(key, Number(e.target.value))}
-              className="w-full px-4 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all"
-            >
-              {BUFF_TIERS_MAP[key].map((tier) => (
-                <option key={tier.value} value={tier.value}>
-                  {tier.value === "0" ? "None" : `T${tier.value}`}
-                  {tier.effect ? ` (${tier.effect})` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-        ))}
-
-        {ownedUpgrades.map(({ key, label, effect, page }) => (
-          <div
-            key={key}
-            className="flex items-center p-3 bg-black/60 rounded-lg border border-white/5"
-          >
-            <input
-              id={key}
-              type="checkbox"
-              checked={upgradeBuffs[key]}
-              onChange={(e) => setUpgradeBuff(key, e.target.checked)}
-              className="h-4 w-4 shrink-0 text-teal-500 border-white/10 rounded focus:ring-teal-500/50 bg-black/60"
+              label={label}
+              note={<WikiLink page={page} label={label} />}
+              value={String(gatheringBuffs[key])}
+              onChange={(tier) => setGatheringBuff(key, Number(tier))}
+              options={BUFF_TIERS_MAP[key].map(({ value, effect }) => ({
+                value,
+                label: `${value === "0" ? "None" : `T${value}`}${
+                  effect ? ` (${effect})` : ""
+                }`,
+              }))}
             />
-            <div className="ml-3 text-sm text-gray-300">
-              <label htmlFor={key}>
-                {label} ({effect})
-              </label>
-              <WikiLink page={page} label={label} />
-            </div>
-          </div>
+          ))}
+        </div>
+      )}
+      <div className="ic-stack !gap-3">
+        {ownedUpgrades.map(({ key, label, effect, page }) => (
+          <Toggle
+            key={key}
+            label={label}
+            note={
+              <>
+                {capitalize(effect)}. <WikiLink page={page} label={label} />
+              </>
+            }
+            isOn={upgradeBuffs[key]}
+            onChange={(isOn) => setUpgradeBuff(key, isOn)}
+          />
         ))}
       </div>
-    </div>
+    </Panel>
   );
 }

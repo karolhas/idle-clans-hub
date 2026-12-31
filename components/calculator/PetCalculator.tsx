@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import Field from "@/components/ui/Field";
+import Panel from "@/components/ui/Panel";
+import Select from "@/components/ui/Select";
+import Toggle from "@/components/ui/Toggle";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
 import type { SkillType } from "@/types/calculator.types";
 import type { PetGoal, PetUpgrades, PriceSource } from "@/types/pet.types";
@@ -21,13 +24,10 @@ import { ALL_SKILLS } from "@/utils/calculator/playerState";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
 import { MAX_LEVEL } from "@/utils/common/constants/xpTable";
 import { getAllItems } from "@/utils/gamedata/items";
-import { CalculatorCard, CardTitle } from "./CalculatorPanel";
 import PetResults from "./PetResults";
 import PetTasksTable, { type PetTaskRow } from "./PetTasksTable";
-
-const INPUT =
-  "w-full px-3 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all";
-const LABEL = "block text-sm font-medium text-gray-400 mb-2";
+import PriceSelect from "./PriceSelect";
+import SkillPicker from "./SkillPicker";
 
 const PET_NAMES = new Map(
   getAllItems().map(({ key, name }) => [key, name] as const)
@@ -39,6 +39,11 @@ const GOAL_TYPES: { value: PetGoal["type"]; label: string }[] = [
   { value: "xp", label: "Reach an XP amount" },
   { value: "tasks", label: "Do a number of tasks" },
 ];
+
+const LEVELS = Array.from({ length: MAX_LEVEL }, (_, index) => ({
+  value: index + 1,
+  label: String(index + 1),
+}));
 
 const UPGRADES: {
   key: keyof PetUpgrades;
@@ -148,196 +153,93 @@ export default function PetCalculator({
     );
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 gap-3">
-        {ALL_SKILLS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={option === skill}
-            onClick={() => {
-              setSkill(option);
-              setSelectedKey(null);
-            }}
-            className={`flex flex-col items-center p-2 sm:p-3 rounded-xl transition-all duration-300 border ${
-              option === skill
-                ? "bg-emerald-900/40 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.2)] text-emerald-300"
-                : "bg-black/30 border-white/10 text-gray-400 hover:bg-white/10 hover:border-white/20 hover:text-white"
-            }`}
-          >
-            <span className="relative w-10 h-10 mb-2">
-              <Image
-                src={`/gameimages/pet_${option}.png`}
-                alt=""
-                fill
-                sizes="40px"
-                className="object-contain drop-shadow-md"
-              />
-            </span>
-            <span className="text-[11px] sm:text-xs font-medium capitalize">
-              {option}
-            </span>
-          </button>
-        ))}
-      </div>
+    <>
+      <SkillPicker
+        label="Pet"
+        skills={ALL_SKILLS}
+        value={skill}
+        onChange={(chosen) => {
+          setSkill(chosen);
+          setSelectedKey(null);
+        }}
+        getImage={(option) => `/gameimages/pet_${option}.png`}
+      />
 
-      <CalculatorCard>
-        <CardTitle className="mb-6">{getPetName(skill)}</CardTitle>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div>
-            <label htmlFor="petXp" className={LABEL}>
-              Current Pet XP
-            </label>
-            <input
-              id="petXp"
-              type="text"
-              value={xpText ?? formatNumber(currentXp)}
-              onChange={(e) =>
-                setCustomXp((all) => ({ ...all, [skill]: e.target.value }))
-              }
-              className={INPUT}
+      <Panel title={getPetName(skill)}>
+        <div className="ic-form">
+          <Field
+            id="petXp"
+            label="Pet XP now"
+            value={xpText ?? formatNumber(currentXp)}
+            onChange={(text) =>
+              setCustomXp((all) => ({ ...all, [skill]: text }))
+            }
+            note={`Level ${currentLevel}`}
+          />
+          <Select
+            id="petGoalType"
+            label="Goal"
+            value={goalType}
+            onChange={setGoalType}
+            options={GOAL_TYPES}
+          />
+          {goalType === "level" ? (
+            <Select
+              id="petGoal"
+              label="Target level"
+              value={goalLevel}
+              onChange={setGoalLevel}
+              options={LEVELS}
             />
-            <p className="mt-2 text-sm text-gray-500">Level {currentLevel}</p>
-          </div>
-
-          <div>
-            <label htmlFor="petGoalType" className={LABEL}>
-              Goal
-            </label>
-            <select
-              id="petGoalType"
-              value={goalType}
-              onChange={(e) => setGoalType(e.target.value as PetGoal["type"])}
-              className={INPUT}
-            >
-              {GOAL_TYPES.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            {goalType === "level" && (
-              <>
-                <label htmlFor="petGoal" className={LABEL}>
-                  Target Level
-                </label>
-                <select
-                  id="petGoal"
-                  value={goalLevel}
-                  onChange={(e) => setGoalLevel(Number(e.target.value))}
-                  className={INPUT}
-                >
-                  {Array.from({ length: MAX_LEVEL }, (_, i) => i + 1).map(
-                    (level) => (
-                      <option key={level} value={level}>
-                        {level}
-                      </option>
-                    )
-                  )}
-                </select>
-              </>
-            )}
-            {goalType !== "level" && (
-              <>
-                <label htmlFor="petGoal" className={LABEL}>
-                  {goalType === "xp" ? "Target XP" : "Number of Tasks"}
-                </label>
-                <input
-                  id="petGoal"
-                  type="text"
-                  value={goalType === "xp" ? goalXp : goalTasks}
-                  onChange={(e) =>
-                    goalType === "xp"
-                      ? setGoalXp(e.target.value)
-                      : setGoalTasks(e.target.value)
-                  }
-                  className={INPUT}
-                />
-                <p className="mt-2 text-sm text-gray-500">
-                  You can type 50k or 1.5m
-                </p>
-              </>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="petPrices" className={LABEL}>
-              Item Prices
-            </label>
-            <select
-              id="petPrices"
-              value={priceSource}
-              onChange={(e) => setPriceSource(e.target.value as PriceSource)}
-              className={INPUT}
-            >
-              <option value="game">Game shop</option>
-              <option value="market">Player market (24h average)</option>
-            </select>
-            {usesMarket && !prices && (loadingPrices || pricesError) && (
-              <p
-                className={`mt-2 text-sm ${
-                  pricesError ? "text-red-400" : "text-gray-500"
-                }`}
-              >
-                {pricesError
-                  ? "Market prices failed to load, using game prices."
-                  : "Loading prices..."}
-              </p>
-            )}
-          </div>
+          ) : (
+            <Field
+              id="petGoal"
+              label={goalType === "xp" ? "Target XP" : "Number of tasks"}
+              value={goalType === "xp" ? goalXp : goalTasks}
+              onChange={goalType === "xp" ? setGoalXp : setGoalTasks}
+              note="You can type 50k or 1.5m"
+            />
+          )}
+          <PriceSelect
+            id="petPrices"
+            label="Item prices"
+            value={priceSource}
+            onChange={setPriceSource}
+            isLoading={usesMarket && !prices && loadingPrices}
+            isError={usesMarket && !prices && Boolean(pricesError)}
+          />
         </div>
 
-        <fieldset className="mt-6 pt-6 border-t border-white/5">
-          <legend className="sr-only">Pet upgrades</legend>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-            {UPGRADES.filter((u) => !u.skill || u.skill === skill).map(
-              ({ key, label, effect }) => (
-                <label
-                  key={key}
-                  className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-emerald-500/30 transition-colors cursor-pointer"
-                >
-                  <input
-                    type="checkbox"
-                    checked={setup.upgrades[key]}
-                    onChange={(e) =>
-                      setCustomUpgrades((all) => ({
-                        ...all,
-                        [key]: e.target.checked,
-                      }))
-                    }
-                    className="mt-1 accent-emerald-500"
-                  />
-                  <span className="text-sm text-gray-300">
-                    {label}
-                    <span className="block text-xs text-gray-500">{effect}</span>
-                  </span>
-                </label>
-              )
-            )}
-          </div>
-        </fieldset>
-      </CalculatorCard>
+        <div className="ic-form ic-divided">
+          {UPGRADES.filter((u) => !u.skill || u.skill === skill).map(
+            ({ key, label, effect }) => (
+              <Toggle
+                key={key}
+                label={label}
+                note={effect}
+                isOn={setup.upgrades[key]}
+                onChange={(isOn) =>
+                  setCustomUpgrades((all) => ({ ...all, [key]: isOn }))
+                }
+              />
+            )
+          )}
+        </div>
+      </Panel>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
-        <CalculatorCard className="lg:col-span-3 min-w-0">
-          <PetTasksTable
-            rows={rows}
-            selectedKey={selected.task.key}
-            onSelect={setSelectedKey}
-            usesMarket={usesMarket}
-          />
-        </CalculatorCard>
-        <CalculatorCard className="lg:col-span-2 min-w-0">
-          <PetResults
-            row={selected}
-            plan={getPetPlan(selected.task, goal, currentXp, setup)}
-            currentXp={currentXp}
-          />
-        </CalculatorCard>
+      <div className="ic-split">
+        <PetTasksTable
+          rows={rows}
+          selectedKey={selected.task.key}
+          onSelect={setSelectedKey}
+          usesMarket={usesMarket}
+        />
+        <PetResults
+          row={selected}
+          plan={getPetPlan(selected.task, goal, currentXp, setup)}
+          currentXp={currentXp}
+        />
       </div>
-    </div>
+    </>
   );
 }

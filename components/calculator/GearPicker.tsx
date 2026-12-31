@@ -1,10 +1,15 @@
 import { memo, useCallback, useState } from "react";
-import Image from "next/image";
-import { Tooltip } from "react-tooltip";
-import EquipmentLayout from "@/components/player/EquipmentLayout";
-import type { AttackStyle, CombatGear, GearSlot, Loadout } from "@/types/combat.types";
+import GearStats from "@/components/player/GearStats";
+import { GEAR_ROWS } from "@/components/player/gearSlots";
+import SlotPicture, { getSlotClass } from "@/components/player/SlotPicture";
+import type {
+  AttackStyle,
+  CombatGear,
+  GearSlot,
+  Loadout,
+} from "@/types/combat.types";
 import { COMBAT_GEAR } from "@/utils/calculator/combatCalculator";
-import { equipmentNames, getItemImage } from "@/utils/equipmentHelper";
+import { equipmentNames } from "@/utils/equipmentHelper";
 import { getItem } from "@/utils/gamedata/items";
 import ItemPicker, { type ItemOption } from "./ItemPicker";
 
@@ -74,61 +79,48 @@ function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
     onChange(next);
   };
 
-  const renderSlot = (slot: string) => {
-    const id = loadout[slot as GearSlot];
-    const item = getItem(id);
+  const renderSlot = (slot: string, index: number) => {
+    const item = getItem(loadout[slot as GearSlot]);
     const isOpen = open?.slot === slot;
-    const disabled = slot === "leftHand" && isTwoHanded;
-    const emptyText = disabled ? "Two-handed weapon" : "Empty";
-    const tooltipId = `tooltip-gear-${slot}`;
+    const isLocked = slot === "leftHand" && isTwoHanded;
+    const emptyText = isLocked ? "Two-handed weapon" : "Empty";
     return (
-      <div className="flex flex-col items-center gap-1">
-        <button
-          type="button"
-          aria-label={`${equipmentNames[slot]}: ${item?.name ?? emptyText}`}
-          aria-haspopup="dialog"
-          aria-expanded={isOpen}
-          disabled={disabled}
-          onClick={(e) =>
-            setOpen(isOpen ? undefined : { slot, anchor: e.currentTarget })
-          }
-          data-tooltip-id={isOpen ? undefined : tooltipId}
-          className={`relative sm:w-[72px] sm:h-[72px] w-14 h-14 bg-black/30 border border-white/10 rounded-xl flex items-center justify-center transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:border-emerald-500/50 ${
-            isOpen ? "ring-2 ring-teal-500/50" : ""
-          }`}
-        >
-          {item ? (
-            <Image
-              src={getItemImage(item)}
-              alt=""
-              width={40}
-              height={40}
-              className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
-            />
-          ) : (
-            !disabled && (
-              <span aria-hidden className="text-xl text-gray-600">
-                +
-              </span>
-            )
-          )}
-        </button>
-        <Tooltip id={tooltipId} place="top" className="z-50">
-          {item?.name ?? emptyText}
-        </Tooltip>
-        <span className="text-[9px] text-gray-400 font-medium">
-          {equipmentNames[slot]}
-        </span>
-      </div>
+      <button
+        type="button"
+        title={item?.name ?? emptyText}
+        aria-label={`${equipmentNames[slot]}: ${item?.name ?? emptyText}`}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        disabled={isLocked}
+        onClick={(event) =>
+          setOpen(isOpen ? undefined : { slot, anchor: event.currentTarget })
+        }
+        className={`ic-slot-pick ${
+          item ? getSlotClass(item) : "ic-slot ic-slot-empty"
+        }`}
+      >
+        {item ? (
+          // The key asks for the picture again when the item changes
+          <SlotPicture key={item.id} item={item} index={index} />
+        ) : (
+          equipmentNames[slot]
+        )}
+      </button>
     );
   };
 
   return (
     <>
-      <EquipmentLayout
-        itemIds={Object.values(loadout)}
-        renderSlot={renderSlot}
-      />
+      <div className="ic-equip items-center">
+        <ul aria-label="Gear" className="ic-slots">
+          {GEAR_ROWS.flat().map((slot, index) => (
+            <li key={slot ?? `gap-${index}`} aria-hidden={!slot}>
+              {slot && renderSlot(slot, index)}
+            </li>
+          ))}
+        </ul>
+        <GearStats itemIds={Object.values(loadout)} />
+      </div>
       {open && (
         <ItemPicker
           key={open.slot}

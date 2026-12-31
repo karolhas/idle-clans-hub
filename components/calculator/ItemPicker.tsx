@@ -6,15 +6,16 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
-import { FaCheck, FaChevronDown, FaSearch } from "react-icons/fa";
+import { TbCheck, TbChevronDown, TbSearch } from "react-icons/tb";
+import Pic from "@/components/ui/Pic";
 import { getItemImage } from "@/utils/equipmentHelper";
 import { getItem } from "@/utils/gamedata/items";
 
-const WIDTH = 224;
-const HEIGHT = 288;
+const WIDTH = 272;
+const HEIGHT = 340;
 const MIN_HEIGHT = 200;
 const GAP = 8;
+const PICTURE_SIZE = 24;
 
 export interface ItemOption {
   id: number;
@@ -176,10 +177,10 @@ export default function ItemPicker({
       tabIndex={-1}
       onKeyDown={handleKeyDown}
       style={{ ...position, width: WIDTH }}
-      className="absolute z-50 flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0a1f1f] shadow-2xl focus:outline-none"
+      className="ic-picker outline-none"
     >
-      <div className="relative p-1.5 border-b border-white/10">
-        <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-500 pointer-events-none" />
+      <div className="ic-search">
+        <TbSearch size={18} />
         <input
           ref={inputRef}
           type="text"
@@ -190,31 +191,26 @@ export default function ItemPicker({
           aria-label={`Search ${label}`}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search items..."
+          placeholder="Search items"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
             // The first match, below its group's header
             setActive(event.target.value.trim() && options[0]?.group ? 1 : 0);
           }}
-          className="w-full pl-8 pr-2 py-1 text-base sm:text-xs bg-black/30 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
+          className="ic-input"
         />
       </div>
 
-      <div
-        id={listId}
-        role="listbox"
-        aria-label={label}
-        className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar p-1"
-      >
+      <div id={listId} role="listbox" aria-label={label}>
         {rows.map((row, index) => {
           const rowProps = {
             id: getOptionId(index),
             role: "option",
+            "data-active": index === active,
             onClick: () => choose(row),
             onPointerMove: () => setActive(index),
           };
-          const highlight = index === active ? "bg-white/10" : "";
 
           if (row.type === "group") {
             const isCollapsed =
@@ -227,17 +223,16 @@ export default function ItemPicker({
                 aria-label={`${row.group}, ${row.count} items${
                   isCollapsed ? ", collapsed" : ""
                 }`}
-                className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider text-emerald-400 select-none ${
-                  isSearching ? "" : "cursor-pointer"
-                } ${highlight}`}
+                className="ic-groupname select-none"
               >
                 <span className="flex-1">
                   {row.group}{" "}
-                  <span className="text-gray-500">[{row.count}]</span>
+                  <span className="ic-muted font-normal">{row.count}</span>
                 </span>
                 {!isSearching && (
-                  <FaChevronDown
-                    className={`w-2.5 h-2.5 text-gray-500 transition-transform ${
+                  <TbChevronDown
+                    size={16}
+                    className={`transition-transform ${
                       isCollapsed ? "-rotate-90" : ""
                     }`}
                   />
@@ -247,41 +242,22 @@ export default function ItemPicker({
           }
 
           const { option } = row;
-          const selected = option?.id === selectedId;
+          const isSelected = option?.id === selectedId;
           const item = getItem(option?.id);
           return (
             <div
               key={option?.id ?? "empty"}
               {...rowProps}
-              aria-selected={selected}
-              className={`flex items-center gap-2 px-2 py-1.5 sm:py-1 rounded-md text-xs cursor-pointer ${
-                index === active ? "text-white" : "text-gray-300"
-              } ${highlight}`}
+              aria-selected={isSelected}
             >
-              <span className="shrink-0 w-5 h-5 flex items-center justify-center text-gray-600">
-                {item ? (
-                  <Image
-                    src={getItemImage(item)}
-                    alt=""
-                    width={20}
-                    height={20}
-                    className="w-5 h-5 object-contain"
-                  />
-                ) : (
-                  "–"
-                )}
-              </span>
-              <span className="flex-1 min-w-0">
-                {option?.name ?? "Empty"}
-              </span>
-              {selected && (
-                <FaCheck className="shrink-0 w-2.5 h-2.5 text-emerald-400" />
-              )}
+              {item && <Pic src={getItemImage(item)} size={PICTURE_SIZE} />}
+              <span className="min-w-0 flex-1">{option?.name ?? "Empty"}</span>
+              {isSelected && <TbCheck size={16} />}
             </div>
           );
         })}
         {!rows.length && (
-          <p className="px-2 py-4 text-center text-xs text-gray-500">
+          <p className="ic-small ic-muted px-2 py-4 text-center">
             No items found
           </p>
         )}

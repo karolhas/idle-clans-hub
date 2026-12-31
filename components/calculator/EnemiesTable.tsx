@@ -1,11 +1,13 @@
 "use client";
 
-import { memo, useState } from "react";
-import Image from "next/image";
+import { memo, useState, type ReactNode } from "react";
+import Pic from "@/components/ui/Pic";
+import SortButton from "@/components/ui/SortButton";
 import type { Enemy } from "@/types/combat.types";
-import { formatGold, formatNumber } from "@/utils/calculator/format";
 import type { CombatResult } from "@/utils/calculator/combatCalculator";
-import { CardTitle } from "./CalculatorPanel";
+import { formatGold, formatNumber } from "@/utils/calculator/format";
+
+const PICTURE_SIZE = 32;
 
 export interface EnemyRow {
   enemy: Enemy;
@@ -32,16 +34,13 @@ const WITHOUT_ICON = new Set(["otherworldly_executioner"]);
 
 export function EnemyIcon({ enemy, size }: { enemy: Enemy; size: number }) {
   if (WITHOUT_ICON.has(enemy.key)) {
-    return <span className="shrink-0" style={{ width: size, height: size }} />;
+    return <span className="flex-none" style={{ width: size, height: size }} />;
   }
   return (
-    <Image
+    <Pic
       src={`/gameimages/${enemy.key}.png`}
-      alt=""
-      width={size}
-      height={size}
-      className="object-contain shrink-0"
-      style={{ width: size, height: size }}
+      size={size}
+      className="flex-none object-contain"
     />
   );
 }
@@ -51,6 +50,8 @@ interface EnemiesTableProps {
   selectedId: number | undefined;
   onSelect: (id: number) => void;
   onAssignment: boolean;
+  /** Shown under the table. */
+  footer: ReactNode;
 }
 
 function EnemiesTable({
@@ -58,6 +59,7 @@ function EnemiesTable({
   selectedId,
   onSelect,
   onAssignment,
+  footer,
 }: EnemiesTableProps) {
   const [chosenSort, setSortBy] = useState<EnemySort>("xp");
   // The column is only there during assignments
@@ -68,107 +70,87 @@ function EnemiesTable({
     (a, b) =>
       Number(b.unlocked) - Number(a.unlocked) || COMPARE_ENEMIES[sortBy](a, b)
   );
-  const headers = [
-    "Enemy",
-    "XP/h",
-    ...(onAssignment ? ["Ext. XP/h"] : []),
-    "Gold/h",
-    "Kills/h",
-    "Hit",
-    "Dmg taken/h",
+  const columns: { key?: EnemySort; label: string }[] = [
+    { key: "xp", label: "XP per hour" },
+    ...(onAssignment
+      ? [{ key: "exterminating" as const, label: "Exterminating XP" }]
+      : []),
+    { key: "gold", label: "Gold per hour" },
+    { key: "kills", label: "Kills per hour" },
+    { label: "Hit chance" },
+    { label: "Damage taken" },
   ];
 
   return (
-    <>
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
-        <CardTitle>Enemies</CardTitle>
-        <label className="flex items-center gap-2 text-sm text-gray-400">
-          Sort by:
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as EnemySort)}
-            className="py-1.5 px-3 text-sm rounded-lg bg-black/30 [&_option]:bg-black border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50"
-          >
-            <option value="xp">XP per hour</option>
-            {onAssignment && (
-              <option value="exterminating">Exterminating XP per hour</option>
-            )}
-            <option value="gold">Gold per hour</option>
-            <option value="kills">Kills per hour</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="max-h-[40rem] overflow-auto custom-scrollbar">
-        <table className="min-w-full whitespace-nowrap text-sm">
-          <thead className="bg-black sticky top-0 z-10">
+    <section aria-label="Enemies" className="ic-panel ic-panel-table">
+      <div className="ic-tablebox">
+        <table className="ic-table ic-pick">
+          <thead>
             <tr>
-              {headers.map((header, index) => (
+              <th scope="col">Enemy</th>
+              {columns.map(({ key, label }) => (
                 <th
-                  key={header}
+                  key={label}
                   scope="col"
-                  className={`px-3 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider ${
-                    index === 0 ? "text-left" : "text-right"
-                  }`}
+                  aria-sort={
+                    key && key === sortBy ? ("descending" as const) : undefined
+                  }
+                  className="r"
                 >
-                  {header}
+                  {key ? (
+                    <SortButton
+                      direction={key === sortBy ? "desc" : null}
+                      onClick={() => setSortBy(key)}
+                    >
+                      {label}
+                    </SortButton>
+                  ) : (
+                    label
+                  )}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5 text-right text-gray-300 font-mono">
+          <tbody>
             {sorted.map(({ enemy, result, unlocked }) => (
               <tr
                 key={enemy.id}
+                data-on={enemy.id === selectedId}
+                data-locked={!unlocked}
                 onClick={() => onSelect(enemy.id)}
-                className={`border-l-2 cursor-pointer transition-colors hover:bg-white/5 ${
-                  unlocked ? "" : "opacity-40"
-                } ${
-                  enemy.id === selectedId
-                    ? "bg-emerald-500/10 border-emerald-500"
-                    : "border-transparent"
-                }`}
               >
-                <td className="px-3 py-2 text-left font-sans">
+                <th scope="row">
                   <button
                     type="button"
                     aria-pressed={enemy.id === selectedId}
-                    className="flex items-center gap-3 text-left"
+                    className="ic-item text-left"
                   >
-                    <EnemyIcon enemy={enemy} size={32} />
+                    <EnemyIcon enemy={enemy} size={PICTURE_SIZE} />
                     <span>
-                      <span className="block font-medium">{enemy.name}</span>
-                      <span className="block text-xs text-gray-500">
+                      <span className="block leading-5">{enemy.name}</span>
+                      <span className="ic-cap ic-muted font-normal">
                         {unlocked
                           ? enemy.area
-                          : `Exterminating ${enemy.exterminatingLevel}`}
+                          : `Needs Exterminating ${enemy.exterminatingLevel}`}
                       </span>
                     </span>
                   </button>
-                </td>
-                <td className="px-3 py-2">{formatNumber(result.xpPerHour)}</td>
+                </th>
+                <td className="r ic-strong">{formatNumber(result.xpPerHour)}</td>
                 {onAssignment && (
-                  <td className="px-3 py-2">
+                  <td className="r">
                     {formatNumber(result.exterminatingXpPerHour)}
                   </td>
                 )}
-                <td
-                  className={`px-3 py-2 ${
-                    result.goldPerHour < 0 ? "text-red-400" : ""
-                  }`}
-                >
+                <td className={`r ${result.goldPerHour < 0 ? "text-loss" : ""}`}>
                   {formatGold(result.goldPerHour)}
                 </td>
-                <td className="px-3 py-2">{result.killsPerHour.toFixed(1)}</td>
-                <td className="px-3 py-2">
-                  {(result.hitChance * 100).toFixed(1)}%
-                </td>
-                <td
-                  className={`px-3 py-2 ${result.deadly ? "text-red-400" : ""}`}
-                >
+                <td className="r">{result.killsPerHour.toFixed(1)}</td>
+                <td className="r">{(result.hitChance * 100).toFixed(1)}%</td>
+                <td className={`r ${result.deadly ? "text-loss" : ""}`}>
                   {formatNumber(result.damageTakenPerHour)}
                   {result.deadly && (
-                    <span className="block text-xs font-sans">Can kill you</span>
+                    <span className="ic-cap block">Can kill you</span>
                   )}
                 </td>
               </tr>
@@ -176,7 +158,8 @@ function EnemiesTable({
           </tbody>
         </table>
       </div>
-    </>
+      <div className="ic-panel-foot">{footer}</div>
+    </section>
   );
 }
 

@@ -2,16 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FaCalculator } from "react-icons/fa";
 import { fetchPlayerProfile, fetchClanByName } from "@/lib/api/apiService";
 import { parseClanSkills } from "@/utils/parseClanSkills";
 import { Player } from "@/types/player.types";
 import type { PlayerClan } from "@/types/player.types";
 import Calculator from "@/components/calculator/Calculator";
 import CalculatorHeader from "@/components/calculator/CalculatorHeader";
-import CalculatorPanel, {
-  getClanLabel,
-} from "@/components/calculator/CalculatorPanel";
+import EmptyState from "@/components/ui/EmptyState";
+import Notice from "@/components/ui/Notice";
+import Skeleton from "@/components/ui/Skeleton";
 import { useSavedUsername } from "@/hooks/useSavedUsername";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -56,7 +55,7 @@ export default function CalculatorPage() {
       });
     } catch (err) {
       setError(
-        "Failed to fetch player profile. Please check the username and try again."
+        "The profile did not load. Check the name and try again."
       );
       console.error(err);
     } finally {
@@ -67,56 +66,35 @@ export default function CalculatorPage() {
   const [username, setUsername] = useSavedUsername(fetchProfile);
 
   return (
-    <main className="min-h-screen bg-[#031111] py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <CalculatorHeader
-          activeTab="xp"
-          username={username}
-          onUsernameChange={setUsername}
-          onSubmit={() => fetchProfile(username)}
-          loading={loading}
-        />
+    <>
+      <CalculatorHeader
+        current="xp"
+        title="XP calculator"
+        player={playerData}
+        username={username}
+        onUsernameChange={setUsername}
+        onSubmit={() => fetchProfile(username)}
+        isLoading={loading}
+      >
+        The time, tasks and materials between you and a higher level, with all
+        your boosts. Load your profile, then pick a skill. More in the{" "}
+        <Link href="/guides/how-to-use-xp-calculator" className="ic-link">
+          XP calculator guide
+        </Link>
+        .
+      </CalculatorHeader>
 
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-6 py-4 rounded-xl mb-8 backdrop-blur-sm">
-            {error}
-          </div>
-        )}
-
-        {/* About section */}
-        <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#001a1a] to-[#001212] p-6 mb-8">
-          <h2 className="text-base font-semibold text-emerald-400 mb-2">About the XP Calculator</h2>
-          <p className="text-gray-400 text-sm leading-relaxed">
-            The XP Calculator helps you plan your skill progression in Idle Clans. Enter your username to load your current skill levels from the game, then select any skill to see exactly how many actions and resources you need to reach your target level. Calculations account for your current XP so results are always accurate to where you are right now. For tips on using this tool effectively, read our{' '}
-            <Link href="/guides/how-to-use-xp-calculator" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
-              XP Calculator guide
-            </Link>.
-          </p>
-        </div>
-
-        {playerData ? (
-          <CalculatorPanel
-            title={`${playerData.username}'s Calculator`}
-            subtitle={getClanLabel(playerData)}
-          >
-            <Calculator playerData={playerData} />
-          </CalculatorPanel>
-        ) : (
-          <div className="bg-white/5 border border-white/10 p-12 rounded-2xl shadow-xl text-center backdrop-blur-xl">
-            <div className="w-16 h-16 bg-black/30 rounded-full flex items-center justify-center mx-auto mb-6">
-              <FaCalculator className="w-8 h-8 text-emerald-500" />
-            </div>
-            <h3 className="text-xl font-bold text-emerald-500 mb-4">
-              Ready to Calculate
-            </h3>
-            <p className="text-gray-400 max-w-md mx-auto">
-              Enter your Idle Clans username above to load your profile data.
-              The calculator will use your profile data to provide accurate XP
-              calculations.
-            </p>
-          </div>
-        )}
-      </div>
-    </main>
+      {error && <Notice isError>{error}</Notice>}
+      {playerData && <Calculator playerData={playerData} />}
+      {!playerData && loading && (
+        <Skeleton label="Loading the profile" height={320} />
+      )}
+      {!playerData && !loading && (
+        <EmptyState title="Whose levels should it count?">
+          Type a player name above. Levels, tools, upgrades and clan bonuses are
+          filled in from the profile, and you can change each of them.
+        </EmptyState>
+      )}
+    </>
   );
 }

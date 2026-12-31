@@ -1,78 +1,67 @@
-@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-.custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+/* Guide articles */
+.guide-content {
+  max-width: 72ch;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-    background: rgba(2, 44, 34, 0.2);
-    border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #065f46;
-    border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #10b981;
-}
-
-/* Guide article content styles */
 .guide-content h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #34d399;
-    margin-top: 2rem;
-    margin-bottom: 0.625rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin: 2.25rem 0 0.625rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+}
+
+.guide-content h2:first-child {
+  margin-top: 0;
+}
+
+.guide-content section + section {
+  margin-top: 2.25rem;
 }
 
 .guide-content h3 {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #6ee7b7;
-    margin-top: 1.5rem;
-    margin-bottom: 0.4rem;
+  margin: 1.5rem 0 0.375rem;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 640;
 }
 
-.guide-content p {
-    color: #9ca3af;
-    font-size: 0.9375rem;
-    line-height: 1.75;
-    margin-bottom: 0.875rem;
+.guide-content p,
+.guide-content ul,
+.guide-content ol {
+  margin-bottom: 0.875rem;
 }
 
 .guide-content ul,
 .guide-content ol {
-    color: #9ca3af;
-    font-size: 0.9375rem;
-    line-height: 1.75;
-    margin-bottom: 0.875rem;
-    padding-left: 1.5rem;
+  padding-left: 1.5rem;
 }
 
 .guide-content ul {
-    list-style-type: disc;
+  list-style-type: disc;
 }
 
 .guide-content ol {
-    list-style-type: decimal;
+  list-style-type: decimal;
 }
 
 .guide-content li {
-    margin-bottom: 0.3rem;
+  margin-bottom: 0.3rem;
+}
+
+.guide-content li::marker {
+  color: var(--accent-text);
 }
 
 .guide-content strong {
-    color: #e5e7eb;
-    font-weight: 600;
-}
-
-.guide-content h2:first-child {
-    margin-top: 0;
+  color: var(--ink);
+  font-weight: 640;
 }

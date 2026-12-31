@@ -1,68 +1,118 @@
-"use client";
+import {
+  TbDoorEnter,
+  TbHome,
+  TbLanguage,
+  TbUsers,
+  TbChartBar,
+  TbSparkles,
+  TbHistory,
+  TbHourglass,
+} from "react-icons/tb";
+import { Achievements } from "@/components/profile/Badges";
+import Mastery from "@/components/profile/Mastery";
+import ProfileRing from "@/components/profile/ProfileRing";
+import { Sparks } from "@/components/ui/Effects";
+import Fact from "@/components/ui/Fact";
+import type { ClanData } from "@/types/clan.types";
+import { CLAN_SIZE, getClanHouse } from "@/utils/clan/clanDetails";
+import { formatNumber } from "@/utils/format";
+import {
+  getAchievements,
+  getProfileTier,
+  type Progress,
+} from "@/utils/player/achievements";
+import {
+  getTotalLevel,
+  getTotalXp,
+  MAX_TOTAL_LEVEL,
+} from "@/utils/player/playerStats";
+import {
+  formatProfileDate,
+  getPreviousNames,
+} from "@/utils/player/profileDetails";
 
-import { FaShieldAlt, FaUsers, FaHome } from "react-icons/fa";
-import { useRouter } from "next/navigation";
-import { ClanData } from "@/types/clan.types";
-import { CLAN_HOUSE_TIERS } from "@/utils/gamedata/calculator-constants";
-import { getSearchPath } from "@/utils/search/searchPath";
+const ICON_SIZE = 21;
 
-interface ClanHeaderProps {
-  clanName: string;
-  memberCount: number;
-  clanData: ClanData;
-  onClose?: () => void;
+interface ClanHeaderProps extends Progress {
+  clan: ClanData;
+  name: string;
 }
 
-export default function ClanHeader({
-  clanName,
-  memberCount,
-  clanData,
-  onClose,
-}: ClanHeaderProps) {
-  const router = useRouter();
-
-  const getHouseName = (houseId: number) => {
-    if (!houseId && houseId !== 0) return "No House";
-    const house = CLAN_HOUSE_TIERS[houseId + 1];
-    return house ? house.name : "No House";
-  };
+export default function ClanHeader({ clan, name, ...progress }: ClanHeaderProps) {
+  const { skills, rank } = progress;
+  const house = getClanHouse(clan.houseId);
+  const previousNames = getPreviousNames(clan.previousNames, name);
+  const creationDate = formatProfileDate(clan.creationDate);
 
   return (
-    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8 mt-12 border-b border-white/10 pb-6">
-      <div className="w-full md:w-auto">
-        <h2
-          className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 cursor-pointer hover:opacity-80 transition-opacity flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-3"
-          onClick={() => {
-            router.push(getSearchPath("clan", clanName));
-            onClose?.();
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <FaShieldAlt className="text-emerald-500 flex-shrink-0" />
-            <span>{clanName || "No Clan"}</span>
+    <section
+      aria-label="Clan"
+      data-tier={getProfileTier(progress)}
+      className="ic-hcard"
+    >
+      <div className="ic-hcard-main">
+        <Sparks index={2} />
+        <div className="ic-hrow">
+          <ProfileRing name={name} />
+          <div className="ic-hname">
+            <h1 className="ic-h1 break-words">{name}</h1>
+            {clan.tag && <span className="ic-tag">{clan.tag}</span>}
           </div>
-          {clanData.tag && (
-            <span className="text-teal-500/80 font-mono text-2xl">
-              [{clanData.tag}]
-            </span>
-          )}
-        </h2>
+          <Achievements achievements={getAchievements(progress)} />
+          <Mastery skills={skills} />
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-4">
-        <div className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-lg border border-white/5">
-          <FaUsers className="text-emerald-500" />
-          <span className="text-gray-400 text-sm">Members</span>
-          <span className="text-white font-bold">{memberCount}/20</span>
-        </div>
-        <div className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-lg border border-white/5">
-          <FaHome className="text-emerald-500" />
-          <span className="text-gray-400 text-sm">House</span>
-          <span className="text-white font-bold">
-            {getHouseName(clanData.houseId || 0)}
-          </span>
-        </div>
-      </div>
-    </div>
+      <dl className="ic-factgrid">
+        <Fact icon={<TbUsers size={ICON_SIZE} />} name="Members">
+          {clan.memberlist?.length ?? 0} of {CLAN_SIZE}
+        </Fact>
+        <Fact
+          icon={<TbChartBar size={ICON_SIZE} />}
+          name="Total level"
+          note={`of ${formatNumber(MAX_TOTAL_LEVEL)}`}
+        >
+          {formatNumber(getTotalLevel(skills))}
+        </Fact>
+        <Fact
+          icon={<TbSparkles size={ICON_SIZE} />}
+          name="Total XP"
+          note={rank ? `#${formatNumber(rank)} among clans` : undefined}
+        >
+          {formatNumber(getTotalXp(skills))}
+        </Fact>
+        <Fact
+          icon={<TbDoorEnter size={ICON_SIZE} />}
+          name="Recruiting"
+          note={
+            clan.minimumTotalLevelRequired
+              ? `from total level ${formatNumber(clan.minimumTotalLevelRequired)}`
+              : undefined
+          }
+        >
+          {clan.isRecruiting ? "Yes" : "No"}
+        </Fact>
+        <Fact
+          icon={<TbHome size={ICON_SIZE} />}
+          name="Clan house"
+          note={house ? `+${house.boost}% XP` : undefined}
+        >
+          {house?.name ?? "None"}
+        </Fact>
+        <Fact icon={<TbLanguage size={ICON_SIZE} />} name="Language">
+          {clan.language || "Any"}
+        </Fact>
+        {creationDate && (
+          <Fact icon={<TbHourglass size={ICON_SIZE} />} name="Founded">
+            {creationDate}
+          </Fact>
+        )}
+        {previousNames.length > 0 && (
+          <Fact icon={<TbHistory size={ICON_SIZE} />} name="Previous names">
+            {previousNames.join(", ")}
+          </Fact>
+        )}
+      </dl>
+    </section>
   );
 }

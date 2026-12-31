@@ -1,6 +1,7 @@
 import { Player } from '@/types/player.types';
-import { ClanCupStanding, ClanData, ClanExperience, ClanLog } from '@/types/clan.types';
+import { ClanCupStanding, ClanData, ClanExperience, ClanLog, PlayerExperience } from '@/types/clan.types';
 import { LeaderboardData, LeaderboardProfile, GameMode, LeaderboardStat, EntityType, LeaderboardCategory } from '@/types/leaderboard.types';
+import type { GameNews, HolidayEvent } from '@/types/news.types';
 import { API_BASE_URL, LOGS_TIMEOUT } from './config';
 import { getJson, getJsonOrNull } from './http';
 
@@ -82,6 +83,20 @@ export const fetchClanExperience = (
         }
     );
 
+/** XP that a member gained for the clan; null when there was none. */
+export const fetchPlayerExperience = (
+    clanName: string,
+    username: string,
+    hours: number
+): Promise<PlayerExperience | null> =>
+    getJsonOrNull<PlayerExperience>(
+        `${API_BASE_URL}/Clan/${encodeURIComponent(clanName)}/experience/player/${encodeURIComponent(username)}`,
+        {
+            params: { hours },
+            errorMessage: 'Failed to fetch gained XP. Please try again.',
+        }
+    );
+
 /** The clan's place in every cup objective; empty when it has no result. */
 export const fetchClanCupStandings = async (
     clanName: string,
@@ -140,6 +155,17 @@ export const fetchServerInfo = async (): Promise<number> => {
     });
     return (allServers ?? []).reduce((sum, s) => sum + s.currentPlayers, 0);
 };
+
+export const fetchHolidayEvent = (): Promise<HolidayEvent | null> =>
+    getJsonOrNull<HolidayEvent>(`${API_BASE_URL}/HolidayEvent/current`, {
+        errorMessage: 'Failed to fetch the current event.',
+    });
+
+export const fetchGameNews = (count: number): Promise<GameNews[]> =>
+    getJson<GameNews[]>(`${API_BASE_URL}/news/latest`, {
+        params: { count },
+        errorMessage: 'Failed to fetch game news. Please try again.',
+    });
 
 export const fetchLeaderboard = async (
     gameMode: GameMode,

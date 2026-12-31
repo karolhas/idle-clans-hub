@@ -51,6 +51,15 @@ export interface ClanExperience {
     playerContributions: ClanMemberExperience[];
 }
 
+/** XP that one member gained for the clan within the last periodHours. */
+export interface PlayerExperience {
+    username: string;
+    periodHours: number;
+    totalExperience: number;
+    skillTotals: Record<string, { experience: number; level: number }>;
+    timeline: { timestamp: string; totalExperience: number }[];
+}
+
 /** A clan's place in one Clan Cup objective: by score, or by time in ms. */
 export interface ClanCupStanding {
     objective: string;

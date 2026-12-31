@@ -1,7 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useDeferredValue, useMemo, useState } from "react";
+import Field from "@/components/ui/Field";
+import Notice from "@/components/ui/Notice";
+import Panel from "@/components/ui/Panel";
+import Pic from "@/components/ui/Pic";
+import Select from "@/components/ui/Select";
+import Toggle from "@/components/ui/Toggle";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
 import type { ClanData } from "@/types/clan.types";
 import type {
@@ -27,10 +32,7 @@ import {
 import { formatGold, formatNumber } from "@/utils/calculator/format";
 import { createMarketPrice, getGamePrice } from "@/utils/calculator/petCalculator";
 import { MAX_LEVEL } from "@/utils/common/constants/xpTable";
-import CalculatorPanel, {
-  CalculatorCard,
-  getClanLabel,
-} from "./CalculatorPanel";
+import { capitalize } from "@/utils/format";
 import CombatResults from "./CombatResults";
 import EnemiesTable, {
   COMPARE_ENEMIES,
@@ -38,11 +40,10 @@ import EnemiesTable, {
   type EnemyRow,
 } from "./EnemiesTable";
 import GearPicker from "./GearPicker";
+import PriceSelect from "./PriceSelect";
 
-const INPUT =
-  "w-full px-3 py-2.5 bg-black/30 [&_option]:bg-black border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all";
-const LABEL = "block text-sm font-medium text-gray-400 mb-2";
-const SECTION = "mt-6 pt-6 border-t border-white/5";
+const SKILL_SIZE = 32;
+const BEST_SIZE = 56;
 
 const MAX_ROYAL_EXTERMINATION = 20;
 
@@ -54,11 +55,11 @@ const UPGRADES: { key: ToggleUpgrade; label: string; effect: string }[] = [
     label: "Principles of Combat",
     effect: "Hits are at least 5% of the max hit",
   },
-  { key: "getUp", label: "Get Up (clan)", effect: "Enemies return 50% faster" },
+  { key: "getUp", label: "Get Up", effect: "Clan: enemies return 50% faster" },
   {
     key: "bullseye",
-    label: "Bullseye (clan)",
-    effect: "+20% archery strength from gear",
+    label: "Bullseye",
+    effect: "Clan: +20% archery strength from gear",
   },
   {
     key: "monsterHunter",
@@ -120,6 +121,8 @@ const NO_POTIONS: CombatPotions = {
   ancientKnowledge: false,
 };
 
+type EnchantmentSource = "profile" | "none" | "full";
+
 const GOALS: { value: CombatGoal; label: string }[] = [
   { value: "none", label: "XP and loot" },
   { value: "assignment", label: "Exterminating assignment" },
@@ -127,34 +130,14 @@ const GOALS: { value: CombatGoal; label: string }[] = [
   { value: "clanQuest", label: "Clan quest" },
 ];
 
-type EnchantmentSource = "profile" | "none" | "full";
+const ENCHANTMENTS: { value: EnchantmentSource; label: string }[] = [
+  { value: "profile", label: "From the profile" },
+  { value: "none", label: "None" },
+  { value: "full", label: "All combat enchantments" },
+];
 
 const clampLevel = (text: string, max = MAX_LEVEL, min = 1) =>
   Math.min(max, Math.max(min, Math.floor(Number(text)) || min));
-
-interface ToggleProps {
-  label: string;
-  effect: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}
-
-function Toggle({ label, effect, checked, onChange }: ToggleProps) {
-  return (
-    <label className="flex items-start gap-3 p-3 rounded-xl bg-black/30 border border-white/10 hover:border-emerald-500/30 transition-colors cursor-pointer">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 accent-emerald-500"
-      />
-      <span className="text-sm text-gray-300">
-        {label}
-        <span className="block text-xs text-gray-500">{effect}</span>
-      </span>
-    </label>
-  );
-}
 
 interface BestEnemyProps {
   title: string;
@@ -166,22 +149,22 @@ interface BestEnemyProps {
 function BestEnemy({ title, row, value, onSelect }: BestEnemyProps) {
   if (!row) return null;
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(row.enemy.id)}
-      className="bg-black/30 p-4 sm:p-6 rounded-2xl border border-white/10 hover:border-teal-500/50 transition-colors flex items-center gap-4 text-left"
-    >
-      <EnemyIcon enemy={row.enemy} size={56} />
-      <span>
-        <span className="block text-xs uppercase tracking-wider text-gray-400">
-          {title}
-        </span>
-        <span className="block text-lg font-bold text-white">
-          {row.enemy.name}
-        </span>
-        <span className="block text-sm text-emerald-400">{value(row)}</span>
-      </span>
-    </button>
+    <li className="ic-pcard ic-pcard-link">
+      <div className="ic-pcard-top items-center">
+        <EnemyIcon enemy={row.enemy} size={BEST_SIZE} />
+        <div>
+          <p className="ic-small ic-muted">{title}</p>
+          <button
+            type="button"
+            onClick={() => onSelect(row.enemy.id)}
+            className="ic-cover ic-h3 text-left"
+          >
+            {row.enemy.name}
+          </button>
+          <p className="ic-strong text-accent-text">{value(row)}</p>
+        </div>
+      </div>
+    </li>
   );
 }
 
@@ -281,168 +264,129 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
   const selected =
     rows.find(({ enemy }) => enemy.id === selectedId) ?? bestXp ?? rows[0];
 
-  return (
-    <CalculatorPanel
-      title={player ? `${player.username}'s Combat` : "Combat"}
-      subtitle={
-        player
-          ? getClanLabel(player)
-          : "Load your profile or pick your gear below"
-      }
-    >
-      <div>
-        {!getGear(setup.loadout.rightHand) && (
-          <p className="mb-4 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-sm">
-            {player
-              ? `${player.username} is not wearing a weapon right now. Pick the one used for fighting.`
-              : "Load a profile above or pick a weapon to start."}
-          </p>
+  // Kept between renders, because the table skips those where nothing changed
+  const tableFooter = useMemo(
+    () => (
+      <>
+        {!onAssignment && (
+          <Toggle
+            label="Show bosses that need a key for every fight"
+            isOn={withBosses}
+            onChange={setWithBosses}
+          />
         )}
-        <p className="mb-4 text-sm text-gray-400">
-          Click a slot to change the item.
+        <p className="ic-small ic-muted">
+          XP goes to the combat skill you train. Health gets another quarter of
+          it. Gold is the value of the loot, without food, ammunition and
+          potions. The best enemies leave out those that can kill you in one
+          hit.
+          {usesMarket &&
+            " Rare items may sell only a few times a day, so check the demand first."}
         </p>
-        <GearPicker
-          loadout={setup.loadout}
-          worn={worn}
-          onChange={setLoadout}
-        />
+      </>
+    ),
+    [onAssignment, withBosses, usesMarket]
+  );
 
-        <fieldset className={SECTION}>
-          <legend className="sr-only">Levels</legend>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-            {COMBAT_SKILLS.map((skill) => (
-              <label
-                key={skill}
-                className="flex flex-col items-center p-3 rounded-xl bg-black/30 border border-white/10 hover:border-white/20 transition-colors"
-              >
-                <Image
-                  src={`/skills/${skill}.png`}
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 mb-2 object-contain drop-shadow-md"
-                />
-                <span className="mb-2 text-xs font-medium text-gray-400 capitalize tracking-wide">
-                  {skill}
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  max={MAX_LEVEL}
-                  value={customLevels[skill] ?? setup.levels[skill]}
-                  onChange={(e) =>
-                    setCustomLevels((all) => ({
-                      ...all,
-                      [skill]: e.target.value,
-                    }))
-                  }
-                  className={`${INPUT} text-center`}
-                />
-              </label>
-            ))}
+  return (
+    <>
+      <Panel
+        title="Your gear"
+        action={
+          <p className="ic-small ic-muted">Pick a slot to change the item</p>
+        }
+      >
+        {!getGear(setup.loadout.rightHand) && (
+          <div className="mb-4">
+            <Notice>
+              {player
+                ? `${player.username} is not wearing a weapon right now. Pick the one used for fighting.`
+                : "Load a profile above or pick a weapon to start."}
+            </Notice>
           </div>
-        </fieldset>
+        )}
+        <GearPicker loadout={setup.loadout} worn={worn} onChange={setLoadout} />
+      </Panel>
 
-        <div
-          className={`${SECTION} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6`}
-        >
-          <div>
-            <label htmlFor="combatGoal" className={LABEL}>
-              Fighting For
+      <Panel title="Levels and boosts">
+        <div className="ic-levelinputs">
+          {COMBAT_SKILLS.map((skill) => (
+            <label key={skill}>
+              <Pic src={`/skills/${skill}.png`} size={SKILL_SIZE} />
+              {capitalize(skill)}
+              <input
+                type="number"
+                min={1}
+                max={MAX_LEVEL}
+                value={customLevels[skill] ?? setup.levels[skill]}
+                onChange={(event) =>
+                  setCustomLevels((all) => ({
+                    ...all,
+                    [skill]: event.target.value,
+                  }))
+                }
+                className="ic-input"
+              />
             </label>
-            <select
-              id="combatGoal"
-              value={goal}
-              onChange={(e) => setGoal(e.target.value as CombatGoal)}
-              className={INPUT}
-            >
-              {GOALS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="combatEnchantments" className={LABEL}>
-              Jewellery Enchantments
-            </label>
-            <select
-              id="combatEnchantments"
-              value={enchantmentSource}
-              onChange={(e) =>
-                setEnchantmentSource(e.target.value as EnchantmentSource)
-              }
-              className={INPUT}
-            >
-              {player && <option value="profile">From the profile</option>}
-              <option value="none">None</option>
-              <option value="full">All combat enchantments</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="combatRoyal" className={LABEL}>
-              Royal Extermination Tier (clan)
-            </label>
-            <input
-              id="combatRoyal"
-              type="number"
-              min={0}
-              max={MAX_ROYAL_EXTERMINATION}
-              value={setup.upgrades.royalExtermination}
-              onChange={(e) =>
-                setCustomUpgrades((all) => ({
-                  ...all,
-                  royalExtermination: clampLevel(
-                    e.target.value,
-                    MAX_ROYAL_EXTERMINATION,
-                    0
-                  ),
-                }))
-              }
-              className={INPUT}
-            />
-          </div>
-          <div>
-            <label htmlFor="combatPrices" className={LABEL}>
-              Loot Prices
-            </label>
-            <select
-              id="combatPrices"
-              value={priceSource}
-              onChange={(e) => setPriceSource(e.target.value as PriceSource)}
-              className={INPUT}
-            >
-              <option value="game">Game shop</option>
-              <option value="market">Player market (24h average)</option>
-            </select>
-            {usesMarket && !prices && (loadingPrices || pricesError) && (
-              <p
-                className={`mt-2 text-sm ${
-                  pricesError ? "text-red-400" : "text-gray-500"
-                }`}
-              >
-                {pricesError
-                  ? "Market prices failed to load, using game prices."
-                  : "Loading prices..."}
-              </p>
-            )}
-          </div>
+          ))}
         </div>
 
-        <details className={SECTION}>
-          <summary className="cursor-pointer text-sm font-medium text-emerald-400">
-            Potions, upgrades and boosts
+        <div className="ic-form ic-divided">
+          <Select
+            id="combatGoal"
+            label="Fighting for"
+            value={goal}
+            onChange={setGoal}
+            options={GOALS}
+          />
+          <Select
+            id="combatEnchantments"
+            label="Jewellery enchantments"
+            value={enchantmentSource}
+            onChange={setEnchantmentSource}
+            options={
+              player
+                ? ENCHANTMENTS
+                : ENCHANTMENTS.filter(({ value }) => value !== "profile")
+            }
+          />
+          <Field
+            id="combatRoyal"
+            label="Royal Extermination tier (clan)"
+            type="number"
+            min={0}
+            max={MAX_ROYAL_EXTERMINATION}
+            value={setup.upgrades.royalExtermination}
+            onChange={(text) =>
+              setCustomUpgrades((all) => ({
+                ...all,
+                royalExtermination: clampLevel(text, MAX_ROYAL_EXTERMINATION, 0),
+              }))
+            }
+          />
+          <PriceSelect
+            id="combatPrices"
+            label="Loot prices"
+            value={priceSource}
+            onChange={setPriceSource}
+            isLoading={usesMarket && !prices && loadingPrices}
+            isError={usesMarket && !prices && Boolean(pricesError)}
+          />
+        </div>
+
+        <details className="ic-divided">
+          <summary className="ic-link cursor-pointer">
+            Potions, upgrades and the daily boost
           </summary>
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="ic-form mt-4">
             {POTIONS.map(({ key, label, effect }) => (
               <Toggle
                 key={key}
                 label={`Potion of ${label}`}
-                effect={effect}
-                checked={potions[key]}
-                onChange={(checked) =>
-                  setPotions((all) => ({ ...all, [key]: checked }))
+                note={effect}
+                isOn={potions[key]}
+                onChange={(isOn) =>
+                  setPotions((all) => ({ ...all, [key]: isOn }))
                 }
               />
             ))}
@@ -450,78 +394,58 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
               <Toggle
                 key={key}
                 label={label}
-                effect={effect}
-                checked={setup.upgrades[key]}
-                onChange={(checked) =>
-                  setCustomUpgrades((all) => ({ ...all, [key]: checked }))
+                note={effect}
+                isOn={setup.upgrades[key]}
+                onChange={(isOn) =>
+                  setCustomUpgrades((all) => ({ ...all, [key]: isOn }))
                 }
               />
             ))}
             <Toggle
-              label="Daily Boost"
-              effect="+30% XP"
-              checked={dailyBoost}
+              label="Daily boost"
+              note="+30% XP"
+              isOn={dailyBoost}
               onChange={setDailyBoost}
             />
           </div>
         </details>
-      </div>
+      </Panel>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8 empty:hidden">
+      <ul aria-label="Best enemies" className="ic-two-sm empty:hidden">
         <BestEnemy
           title="Best XP"
           row={bestXp}
-          value={({ result }) => `${formatNumber(result.xpPerHour)} XP/h`}
+          value={({ result }) => `${formatNumber(result.xpPerHour)} XP per hour`}
           onSelect={setSelectedId}
         />
         <BestEnemy
           title="Best Exterminating XP"
           row={bestExterminating}
           value={({ result }) =>
-            `${formatNumber(result.exterminatingXpPerHour)} XP/h`
+            `${formatNumber(result.exterminatingXpPerHour)} XP per hour`
           }
           onSelect={setSelectedId}
         />
         <BestEnemy
-          title="Best Gold"
+          title="Best gold"
           row={bestGold}
-          value={({ result }) => `${formatGold(result.goldPerHour)} gold/h`}
+          value={({ result }) =>
+            `${formatGold(result.goldPerHour)} gold per hour`
+          }
           onSelect={setSelectedId}
         />
-      </div>
+      </ul>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8 items-start">
-        <CalculatorCard className="lg:col-span-2 min-w-0">
-          <EnemiesTable
-            rows={rows}
-            selectedId={selected?.enemy.id}
-            onSelect={setSelectedId}
-            onAssignment={onAssignment}
-          />
-          {!onAssignment && (
-            <label className="mt-4 flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={withBosses}
-                onChange={(e) => setWithBosses(e.target.checked)}
-                className="accent-emerald-500"
-              />
-              Show bosses that need a key for every fight
-            </label>
-          )}
-          <p className="mt-4 text-xs text-gray-500">
-            XP goes to the combat skill you train. Health gets another quarter of
-            it. Gold is the value of the loot, without food, ammunition and
-            potions. The best enemies leave out those that can kill you in one
-            hit.
-            {usesMarket &&
-              " Rare items may sell only a few times a day, so check the demand first."}
-          </p>
-        </CalculatorCard>
-        <CalculatorCard className="min-w-0">
-          {selected && <CombatResults row={selected} />}
-        </CalculatorCard>
+      <div className="ic-split">
+        <EnemiesTable
+          rows={rows}
+          selectedId={selected?.enemy.id}
+          onSelect={setSelectedId}
+          onAssignment={onAssignment}
+          footer={tableFooter}
+        />
+        {selected && <CombatResults row={selected} />}
       </div>
-    </CalculatorPanel>
+    </>
   );
 }

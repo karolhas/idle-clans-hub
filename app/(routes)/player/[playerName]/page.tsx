@@ -1,33 +1,23 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import ProfileSearchPage from "@/components/search/ProfileSearchPage";
-import SearchResults from "@/components/search/SearchResults";
+import { useParams } from "next/navigation";
+import PlayerProfile from "@/components/profile/PlayerProfile";
+import ProfilePage from "@/components/profile/ProfilePage";
 import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
-import { getSearchPath } from "@/utils/search/searchPath";
 
 export default function PlayerPage() {
-  const router = useRouter();
   const params = useParams<{ playerName: string }>();
-  const playerName = decodeURIComponent(params.playerName);
-  const { data: player, isLoading, error } = usePlayerQuery(playerName);
+  const searchedName = decodeURIComponent(params.playerName);
+  const { data: player, error } = usePlayerQuery(searchedName);
 
   return (
-    <ProfileSearchPage
+    <ProfilePage
       type="player"
-      name={playerName}
+      searchedName={searchedName}
       loadedName={player?.username}
-      isLoading={isLoading}
+      error={error}
     >
-      {(player || error) && (
-        <div className="mt-8">
-          <SearchResults
-            player={player}
-            error={error?.message}
-            onSearchMember={(name) => router.push(getSearchPath("player", name))}
-          />
-        </div>
-      )}
-    </ProfileSearchPage>
+      {player && <PlayerProfile player={player} />}
+    </ProfilePage>
   );
 }

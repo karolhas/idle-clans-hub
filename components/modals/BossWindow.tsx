@@ -1,37 +1,42 @@
 "use client";
 
-import Image from "next/image";
 import {
-  FaBolt,
-  FaClock,
-  FaCrosshairs,
-  FaExclamationTriangle,
-  FaHeart,
-  FaKey,
-  FaSkull,
-  FaStar,
-  FaTrophy,
-} from "react-icons/fa";
+  TbBolt,
+  TbClock,
+  TbHeart,
+  TbKey,
+  TbSwords,
+  TbTargetArrow,
+} from "react-icons/tb";
+import Fact from "@/components/ui/Fact";
+import Pic from "@/components/ui/Pic";
 import {
   getBoss,
   type BossData,
   type CombatStyle,
 } from "@/utils/bosses/bossData";
-import { DropsSection } from "./DropsSection";
+import { capitalize, formatNumber } from "@/utils/format";
+import DropList from "./DropList";
 import {
   EncyclopediaWindow,
-  InfoRow,
   RequirementsSection,
   Section,
 } from "./EncyclopediaWindow";
 
-const STYLES: { style: CombatStyle; label: string; icon: string }[] = [
-  { style: "melee", label: "Melee", icon: "attack" },
-  { style: "archery", label: "Archery", icon: "archery" },
-  { style: "magic", label: "Magic", icon: "magic" },
+const ICON_SIZE = 20;
+const SKILL_SIZE = 32;
+
+const STYLES: { style: CombatStyle; label: string; color: string }[] = [
+  { style: "melee", label: "Melee", color: "text-melee" },
+  { style: "archery", label: "Ranged", color: "text-ranged" },
+  { style: "magic", label: "Magic", color: "text-magic" },
 ];
 
-const BONUSES = ["Strength", "Accuracy", "Defence"] as const;
+const BONUSES = [
+  { bonus: "Strength", label: "Strength bonus" },
+  { bonus: "Accuracy", label: "Accuracy" },
+  { bonus: "Defence", label: "Defence" },
+] as const;
 
 interface BossWindowProps {
   name: string;
@@ -44,145 +49,106 @@ export function BossWindow({ name, subtitle, onClose }: BossWindowProps) {
 
   return (
     <EncyclopediaWindow
-      icon={FaSkull}
       subtitle={subtitle}
       name={name}
       data={boss}
       onClose={onClose}
     >
       {boss && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
-            <BossStatistics boss={boss} />
-            <CombatLevels boss={boss} />
-            <CombatBonuses boss={boss} />
-            <RequirementsSection
-              title="Clan Requirements"
-              requirements={boss.requirements}
-            />
+        <>
+          <BossFacts boss={boss} />
+          <div className="ic-two">
+            <div className="ic-stack">
+              <CombatLevels boss={boss} />
+              <CombatBonuses boss={boss} />
+              <RequirementsSection
+                title="Boss kills the clan needs"
+                requirements={boss.requirements}
+              />
+            </div>
+            <DropList source={boss.name} drops={boss.drops} />
           </div>
-          <div>
-            <DropsSection source={boss.name} drops={boss.drops} />
-          </div>
-        </div>
+        </>
       )}
     </EncyclopediaWindow>
   );
 }
 
-function BossStatistics({ boss }: { boss: BossData }) {
+function BossFacts({ boss }: { boss: BossData }) {
+  const { health, weakness, attackStyle, maxHit, attackInterval } = boss;
+
   return (
-    <Section icon={FaStar} title="Boss Statistics">
-      <div className="space-y-3">
-        <InfoRow
-          icon={FaHeart}
-          iconColor="text-red-400"
-          label="Health"
-          value={boss.health}
-        />
-        {boss.keyRequired && (
-          <InfoRow
-            icon={FaKey}
-            iconColor="text-purple-400"
-            label="Key Required"
-            value={boss.keyRequired}
-          />
-        )}
-        <InfoRow
-          icon={FaClock}
-          iconColor="text-purple-400"
-          label="Attack Interval"
-          value={`${boss.attackInterval}ms`}
-        />
-        <InfoRow
-          icon={FaCrosshairs}
-          iconColor="text-orange-400"
-          label="Attack Style"
-          value={boss.attackStyle}
-        />
-        <InfoRow
-          icon={FaExclamationTriangle}
-          iconColor="text-red-400"
-          label="Weakness"
-          value={boss.weakness}
-        />
-        <InfoRow
-          icon={FaBolt}
-          iconColor="text-purple-400"
-          label="Max Hit"
-          value={boss.maxHit}
-        />
-      </div>
-    </Section>
+    <dl className="ic-winfacts">
+      <Fact icon={<TbHeart size={ICON_SIZE} />} name="Health">
+        {formatNumber(health)}
+      </Fact>
+      <Fact icon={<TbTargetArrow size={ICON_SIZE} />} name="Weak to">
+        {weakness}
+      </Fact>
+      <Fact icon={<TbSwords size={ICON_SIZE} />} name="Attacks with">
+        {attackStyle}
+      </Fact>
+      <Fact icon={<TbBolt size={ICON_SIZE} />} name="Max hit">
+        {maxHit}
+      </Fact>
+      <Fact icon={<TbClock size={ICON_SIZE} />} name="Attacks every">
+        {attackInterval / 1000} s
+      </Fact>
+      {boss.keyRequired && (
+        <Fact icon={<TbKey size={ICON_SIZE} />} name="Key">
+          {boss.keyRequired}
+        </Fact>
+      )}
+    </dl>
   );
 }
 
 function CombatLevels({ boss }: { boss: BossData }) {
   return (
-    <Section icon={FaTrophy} title="Combat Levels">
-      <div className="grid grid-cols-2 gap-3">
+    <Section title="Combat levels">
+      <ul className="ic-levels">
         {Object.entries(boss.combatLevels).map(([skill, level]) => (
-          <div
-            key={skill}
-            className="flex items-center gap-2 p-2 bg-slate-700/40 rounded-lg border border-slate-600/30"
-          >
-            <Image
+          <li key={skill} title={capitalize(skill)}>
+            <Pic
               src={`/skills/${skill}.png`}
-              alt={skill}
-              width={24}
-              height={24}
-              className="w-6 h-6 flex-shrink-0"
+              alt={capitalize(skill)}
+              size={SKILL_SIZE}
             />
-            <div className="flex-1">
-              <StatValue label={skill} value={level} />
-            </div>
-          </div>
+            {level}
+          </li>
         ))}
-      </div>
+      </ul>
     </Section>
   );
 }
 
 function CombatBonuses({ boss }: { boss: BossData }) {
   return (
-    <Section icon={FaBolt} title="Combat Bonuses">
-      <div className="space-y-4">
-        {STYLES.map(({ style, label, icon }) => (
-          <div key={style}>
-            <h4 className="text-sm font-semibold text-teal-400 mb-2 flex items-center gap-2">
-              <Image
-                src={`/skills/${icon}.png`}
-                alt={label}
-                width={16}
-                height={16}
-                className="w-4 h-4"
-              />
-              {label}
-            </h4>
-            <div className="grid grid-cols-3 gap-2">
-              {BONUSES.map((bonus) => (
-                <div
-                  key={bonus}
-                  className="p-2 bg-slate-700/40 rounded-lg border border-slate-600/30"
-                >
-                  <StatValue label={bonus} value={boss.bonuses[`${style}${bonus}`]} />
-                </div>
+    <Section title="Combat bonuses">
+      <table className="ic-stats">
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="ic-vh">Bonus</span>
+            </th>
+            {STYLES.map(({ style, label, color }) => (
+              <th key={style} scope="col" className={color}>
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {BONUSES.map(({ bonus, label }) => (
+            <tr key={bonus}>
+              <th scope="row">{label}</th>
+              {STYLES.map(({ style }) => (
+                <td key={style}>{boss.bonuses[`${style}${bonus}`]}</td>
               ))}
-            </div>
-          </div>
-        ))}
-      </div>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Section>
-  );
-}
-
-function StatValue({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="text-center">
-      <span className="text-xs text-slate-400 uppercase tracking-wide block">
-        {label}
-      </span>
-      <span className="text-sm font-bold text-teal-400">{value}</span>
-    </div>
   );
 }
