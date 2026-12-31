@@ -286,6 +286,9 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
               : "Load a profile above or pick a weapon to start."}
           </p>
         )}
+        <p className="mb-4 text-sm text-gray-400">
+          Click a slot to change the item.
+        </p>
         <GearPicker loadout={setup.loadout} onChange={setLoadout} />
 
         <fieldset className={SECTION}>

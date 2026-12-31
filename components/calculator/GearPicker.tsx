@@ -1,30 +1,10 @@
 import Image from "next/image";
+import { Tooltip } from "react-tooltip";
+import EquipmentLayout from "@/components/player/EquipmentLayout";
 import type { AttackStyle, CombatGear, GearSlot, Loadout } from "@/types/combat.types";
 import { COMBAT_GEAR } from "@/utils/calculator/combatCalculator";
 import { equipmentNames, getItemImage } from "@/utils/equipmentHelper";
 import { getItem } from "@/utils/gamedata/items";
-
-const SLOTS: { slot: GearSlot; label: string }[] = [
-  { slot: "rightHand", label: "Weapon" },
-  { slot: "leftHand", label: "Off Hand" },
-  { slot: "ammunition", label: "Ammunition" },
-  ...(
-    [
-      "head",
-      "body",
-      "legs",
-      "gloves",
-      "boots",
-      "cape",
-      "belt",
-      "earrings",
-      "amulet",
-      "jewellery",
-      "bracelet",
-      "pet",
-    ] as const
-  ).map((slot) => ({ slot, label: equipmentNames[slot] })),
-];
 
 export const STYLE_NAMES: Record<AttackStyle, string> = {
   stab: "Stab",
@@ -39,7 +19,7 @@ export const STYLE_NAMES: Record<AttackStyle, string> = {
 const getName = (gear: CombatGear) => getItem(gear.id)?.name ?? `Item ${gear.id}`;
 
 const GEAR_BY_SLOT = new Map(
-  SLOTS.map(({ slot }) => [
+  Object.keys(equipmentNames).map((slot) => [
     slot,
     COMBAT_GEAR.filter((gear) => gear.slot === slot).sort((a, b) =>
       getName(a).localeCompare(getName(b))
@@ -74,56 +54,73 @@ interface GearPickerProps {
 export default function GearPicker({ loadout, onChange }: GearPickerProps) {
   const isTwoHanded = TWO_HANDED.has(loadout.rightHand ?? -1);
 
-  const pick = (slot: GearSlot, value: string) => {
-    const next = { ...loadout, [slot]: value ? Number(value) : undefined };
+  const pick = (slot: string, value: string) => {
+    const next: Loadout = {
+      ...loadout,
+      [slot]: value ? Number(value) : undefined,
+    };
     if (TWO_HANDED.has(next.rightHand ?? -1)) next.leftHand = undefined;
     onChange(next);
   };
 
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      {SLOTS.map(({ slot, label }) => {
-        const item = getItem(loadout[slot]);
-        const gear = GEAR_BY_SLOT.get(slot) ?? [];
-        const disabled = slot === "leftHand" && isTwoHanded;
-        return (
-          <label
-            key={slot}
-            className="flex items-center gap-3 p-2 rounded-xl bg-white/5 border border-white/10 min-w-0"
+  const renderSlot = (slot: string) => {
+    const id = loadout[slot as GearSlot];
+    const item = getItem(id);
+    const gear = GEAR_BY_SLOT.get(slot) ?? [];
+    const disabled = slot === "leftHand" && isTwoHanded;
+    const emptyText = disabled ? "Two-handed weapon" : "Empty";
+    const tooltipId = `tooltip-gear-${slot}`;
+    return (
+      <div className="flex flex-col items-center gap-1">
+        <div
+          data-tooltip-id={tooltipId}
+          className={`relative sm:w-[72px] sm:h-[72px] w-14 h-14 bg-black/30 border border-white/10 rounded-xl flex items-center justify-center transition-all duration-300 focus-within:ring-2 focus-within:ring-teal-500/50 ${
+            disabled ? "opacity-40" : "hover:border-emerald-500/50"
+          }`}
+        >
+          {item ? (
+            <Image
+              src={getItemImage(item)}
+              alt=""
+              width={40}
+              height={40}
+              className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
+              unoptimized
+            />
+          ) : (
+            !disabled && (
+              <span aria-hidden className="text-xl text-gray-600">
+                +
+              </span>
+            )
+          )}
+          {/* Invisible on top of the picture, so a click opens the list */}
+          <select
+            aria-label={equipmentNames[slot]}
+            value={id ?? ""}
+            disabled={disabled}
+            onChange={(e) => pick(slot, e.target.value)}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed [&_option]:bg-black [&_option]:text-white [&_optgroup]:bg-black [&_optgroup]:text-gray-400"
           >
-            <span className="w-10 h-10 shrink-0 rounded-lg bg-black/40 flex items-center justify-center">
-              {item && (
-                <Image
-                  src={getItemImage(item)}
-                  alt=""
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 object-contain"
-                  unoptimized
-                />
-              )}
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-xs text-gray-500">{label}</span>
-              <select
-                value={loadout[slot] ?? ""}
-                disabled={disabled}
-                onChange={(e) => pick(slot, e.target.value)}
-                className="w-full bg-transparent text-sm text-white truncate focus:outline-none focus:ring-2 focus:ring-teal-500/50 rounded disabled:text-gray-500 [&_option]:bg-black [&_optgroup]:bg-black"
-              >
-                <option value="">
-                  {disabled ? "Two-handed weapon" : "Nothing"}
-                </option>
-                {slot === "rightHand" ? (
-                  <WeaponOptions weapons={gear} />
-                ) : (
-                  gear.map(toOption)
-                )}
-              </select>
-            </span>
-          </label>
-        );
-      })}
-    </div>
+            <option value="">{emptyText}</option>
+            {slot === "rightHand" ? (
+              <WeaponOptions weapons={gear} />
+            ) : (
+              gear.map(toOption)
+            )}
+          </select>
+        </div>
+        <Tooltip id={tooltipId} place="top" className="z-50">
+          {item?.name ?? emptyText}
+        </Tooltip>
+        <span className="text-[9px] text-gray-400 font-medium">
+          {equipmentNames[slot]}
+        </span>
+      </div>
+    );
+  };
+
+  return (
+    <EquipmentLayout itemIds={Object.values(loadout)} renderSlot={renderSlot} />
   );
 }
