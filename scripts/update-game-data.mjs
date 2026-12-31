@@ -243,6 +243,51 @@ const getRecipes = (gameData, items) => {
   );
 };
 
+const JEWELLERY_SLOTS = new Set([2, 8, 13, 16]); // rings, amulets, bracelets, earrings
+const HAND_SLOT = 7;
+const AMMUNITION_SLOT = 9;
+const SKILL_BOOST_NAME = /^(common|rare)_|_(common|rare)$/;
+
+// The API's own categories, which most items don't have
+const API_CATEGORIES = {
+  7: "food",
+  8: "potions",
+  10: "ores",
+  12: "ores",
+  13: "wood",
+  14: "plants",
+  15: "scrolls",
+  17: "materials",
+};
+const CATEGORY_BY_RECIPE_SKILL = {
+  smithing: "ores",
+  carpentry: "wood",
+  foraging: "plants",
+  farming: "plants",
+};
+
+const isTradeable = (raw) =>
+  !raw.CanNotBeTraded && !raw.Discontinued && !raw.Unobtainable;
+
+/** The filter an item is under; labels are in utils/items/itemCategories.ts. */
+const getCategory = (raw, recipes) => {
+  if (raw.EquipmentSlot === HAND_SLOT) return raw.IsTool ? "tools" : "weapons";
+  if (raw.EquipmentSlot === AMMUNITION_SLOT) return "weapons";
+  if (JEWELLERY_SLOTS.has(raw.EquipmentSlot)) return "jewellery";
+  if (raw.EquipmentSlot) return "armour";
+  if (raw.IsGameShopToken) return "tokens";
+  if (API_CATEGORIES[raw.Category]) return API_CATEGORIES[raw.Category];
+  if (raw.HealthAppliedOnConsume > 0) return "food";
+  if (SKILL_BOOST_NAME.test(raw.Name)) return "boosts";
+
+  const madeBy = recipes.find(({ product }) => product?.[0] === raw.ItemId)?.skill;
+  if (CATEGORY_BY_RECIPE_SKILL[madeBy]) return CATEGORY_BY_RECIPE_SKILL[madeBy];
+  const isMaterial = recipes.some(({ costs }) =>
+    costs.some(([id]) => id === raw.ItemId),
+  );
+  return isMaterial ? "materials" : "other";
+};
+
 const fetchOk = async (url) => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
@@ -315,6 +360,12 @@ const items = rawItems
   })
   .sort((a, b) => a.id - b.id);
 
+const recipes = getRecipes(gameData, items);
+const itemsById = new Map(items.map((item) => [item.id, item]));
+rawItems.filter(isTradeable).forEach((raw) => {
+  itemsById.get(raw.ItemId).category = getCategory(raw, recipes);
+});
+
 const previous = existsSync(ITEMS_FILE)
   ? new Map(JSON.parse(readFileSync(ITEMS_FILE, "utf8")).map((i) => [i.id, i]))
   : new Map();
@@ -342,15 +393,11 @@ writeFileSync(
 );
 console.log(`Saved ${petTasks.length} pet tasks`);
 
-const recipes = getRecipes(gameData, items);
 writeFileSync(
   RECIPES_FILE,
   `[\n${recipes.map((recipe) => JSON.stringify(recipe)).join(",\n")}\n]\n`,
 );
 console.log(`Saved ${recipes.length} recipes`);
-
-const isTradeable = (raw) =>
-  !raw.CanNotBeTraded && !raw.Discontinued && !raw.Unobtainable;
 
 // Enchanted jewellery shares its icon with the plain version
 const missingIcons = rawItems

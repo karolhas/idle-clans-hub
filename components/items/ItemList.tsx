@@ -5,11 +5,20 @@ import { useMemo, useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
 import { getItemSlug, getPageItems } from "@/utils/items/itemPages";
+import type { ItemCategory } from "@/utils/gamedata/items";
+import { ITEM_CATEGORIES } from "@/utils/items/itemCategories";
 import { formatGoldPrice } from "@/utils/items/priceChart";
+import { MarketFilter } from "@/components/market/MarketTable";
 import ItemIcon from "./ItemIcon";
+
+const CATEGORY_OPTIONS: { value: ItemCategory | "all"; label: string }[] = [
+  { value: "all", label: "All" },
+  ...ITEM_CATEGORIES,
+];
 
 export default function ItemList() {
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<ItemCategory | "all">("all");
   const { data: prices, error } = useLatestPricesQuery();
   const lowestPrices = useMemo(
     () =>
@@ -18,8 +27,10 @@ export default function ItemList() {
   );
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const items = getPageItems().filter(({ name }) =>
-    words.every((word) => name.toLowerCase().includes(word))
+  const items = getPageItems().filter(
+    (item) =>
+      (category === "all" || item.category === category) &&
+      words.every((word) => item.name.toLowerCase().includes(word))
   );
 
   return (
@@ -39,11 +50,19 @@ export default function ItemList() {
         <p className="text-sm text-gray-400">
           {items.length} items. Prices are the lowest sell offers.
         </p>
+        <div className="sm:ml-auto">
+          <MarketFilter
+            label="Category"
+            value={category}
+            options={CATEGORY_OPTIONS}
+            onChange={setCategory}
+          />
+        </div>
       </div>
 
       {error && <p className="mb-6 text-sm text-red-400">{error.message}</p>}
       {items.length === 0 && (
-        <p className="py-12 text-center text-gray-400">No item has this name.</p>
+        <p className="py-12 text-center text-gray-400">No items match.</p>
       )}
 
       <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">

@@ -11,6 +11,7 @@ import {
   getItemSlug,
   getPageItems,
 } from "@/utils/items/itemPages";
+import { ITEM_CATEGORIES } from "@/utils/items/itemCategories";
 import { findNearestPoint, getTicks } from "@/utils/items/priceChart";
 
 const byName = (name: string) => {
@@ -34,6 +35,19 @@ describe("item pages", () => {
     expect(getItemPath(byName("Gold").id)).toBeNull();
     expect(getItemPath(byName("Raw Roach").id)).toBeNull();
     expect(getItemPath(-5)).toBeNull();
+  });
+
+  it("puts every item in a category of the filter", () => {
+    const known = ITEM_CATEGORIES.map(({ value }) => value);
+    expect(
+      getPageItems().filter(({ category }) => !category || !known.includes(category))
+    ).toEqual([]);
+    known.forEach((category) =>
+      expect(getPageItems().some((item) => item.category === category)).toBe(true)
+    );
+    expect(byName("Steel Bar").category).toBe("ores");
+    expect(byName("Normal Pickaxe").category).toBe("tools");
+    expect(byName("Common Flax Essence").category).toBe("boosts");
   });
 
   it("has an icon for every page", () => {
