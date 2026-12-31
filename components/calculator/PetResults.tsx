@@ -6,6 +6,7 @@ import {
 } from "@/utils/calculator/format";
 import type { PetItemAmount, PetPlan } from "@/utils/calculator/petCalculator";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
+import { CardTitle } from "./CalculatorPanel";
 import { Card, Row } from "./CalculationResults";
 import type { PetTaskRow } from "./PetTasksTable";
 
@@ -33,9 +34,7 @@ interface PetResultsProps {
 export default function PetResults({ row, plan, currentXp }: PetResultsProps) {
   return (
     <>
-      <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 mb-1">
-        {row.task.name}
-      </h2>
+      <CardTitle className="mb-1">{row.task.name}</CardTitle>
       <p className="text-sm text-gray-400 mb-6">
         {row.task.xp.toLocaleString("en-US")} XP every{" "}
         {formatTime(row.rates.secondsPerTask)}

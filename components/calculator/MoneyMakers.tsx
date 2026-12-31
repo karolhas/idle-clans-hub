@@ -14,10 +14,9 @@ import {
   type PriceMode,
 } from "@/utils/calculator/moneyMakers";
 import { toLeaderboardMode } from "@/utils/player/leaderboardMode";
+import { CalculatorCard, CardTitle } from "./CalculatorPanel";
 import MoneyMakersTable from "./MoneyMakersTable";
 
-const CARD =
-  "bg-black/60 p-4 sm:p-6 rounded-2xl border-2 border-white/10 backdrop-blur-md shadow-xl";
 const SELECT =
   "w-full px-3 py-2.5 bg-black/90 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all";
 const LABEL = "block text-sm font-medium text-gray-400 mb-2";
@@ -110,7 +109,8 @@ export default function MoneyMakers({ player }: { player?: Player }) {
 
   return (
     <div className="space-y-6">
-      <div className={CARD}>
+      <CalculatorCard>
+        <CardTitle className="mb-6">Options</CardTitle>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <label htmlFor="moneyView" className={LABEL}>
@@ -203,9 +203,10 @@ export default function MoneyMakers({ player }: { player?: Player }) {
             )}
           </div>
         </fieldset>
-      </div>
+      </CalculatorCard>
 
-      <div className={CARD}>
+      <CalculatorCard>
+        <CardTitle className="mb-6">{sortBy === "gold" ? "Most Profitable Tasks" : "Fastest XP"}</CardTitle>
         {usesMarket && summaryError && hasPrices && (
           <p className="mb-4 text-sm text-amber-300">
             Failed to load trade volumes, so some items below may be hard to
@@ -225,7 +226,7 @@ export default function MoneyMakers({ player }: { player?: Player }) {
         {!isLoading && rows.length > 0 && (
           <MoneyMakersTable rows={rows} showDemand={usesMarket} />
         )}
-      </div>
+      </CalculatorCard>
     </div>
   );
 }

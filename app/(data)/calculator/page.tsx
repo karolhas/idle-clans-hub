@@ -9,6 +9,9 @@ import { Player } from "@/types/player.types";
 import type { PlayerClan } from "@/types/player.types";
 import Calculator from "@/components/calculator/Calculator";
 import CalculatorHeader from "@/components/calculator/CalculatorHeader";
+import CalculatorPanel, {
+  getClanLabel,
+} from "@/components/calculator/CalculatorPanel";
 import { useSavedUsername } from "@/hooks/useSavedUsername";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -92,22 +95,12 @@ export default function CalculatorPage() {
         </div>
 
         {playerData ? (
-          <div className="bg-white/5 border border-white/10 p-6 md:p-8 rounded-2xl shadow-2xl backdrop-blur-xl">
-            <div className="flex flex-col sm:flex-row items-start justify-between mb-8 gap-4 border-b border-white/5 pb-6">
-              <div>
-                <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-cyan-300 group-hover:text-teal-400 transition-colors">
-                  {playerData.username}&apos;s Calculator
-                </h2>
-                <p className="text-gray-400">
-                  {playerData.guildName
-                    ? `Clan: ${playerData.guildName}`
-                    : "No Clan"}
-                </p>
-              </div>
-            </div>
-
+          <CalculatorPanel
+            title={`${playerData.username}'s Calculator`}
+            subtitle={getClanLabel(playerData)}
+          >
             <Calculator playerData={playerData} />
-          </div>
+          </CalculatorPanel>
         ) : (
           <div className="bg-white/5 border border-white/10 p-12 rounded-2xl shadow-xl text-center backdrop-blur-xl">
             <div className="w-16 h-16 bg-black/30 rounded-full flex items-center justify-center mx-auto mb-6">

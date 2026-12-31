@@ -3,6 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import CalculatorHeader from "@/components/calculator/CalculatorHeader";
+import CalculatorPanel, {
+  getClanLabel,
+} from "@/components/calculator/CalculatorPanel";
 import MoneyMakers from "@/components/calculator/MoneyMakers";
 import { useClanQuery } from "@/hooks/queries/useClanQuery";
 import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
@@ -69,8 +72,17 @@ export default function MoneyMakersPage() {
           </p>
         </div>
 
-        {/* The key applies the game mode of the new player */}
-        <MoneyMakers key={player?.username ?? ""} player={player} />
+        <CalculatorPanel
+          title={player ? `${player.username}'s Money Makers` : "Money Makers"}
+          subtitle={
+            player
+              ? getClanLabel(player)
+              : "Load your profile to count your levels and boosts"
+          }
+        >
+          {/* The key applies the game mode of the new player */}
+          <MoneyMakers key={player?.username ?? ""} player={player} />
+        </CalculatorPanel>
       </div>
     </main>
   );
