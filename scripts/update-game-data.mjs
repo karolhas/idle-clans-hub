@@ -1,6 +1,6 @@
-// Refreshes utils/gamedata/items.json, pet-tasks.json and recipes.json from the
-// Idle Clans API and downloads icons that equippable and tradeable items are
-// missing. Run: npm run update-game-data
+// Refreshes items.json, pet-tasks.json, recipes.json, combat-gear.json and
+// enemies.json in utils/gamedata from the Idle Clans API and downloads icons that
+// equippable and tradeable items are missing. Run: npm run update-game-data
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const API_URL = "https://query.idleclans.com/api";
@@ -8,6 +8,8 @@ const WIKI_API_URL = "https://idleclans.wiki/w/api.php";
 const ITEMS_FILE = new URL("../utils/gamedata/items.json", import.meta.url);
 const PET_TASKS_FILE = new URL("../utils/gamedata/pet-tasks.json", import.meta.url);
 const RECIPES_FILE = new URL("../utils/gamedata/recipes.json", import.meta.url);
+const COMBAT_GEAR_FILE = new URL("../utils/gamedata/combat-gear.json", import.meta.url);
+const ENEMIES_FILE = new URL("../utils/gamedata/enemies.json", import.meta.url);
 const ICONS_DIR = new URL("../public/gameimages/", import.meta.url);
 
 // Order must match STAT_KEYS in utils/itemStats.ts
@@ -288,6 +290,153 @@ const getCategory = (raw, recipes) => {
   return isMaterial ? "materials" : "other";
 };
 
+// Slot names as in player profiles
+const SLOTS = {
+  1: "boots",
+  2: "jewellery",
+  3: "gloves",
+  4: "legs",
+  5: "body",
+  6: "leftHand",
+  7: "rightHand",
+  8: "amulet",
+  9: "ammunition",
+  10: "cape",
+  11: "head",
+  13: "bracelet",
+  14: "belt",
+  15: "pet",
+  16: "earrings",
+};
+const ATTACK_STYLES = {
+  1: "stab",
+  2: "slash",
+  3: "pound",
+  4: "crush",
+  5: "archery",
+  6: "magic",
+  9: "dragonfire",
+};
+// Has a bonus on assignments, but no stats
+const EXTRA_GEAR = new Set(["exterminators_parrying_dagger"]);
+// The white block of mass destruction (100 ms) would top every list
+const MIN_ATTACK_INTERVAL = 1000;
+
+/** Everything that changes a fight when worn. */
+const getCombatGear = (rawItems) =>
+  rawItems
+    .filter(
+      (raw) =>
+        SLOTS[raw.EquipmentSlot] &&
+        !raw.Discontinued &&
+        !raw.Unobtainable &&
+        !raw.Name.endsWith("_enchanted") &&
+        !(raw.AttackInterval > 0 && raw.AttackInterval < MIN_ATTACK_INTERVAL) &&
+        (raw.Style ||
+          EXTRA_GEAR.has(raw.Name) ||
+          STAT_FIELDS.some((field) => raw[field])),
+    )
+    .map((raw) => ({
+      id: raw.ItemId,
+      slot: SLOTS[raw.EquipmentSlot],
+      ...(raw.Style && { style: ATTACK_STYLES[raw.Style] }),
+      ...(raw.AttackInterval && { interval: raw.AttackInterval }),
+      ...(raw.TwoHanded && { twoHanded: true }),
+      ...(raw.UsableEnchantmentScroll && { scroll: raw.UsableEnchantmentScroll }),
+      ...(raw.ExtraBoostAgainstWeakEnemiesPercentage && {
+        weaknessBonus: raw.ExtraBoostAgainstWeakEnemiesPercentage,
+      }),
+      ...(raw.ExtraBoostPercentageAgainstQuestMonsters && {
+        questBonus: raw.ExtraBoostPercentageAgainstQuestMonsters,
+      }),
+      ...(raw.WeaponMonsterWeakness?.DamageBoost && {
+        enemyBonus: [
+          raw.WeaponMonsterWeakness.DamageBoost,
+          raw.WeaponMonsterWeakness.WeakMonsters,
+        ],
+      }),
+    }))
+    .sort((a, b) => a.id - b.id);
+
+// Left out: rituals pick a random enemy, and turkeys are clan events
+const SKIPPED_AREAS = new Set(["invocation", "misc"]);
+// Changes its style and weakness, so it has no fixed numbers
+const SKIPPED_ENEMIES = new Set(["kronos"]);
+
+/** Attack level and bonus used for the hit chance, then for the damage. */
+const getEnemyAttack = (raw, style) => {
+  if (style === "archery") {
+    return [
+      [raw.EnemyArcheryLevel, raw.EnemyArcheryAccuracyBonus],
+      [raw.EnemyArcheryLevel, raw.EnemyArcheryStrengthBonus],
+    ];
+  }
+  if (style === "magic" || style === "dragonfire") {
+    return [
+      [raw.EnemyMagicLevel, raw.EnemyMagicAccuracyBonus],
+      [raw.EnemyMagicLevel, raw.EnemyMagicStrengthBonus],
+    ];
+  }
+  return [
+    [raw.EnemyRigourLevel, raw.EnemyAccuracyBonus],
+    [raw.EnemyStrengthLevel, raw.EnemyStrengthBonus],
+  ];
+};
+
+const getEnemies = (gameData) => {
+  const assignments = new Set(
+    gameData.ExterminatingInfo.ExterminatingExperts.flatMap(({ Assignments }) =>
+      Assignments.map(({ MonsterName }) => MonsterName),
+    ),
+  );
+  const toAttack = (raw, style) => {
+    const [accuracy, strength] = getEnemyAttack(raw, style);
+    return { ...(style && { style }), accuracy, strength };
+  };
+
+  return gameData.Tasks.Combat.filter(({ CustomId }) => !SKIPPED_AREAS.has(CustomId))
+    .sort((a, b) => a.SortOrder - b.SortOrder)
+    .flatMap(({ CustomId, Items }) =>
+      Items.filter((raw) => !raw.Disabled && !raw.Hidden && !SKIPPED_ENEMIES.has(raw.Name))
+        .sort((a, b) => a.TaskId - b.TaskId)
+        .map((raw) => ({
+          id: raw.TaskId,
+          key: raw.Name,
+          name: getName(raw.Name),
+          area: getName(CustomId),
+          ...(raw.LevelRequirement && { exterminatingLevel: raw.LevelRequirement }),
+          ...(assignments.has(raw.Name) && { assignable: true }),
+          ...(raw.IsBoss && { boss: true }),
+          ...(raw.ItemIdRequired && { keyItem: raw.ItemIdRequired }),
+          health: raw.EnemyHealth,
+          ...(ATTACK_STYLES[raw.AttackStyleWeakness] && {
+            weakness: ATTACK_STYLES[raw.AttackStyleWeakness],
+          }),
+          interval: raw.EnemyAttackInterval,
+          ...(raw.EnemyRespawnTime && { respawn: raw.EnemyRespawnTime }),
+          attack: toAttack(raw, ATTACK_STYLES[raw.UsedAttackStyle]),
+          ...(raw.SecondaryAttack?.Chance && {
+            secondAttack: {
+              chance: raw.SecondaryAttack.Chance,
+              ...toAttack(raw, ATTACK_STYLES[raw.SecondaryAttack.AttackStyle]),
+            },
+          }),
+          defenceLevel: raw.EnemyDefenceLevel,
+          // Against melee, archery and magic
+          defence: [
+            raw.EnemyDefenceBonus,
+            raw.EnemyArcheryDefenceBonus,
+            raw.EnemyMagicDefenceBonus,
+          ],
+          loot: raw.Loot.map(({ ItemId, ItemAmountMin, ItemAmountMax, Weight }) => [
+            ItemId,
+            (ItemAmountMin + ItemAmountMax) / 2 || 1,
+            Number(Weight.toFixed(4)),
+          ]),
+        })),
+    );
+};
+
 const fetchOk = async (url) => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
@@ -398,6 +547,18 @@ writeFileSync(
   `[\n${recipes.map((recipe) => JSON.stringify(recipe)).join(",\n")}\n]\n`,
 );
 console.log(`Saved ${recipes.length} recipes`);
+
+const combatGear = getCombatGear(rawItems);
+writeFileSync(
+  COMBAT_GEAR_FILE,
+  `[\n${combatGear.map((gear) => JSON.stringify(gear)).join(",\n")}\n]\n`,
+);
+const enemies = getEnemies(gameData);
+writeFileSync(
+  ENEMIES_FILE,
+  `[\n${enemies.map((enemy) => JSON.stringify(enemy)).join(",\n")}\n]\n`,
+);
+console.log(`Saved ${combatGear.length} combat items and ${enemies.length} enemies`);
 
 // Enchanted jewellery shares its icon with the plain version
 const missingIcons = rawItems
