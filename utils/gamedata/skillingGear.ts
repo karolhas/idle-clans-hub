@@ -26,6 +26,18 @@ const TOOL_TIERS: Record<string, string> = {
   otherworldly: "t7",
 };
 
+/** Levels that the game asks for, the same in every skill. */
+export const TOOL_LEVELS: Record<string, number> = {
+  normal: 10,
+  t1: 10,
+  t2: 20,
+  t3: 30,
+  t4: 45,
+  t5: 60,
+  t6: 80,
+  t7: 100,
+};
+
 const GUARDIANS_TOOL_KEYS: Partial<Record<SkillType, string>> = {
   mining: "guardians_lamp",
   brewing: "guardians_brewspoon",

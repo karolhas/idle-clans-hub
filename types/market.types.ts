@@ -17,6 +17,8 @@ export type LatestPricesResponse = LatestPriceEntry[];
 export interface MarketSummaryEntry {
   itemId: number;
   tradeVolume: number;
+  /** Average price of each half hour with trades, over the last 24 hours. */
+  prices?: number[];
 }
 
 export type MarketSummaryResponse = Record<string, MarketSummaryEntry>;

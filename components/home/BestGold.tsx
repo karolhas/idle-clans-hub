@@ -8,6 +8,7 @@ import {
   useLatestPricesQuery,
   useMarketSummaryQuery,
 } from "@/hooks/queries/useMarketPricesQuery";
+import { useMyLoadouts } from "@/hooks/useMyLoadouts";
 import type { Player } from "@/types/player.types";
 import {
   getMoneyMakers,
@@ -28,6 +29,7 @@ export default function BestGold({ player }: { player?: Player }) {
   const { data: prices, error: pricesError } = useLatestPricesQuery(usesMarket);
   const { data: summary, error: summaryError } =
     useMarketSummaryQuery(usesMarket);
+  const loadouts = useMyLoadouts(player?.username);
   const error = pricesError ?? summaryError;
   const isReady = !usesMarket || Boolean(prices && summary);
 
@@ -38,6 +40,7 @@ export default function BestGold({ player }: { player?: Player }) {
       mode: usesMarket ? "market" : "ironman",
       prices: prices ?? [],
       summary,
+      loadouts,
       capes: false,
       outfits: false,
     })
@@ -46,7 +49,7 @@ export default function BestGold({ player }: { player?: Player }) {
       )
       .sort((a, b) => b.goldPerHour - a.goldPerHour);
     return keepBestPerSkill(sorted).slice(0, ROWS);
-  }, [player, usesMarket, prices, summary, isReady]);
+  }, [player, usesMarket, prices, summary, loadouts, isReady]);
 
   return (
     <Panel

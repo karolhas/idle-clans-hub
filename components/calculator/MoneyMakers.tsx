@@ -10,6 +10,7 @@ import {
   useLatestPricesQuery,
   useMarketSummaryQuery,
 } from "@/hooks/queries/useMarketPricesQuery";
+import { useMyLoadouts } from "@/hooks/useMyLoadouts";
 import type { SkillType } from "@/types/calculator.types";
 import type { Player } from "@/types/player.types";
 import {
@@ -51,6 +52,7 @@ export default function MoneyMakers({ player }: { player?: Player }) {
   const [capes, setCapes] = useState(false);
   const [outfits, setOutfits] = useState(false);
 
+  const loadouts = useMyLoadouts(player?.username);
   const usesMarket = mode === "market";
   const { data: prices, error: pricesError } = useLatestPricesQuery(usesMarket);
   const { data: summary, error: summaryError } =
@@ -69,11 +71,22 @@ export default function MoneyMakers({ player }: { player?: Player }) {
             mode,
             prices: prices ?? [],
             summary: usesMarket ? summary : undefined,
+            loadouts,
             capes,
             outfits,
           })
         : [],
-    [player, mode, usesMarket, hasPrices, prices, summary, capes, outfits]
+    [
+      player,
+      mode,
+      usesMarket,
+      hasPrices,
+      prices,
+      summary,
+      loadouts,
+      capes,
+      outfits,
+    ]
   );
   const skills = [...new Set(methods.map(({ skill }) => skill))].sort();
 
@@ -133,7 +146,7 @@ export default function MoneyMakers({ player }: { player?: Player }) {
               />
               <Toggle
                 label="Skill capes"
-                note="Best cape for each skill's level"
+                note="As if you wore the best one"
                 isOn={capes}
                 onChange={setCapes}
               />
@@ -141,7 +154,7 @@ export default function MoneyMakers({ player }: { player?: Player }) {
           )}
           <Toggle
             label="Skilling outfits"
-            note="All pieces, 2% speed each"
+            note={player ? "As if you wore all pieces" : "All pieces, 2% speed each"}
             isOn={outfits}
             onChange={setOutfits}
           />
@@ -185,6 +198,7 @@ export default function MoneyMakers({ player }: { player?: Player }) {
           sortBy={sortBy}
           onSort={setSortBy}
           showDemand={usesMarket}
+          hasPlayer={Boolean(player)}
         />
       )}
     </>

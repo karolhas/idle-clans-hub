@@ -980,19 +980,20 @@ export const guides: Guide[] = [
     description:
       "How to find the skilling task that earns you the most gold per hour at today's market prices.",
     category: "using-the-hub",
-    lastUpdated: "2026-12-31",
+    lastUpdated: "2027-01-01",
     readingTimeMinutes: 2,
     content: `
       <h2>What is Money Makers?</h2>
       <p>Money Makers ranks skilling tasks by gold per hour. You will find it on the Calculator page, under the Money Makers tab. Select a task to see everything you get and use in an hour.</p>
 
       <h2>Loading Your Profile</h2>
-      <p>Enter your username and click "Load Profile." Levels, enchantments, houses, upgrades, and clan bonuses come from your profile. The profile does not list all of your tools, so they are assumed from your level. Tick skill capes and outfits yourself if you wear them.</p>
+      <p>Enter your username and click "Load Profile." Levels, enchantments, houses, upgrades, and clan bonuses come from your profile. The cape, outfit, gloves, and tool that you wear count too. If you saved loadouts in your profile on the Hub, each task uses the one that earns the most. Your profile does not list all of your tools, so the rest are assumed from your level. Turn on skill capes or outfits to see what you would earn if you wore them in every skill.</p>
 
       <h2>How Gold is Counted</h2>
       <ul>
-        <li><strong>Loot:</strong> Sold on the player market at the 24-hour average, minus the 1% tax, or to the game shop if it pays more.</li>
-        <li><strong>Materials:</strong> Bought at the 24-hour average, or at the lowest offer if nothing was sold today. If you gather them yourself, you could still sell them, so they count as a cost.</li>
+        <li><strong>Loot:</strong> Sold on the player market at the usual price of the last 24 hours, minus the 1% tax, or to the game shop if it pays more.</li>
+        <li><strong>Materials:</strong> Bought at the usual price of the last 24 hours, or at the lowest offer if nothing was sold today. If you gather them yourself, you could still sell them, so they count as a cost.</li>
+        <li><strong>Odd trades:</strong> A few very expensive or very cheap trades can move the daily average far from what most of the day looked like. When that happens, the price that is worse for you counts, within the offers that are on the market now.</li>
         <li><strong>Ironmen:</strong> Everything uses the game shop's prices, because you can't trade. Tasks that use materials are hidden until you tick "Tasks with materials," because the result does not count the time to gather them.</li>
       </ul>
 
