@@ -20,6 +20,8 @@ interface RequestOptions {
   notFoundMessage?: string;
   params?: Record<string, string | number | boolean>;
   timeout?: number;
+  /** Sent as JSON with POST; without it the request is a GET. */
+  body?: unknown;
 }
 
 const getUrl = (url: string, params: RequestOptions["params"] = {}): string => {
@@ -44,7 +46,14 @@ const getMessage = (
 export async function getJson<T>(url: string, options: RequestOptions): Promise<T> {
   const signal = AbortSignal.timeout(options.timeout ?? DEFAULT_TIMEOUT);
   try {
-    const response = await fetch(getUrl(url, options.params), { signal });
+    const response = await fetch(getUrl(url, options.params), {
+      signal,
+      ...(options.body !== undefined && {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(options.body),
+      }),
+    });
     if (!response.ok) {
       throw new HttpError(getMessage(response.status, options), response.status);
     }

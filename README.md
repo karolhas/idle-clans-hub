@@ -27,7 +27,7 @@ Find the best deals and opportunities in the game.
 - **Profit Finder**: Identifies items you can buy from players and sell to the game for immediate profit.
 - **Market History**: Highlights underpriced items based on historical data.
 - **Ritual Power**: Compares the gold cost of ritual power for items you can buy or already own.
-- **Item Pages**: Price history, current offers and recipes of every tradeable item.
+- **Item Pages**: Price history, current offers, recipes and drop sources of every tradeable item.
 
 ![Market](public/docs/market_page.png)
 
@@ -76,6 +76,7 @@ Analyze clan performance.
 - **Logs Viewer**: Searchable history of player and clan activities.
 - **8 Themes**: Pick the colours of your favourite gemstone; seven are dark and one is light. Animated effects can be turned off.
 - **Your Characters**: Save your players in the browser and the home page becomes yours: goals, best gold, XP gained and clan. No account needed.
+- **Drop Luck**: Chances of rare boss drops for every player, and how lucky you are once you type in what you got.
 - **Share Cards**: A link to a player or a clan pasted on Discord shows a card with the rank, total level, best skills and top bosses. The Share button on a profile picks its theme.
 - **Game News**: Updates and events from the developers in one place.
 - **Installable App**: Install the Hub from Chrome, Edge or Safari to open it in its own window, and set it to start with your computer.

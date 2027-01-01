@@ -6,6 +6,7 @@ import {
   TbBackpack,
   TbArrowBigUpLines,
   TbChartBar,
+  TbDiamond,
   TbHistory,
   TbPlus,
   TbShirt,
@@ -32,9 +33,15 @@ const LoadoutsTab = dynamic(() => import("./LoadoutsTab"), {
   loading: () => <Skeleton height={600} />,
 });
 
+const DropsTab = dynamic(() => import("./DropsTab"), {
+  ssr: false,
+  loading: () => <Skeleton height={600} />,
+});
+
 const TABS = [
   { id: "skills", title: "Skills", icon: <TbChartBar size={18} /> },
   { id: "bosses", title: "Bosses", icon: <TbSwords size={18} /> },
+  { id: "drops", title: "Drops", icon: <TbDiamond size={18} /> },
   { id: "equipment", title: "Equipment", icon: <TbShirt size={18} /> },
   { id: LOADOUTS_TAB, title: "Loadouts", icon: <TbBackpack size={18} /> },
   { id: "upgrades", title: "Upgrades", icon: <TbArrowBigUpLines size={18} /> },
@@ -74,6 +81,7 @@ export default function PlayerProfile({ player }: { player: Player }) {
                 towerFloor={player.pvmStats.ArcaneTowerHighestFloor}
               />
             )}
+            {tab === "drops" && <DropsTab player={player} />}
             {tab === "equipment" && <EquipmentTab player={player} />}
             {tab === LOADOUTS_TAB && <LoadoutsTab player={player} />}
             {tab === "upgrades" && <UpgradesTab upgrades={player.upgrades} />}
