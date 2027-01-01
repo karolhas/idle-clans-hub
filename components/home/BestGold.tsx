@@ -11,8 +11,7 @@ import {
 import { useMyLoadouts } from "@/hooks/useMyLoadouts";
 import type { Player } from "@/types/player.types";
 import {
-  getMoneyMakers,
-  isWorthDoing,
+  getBestMoneyMakers,
   keepBestPerSkill,
 } from "@/utils/calculator/moneyMakers";
 import { getItemImage } from "@/utils/equipmentHelper";
@@ -35,19 +34,13 @@ export default function BestGold({ player }: { player?: Player }) {
 
   const tasks = useMemo(() => {
     if (!isReady) return [];
-    const sorted = getMoneyMakers({
+    const sorted = getBestMoneyMakers({
       player,
       mode: usesMarket ? "market" : "ironman",
       prices: prices ?? [],
       summary,
       loadouts,
-      capes: false,
-      outfits: false,
-    })
-      .filter(
-        (task) => task.unlocked && task.goldPerHour > 0 && isWorthDoing(task, usesMarket)
-      )
-      .sort((a, b) => b.goldPerHour - a.goldPerHour);
+    });
     return keepBestPerSkill(sorted).slice(0, ROWS);
   }, [player, usesMarket, prices, summary, loadouts, isReady]);
 

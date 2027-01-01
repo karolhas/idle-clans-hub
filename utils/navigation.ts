@@ -1,5 +1,6 @@
 import type { IconType } from "react-icons";
 import {
+  TbArrowBigUpLines,
   TbBook2,
   TbCalculator,
   TbChartCandle,
@@ -78,6 +79,12 @@ export const NAV_GROUPS: NavGroup[] = [
         description: "Tasks ranked by gold per hour",
         href: "/calculator/money-makers",
         icon: TbCoins,
+      },
+      {
+        title: "Upgrades",
+        description: "What is left to buy and what it costs",
+        href: "/calculator/upgrades",
+        icon: TbArrowBigUpLines,
       },
       {
         title: "Pets",

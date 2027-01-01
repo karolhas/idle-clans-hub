@@ -34,6 +34,11 @@ const BestGold = dynamic(() => import("./BestGold"), {
   loading: () => <Skeleton height={400} />,
 });
 
+const NextUpgrades = dynamic(() => import("./NextUpgrades"), {
+  ssr: false,
+  loading: () => <Skeleton height={250} />,
+});
+
 const DAY = 24;
 const RING_SIZE = 76;
 
@@ -75,8 +80,9 @@ export default function PlayerHome({ name }: { name: string | null }) {
         <XpGained player={player} isNarrow />
         <BestGold player={player} />
       </div>
-      <div className="ic-two-sm">
+      <div className="ic-two">
         <NextRanks player={player} skills={progress.skills} rank={progress.rank} />
+        <NextUpgrades player={player} />
         <BossMilestones bosses={progress.bosses} />
         {player.guildName && (
           <ClanWeek

@@ -410,3 +410,16 @@ export const isWorthDoing = (
   { hardToTrade, needsMaterials }: MoneyMaker,
   usesMarket: boolean
 ): boolean => (usesMarket ? !hardToTrade : !needsMaterials);
+
+/** What the player can do now and live from, the most gold first. */
+export const getBestMoneyMakers = (
+  setup: Omit<MoneyMakerSetup, "capes" | "outfits">
+): MoneyMaker[] =>
+  getMoneyMakers({ ...setup, capes: false, outfits: false })
+    .filter(
+      (task) =>
+        task.unlocked &&
+        task.goldPerHour > 0 &&
+        isWorthDoing(task, setup.mode === "market")
+    )
+    .sort((a, b) => b.goldPerHour - a.goldPerHour);

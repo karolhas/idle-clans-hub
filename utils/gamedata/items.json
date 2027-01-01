@@ -898,7 +898,7 @@
 {"id":896,"key":"cooking_hat","name":"Cooking Hat","value":4000,"untradeable":true,"ritualPower":10804},
 {"id":897,"key":"cooking_jacket","name":"Cooking Jacket","value":4000,"untradeable":true,"ritualPower":10804},
 {"id":898,"key":"cooking_pants","name":"Cooking Pants","value":4000,"untradeable":true,"ritualPower":10804},
-{"id":899,"key":"sobek_upgrade_item","name":"Sobek Upgrade Item","value":5000,"untradeable":true,"ritualPower":12884},
+{"id":899,"key":"sobek_upgrade_item","name":"Sobek's Talisman","value":5000,"untradeable":true,"ritualPower":12884},
 {"id":900,"key":"sobeks_blessing","name":"Sobek's Blessing","value":50000,"ritualPower":17471,"stats":[4,3,0,0,0,0,0,0,0],"category":"weapons"},
 {"id":901,"key":"arrow_of_sobek","name":"Arrow of Sobek","value":5000,"untradeable":true,"ritualPower":12884,"stats":[0,0,0,46,0,0,0,0,0]},
 {"id":902,"key":"white_block_of_mass_destruction","name":"White Block of Mass Destruction","value":1,"untradeable":true,"ritualPower":9,"stats":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000]},
