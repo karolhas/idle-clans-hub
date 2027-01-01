@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
         // Icons are already small, see scripts/shrink-icons.mjs
         unoptimized: true,
     },
+    // Files that the cards for links read by name, see lib/cards/renderCard.tsx
+    outputFileTracingIncludes: {
+        '/cards/**': [
+            './app/styles/tokens.css',
+            './lib/cards/fonts/*.ttf',
+            './public/new_logo.png',
+            './public/{gameimages,pvmstats,roles,skills,titles}/*.png',
+        ],
+    },
     async headers() {
         return [
             {

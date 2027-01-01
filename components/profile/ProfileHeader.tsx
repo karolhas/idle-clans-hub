@@ -39,6 +39,7 @@ import { getSearchPath } from "@/utils/search/searchPath";
 import { Achievements, RoleBadge, SiteBadge, TitleBadge } from "./Badges";
 import Mastery from "./Mastery";
 import ProfileRing from "./ProfileRing";
+import ShareButton from "./ShareButton";
 import TaskPicture from "./TaskPicture";
 
 export default function ProfileHeader(progress: PlayerProgress) {
@@ -63,6 +64,7 @@ export default function ProfileHeader(progress: PlayerProgress) {
             {(player.roles ?? []).map((role) => (
               <RoleBadge key={role} role={role} />
             ))}
+            <ShareButton type="player" name={player.username} />
           </div>
           <Achievements achievements={getAchievements(progress, player)} />
           <Mastery skills={skills} />

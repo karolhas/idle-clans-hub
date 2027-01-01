@@ -11,6 +11,7 @@ import {
 import { Achievements } from "@/components/profile/Badges";
 import Mastery from "@/components/profile/Mastery";
 import ProfileRing from "@/components/profile/ProfileRing";
+import ShareButton from "@/components/profile/ShareButton";
 import { Sparks } from "@/components/ui/Effects";
 import Fact from "@/components/ui/Fact";
 import type { ClanData } from "@/types/clan.types";
@@ -57,6 +58,7 @@ export default function ClanHeader({ clan, name, ...progress }: ClanHeaderProps)
           <div className="ic-hname">
             <h1 className="ic-h1 break-words">{name}</h1>
             {clan.tag && <span className="ic-tag">{clan.tag}</span>}
+            <ShareButton type="clan" name={name} />
           </div>
           <Achievements achievements={getAchievements(progress)} />
           <Mastery skills={skills} />
