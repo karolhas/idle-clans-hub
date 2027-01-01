@@ -1,19 +1,27 @@
 import type { LatestPriceEntry } from "@/types/market.types";
 import type { Player } from "@/types/player.types";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
-import { getItem } from "@/utils/gamedata/items";
-import data from "@/utils/gamedata/upgrades.json";
+import { capitalize } from "@/utils/format";
+import { getItem, type GameItem } from "@/utils/gamedata/items";
+import upgradesData from "@/utils/gamedata/upgrades.json";
+import { toLeaderboardMode } from "@/utils/player/leaderboardMode";
 
+/** upgrades.json is generated: refresh it with `npm run update-game-data`. */
 interface UpgradeData {
   key: string;
+  /** Gold for each tier; 0 when only an item is needed. */
   costs: number[];
+  /** The number in the effect of each tier. */
   values?: number[];
+  /** One of each is used up for every tier. */
   items?: number[];
+  skills?: [skill: string, levels: number[]][];
   noIronman?: boolean;
-  skills?: { skill: string; levels: number[] }[];
 }
 
-/** What each tier gives; # is the number of the tier. */
+const UPGRADES = upgradesData as unknown as UpgradeData[];
+
+/** What the next tier gives; # is its number from upgrades.json. */
 const EFFECTS: Record<string, string> = {
   housing: "#% more skill XP",
   keepItSpacious: "One more inventory slot each",
@@ -62,15 +70,16 @@ const EFFECTS: Record<string, string> = {
   upgrade_principles_of_combat: "Lowest hit is #% of your max hit",
   upgrade_loadouts_combat: "50 combat loadouts",
   theTaskmaster: "Queue of # tasks",
-  questingTactics: "Better questing",
+  questingTactics: "A bonus for quests",
 };
 
-export interface PlannedItem {
-  id: number;
-  name: string;
-  /** null: cannot be bought from players. */
+export type PlanStep = "next" | "max";
+export type PickedUpgrades = Record<string, PlanStep>;
+
+export interface NeededItem {
+  item: GameItem;
+  /** null when the player cannot buy it. */
   price: number | null;
-  isUntradeable: boolean;
 }
 
 export interface UpgradePlan {
@@ -78,56 +87,104 @@ export interface UpgradePlan {
   owned: number;
   max: number;
   effect: string;
-  valueNow?: number;
-  valueNext?: number;
+  /** What the player has now, for effects in %. */
+  now?: string;
   nextCost: number;
+  /** Gold for all tiers that are left. */
   maxCost: number;
   spent: number;
-  items: PlannedItem[];
+  items: NeededItem[];
+  /** Such as "Fishing 95", for the next tier. */
   missingLevels: string[];
 }
 
 const sum = (list: number[]) => list.reduce((total, value) => total + value, 0);
 
+const getMissingLevels = (player: Player, { skills = [] }: UpgradeData, tier: number) => {
+  const experiences = player.skillExperiences as unknown as Record<string, number>;
+  return skills
+    .filter(([skill, levels]) => getLevel(experiences?.[skill] ?? 0) < (levels[tier] ?? 0))
+    .map(([skill, levels]) => `${capitalize(skill)} ${levels[tier]}`);
+};
+
+/** Every upgrade that the player has or can get, with what is left to pay. */
 export const getUpgradePlans = (
   player: Player,
   prices: LatestPriceEntry[] = []
 ): UpgradePlan[] => {
-  const isIronman = player.gameMode !== "default";
-  const owned = player.upgrades as Record<string, number | undefined>;
-  return (data as UpgradeData[])
-    .filter(({ noIronman }) => !(isIronman && noIronman))
-    .map(({ key, costs, values, items = [], skills = [] }) => {
-      const tier = Math.min(owned[key] ?? 0, costs.length);
-      const planned = items.map((id) => {
+  const canTrade = toLeaderboardMode(player.gameMode) === "default";
+  const owned = (player.upgrades ?? {}) as Record<string, number | undefined>;
+
+  const getPrice = (id: number) => {
+    const entry = canTrade && prices.find(({ itemId }) => itemId === id);
+    // Rare items can go a day without a trade
+    return entry ? entry.dailyAveragePrice || entry.lowestSellPrice || null : null;
+  };
+
+  return UPGRADES.filter(({ noIronman }) => canTrade || !noIronman).map((upgrade) => {
+    const { key, costs, values = [], items = [] } = upgrade;
+    const tier = Math.min(owned[key] ?? 0, costs.length);
+    const effect = EFFECTS[key] ?? "";
+    return {
+      key,
+      owned: tier,
+      max: costs.length,
+      effect: effect.replace("#", String(values[tier] ?? values.at(-1) ?? "")),
+      ...(effect.includes("#%") && tier > 0 && { now: `${values[tier - 1]}%` }),
+      nextCost: costs[tier] ?? 0,
+      maxCost: sum(costs.slice(tier)),
+      spent: sum(costs.slice(0, tier)),
+      items: items.flatMap((id) => {
         const item = getItem(id);
-        const price = prices.find(({ itemId }) => itemId === id);
-        return {
-          id,
-          name: id === 899 ? "Sobek's Talisman" : (item?.name ?? ""),
-          isUntradeable: Boolean(item?.untradeable),
-          price: isIronman ? null : (price?.dailyAveragePrice || price?.lowestSellPrice || null),
-        };
-      });
-      return {
-        key,
-        owned: tier,
-        max: costs.length,
-        effect: EFFECTS[key].replace("#", String(values?.[tier] ?? values?.at(-1) ?? "")),
-        valueNow: tier > 0 ? values?.[tier - 1] : undefined,
-        valueNext: values?.[tier],
-        nextCost: costs[tier] ?? 0,
-        maxCost: sum(costs.slice(tier)),
-        spent: sum(costs.slice(0, tier)),
-        items: planned,
-        missingLevels: skills
-          .filter(
-            ({ skill, levels }) =>
-              getLevel(
-                (player.skillExperiences as unknown as Record<string, number>)[skill] ?? 0
-              ) < (levels[tier] ?? 0)
-          )
-          .map(({ skill, levels }) => `${skill} ${levels[tier]}`),
-      };
-    });
+        return item ? [{ item, price: getPrice(id) }] : [];
+      }),
+      missingLevels: getMissingLevels(player, upgrade, tier),
+    };
+  });
+};
+
+export const isFinished = ({ owned, max }: UpgradePlan) => owned >= max;
+
+/** False when an item has to be found, because nobody sells it. */
+export const canBuy = ({ items }: UpgradePlan) =>
+  items.every(({ price }) => price !== null);
+
+/** Gold for the upgrade, with the items that have to be bought for it. */
+export const getPlanCost = (plan: UpgradePlan, step: PlanStep): number => {
+  const tiers = step === "max" ? plan.max - plan.owned : 1;
+  const itemsCost = sum(plan.items.map(({ price }) => price ?? 0));
+  return (step === "max" ? plan.maxCost : plan.nextCost) + itemsCost * tiers;
+};
+
+const byNextCost = (a: UpgradePlan, b: UpgradePlan) =>
+  getPlanCost(a, "next") - getPlanCost(b, "next");
+
+/** What is left, by how the player can get it, the cheapest first. */
+export const groupUpgradePlans = (plans: UpgradePlan[]) => {
+  const left = plans.filter((plan) => !isFinished(plan)).sort(byNextCost);
+  return {
+    gold: left.filter(({ items }) => items.length === 0),
+    market: left.filter((plan) => plan.items.length > 0 && canBuy(plan)),
+    find: left.filter((plan) => !canBuy(plan)),
+    finished: plans.filter(isFinished),
+  };
+};
+
+/** "All tiers" picked earlier is the next tier once only one is left. */
+export const keepValidSteps = (
+  picked: PickedUpgrades,
+  plans: UpgradePlan[]
+): PickedUpgrades =>
+  Object.fromEntries(
+    Object.entries(picked).map(([key, step]) => {
+      const plan = plans.find((entry) => entry.key === key);
+      return [key, plan && plan.max - plan.owned === 1 ? "next" : step];
+    })
+  );
+
+/** "40 min", "14 h" or "3 days" of playing without a break. */
+export const formatHours = (hours: number): string => {
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min`;
+  if (hours < 48) return `${Math.round(hours)} h`;
+  return `${Math.round(hours / 24)} days`;
 };

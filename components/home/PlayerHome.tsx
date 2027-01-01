@@ -27,12 +27,16 @@ import BossMilestones from "./BossMilestones";
 import ClanWeek from "./ClanWeek";
 import GoalPanel from "./GoalPanel";
 import NextRanks from "./NextRanks";
-import NextUpgrades from "./NextUpgrades";
 
 // Brings the data of all items, so it comes after the page
 const BestGold = dynamic(() => import("./BestGold"), {
   ssr: false,
   loading: () => <Skeleton height={400} />,
+});
+
+const NextUpgrades = dynamic(() => import("./NextUpgrades"), {
+  ssr: false,
+  loading: () => <Skeleton height={250} />,
 });
 
 const DAY = 24;

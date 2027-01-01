@@ -6,4 +6,5 @@ export const STORAGE_KEYS = {
   characters: "hub-characters",
   hiddenEvent: "hub-hidden-event",
   loadouts: "hub-loadouts",
+  upgradePlans: "hub-upgrade-plans",
 } as const;

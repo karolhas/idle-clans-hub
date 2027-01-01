@@ -3338,10 +3338,19 @@ html[data-character] .ic-for-guest {
   gap: 6px;
   margin-top: auto;
 }
-.ic-planfoot {
-  display: flex;
-  align-items: center;
-  min-height: 52px;
+.ic-planremove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-right: -9px;
+  color: var(--muted);
+  border-radius: var(--radius-md);
+}
+.ic-planremove:hover {
+  color: var(--ink);
+  background: var(--hover);
 }
 @media (max-width: 900px) {
   .ic-planrow {
