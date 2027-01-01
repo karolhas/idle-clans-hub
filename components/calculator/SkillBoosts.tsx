@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
+import IntentLink from "@/components/ui/IntentLink";
 import Panel from "@/components/ui/Panel";
 import Select, { type SelectOption } from "@/components/ui/Select";
 import Toggle from "@/components/ui/Toggle";
@@ -19,6 +19,7 @@ import {
   T3_SCROLLS,
   TOOLS_BY_SKILL,
 } from "@/utils/gamedata/calculator-constants";
+import { useLoadoutsPath } from "@/hooks/useLoadoutsPath";
 import { loadoutStore } from "@/lib/store/loadouts";
 import { toBoostOptions } from "./boostOptions";
 import { useCalculator } from "./CalculatorContext";
@@ -112,8 +113,17 @@ const getToggles = (skill: SkillType): ToggleOption[] => {
 
 /** Tools, scrolls and potions for the chosen skill. */
 export default function SkillBoostsPanel() {
-  const { state, setSkillBoost, skillLoadout, chooseSkillLoadout } =
+  const { state, username, setSkillBoost, skillLoadout, chooseSkillLoadout } =
     useCalculator();
+  const loadoutsPath = useLoadoutsPath(username);
+  const loadoutsLink = (
+    <IntentLink
+      href={loadoutsPath ?? "/calculator/combat"}
+      className="ic-link"
+    >
+      {loadoutsPath ? "your profile" : "the combat calculator"}
+    </IntentLink>
+  );
   const { list: loadouts } = loadoutStore.use();
   const { currentSkill } = state;
   const boosts = state.skillBoosts[currentSkill];
@@ -146,19 +156,17 @@ export default function SkillBoostsPanel() {
               { value: NO_LOADOUT, label: "None" },
               ...loadouts.map(({ name }) => ({ value: name, label: name })),
             ]}
-            note="Fills in the tool, outfit, cape, gloves and scrolls. Remembered for this skill."
+            note={
+              <>
+                Fills in the tool, outfit, cape, gloves and scrolls. Remembered
+                for this skill. Change loadouts in {loadoutsLink}.
+              </>
+            }
           />
         ) : (
           <p className="ic-small ic-muted">
-            Save your skilling gear as a loadout in the{" "}
-            <Link
-              href="/calculator/combat"
-              prefetch={false}
-              className="ic-link"
-            >
-              combat calculator
-            </Link>{" "}
-            to fill this in with one choice.
+            Save your skilling gear as a loadout in {loadoutsLink} to fill this
+            in with one choice.
           </p>
         )}
       </div>

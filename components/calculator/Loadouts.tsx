@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Field from "@/components/ui/Field";
+import IntentLink from "@/components/ui/IntentLink";
 import Pic from "@/components/ui/Pic";
 import type { useLoadouts } from "@/hooks/useLoadouts";
-import type { CombatResult } from "@/utils/calculator/combatCalculator";
-import { formatGold, formatNumber } from "@/utils/calculator/format";
 import {
   findLoadout,
   getFreeName,
@@ -21,25 +20,26 @@ export interface LoadoutRow {
   /** Undefined for the gear that is not a loadout. */
   name: string | undefined;
   weaponId: number | undefined;
-  result: CombatResult;
-  goalXpPerHour: number;
+  /** Said under the name. */
+  details: ReactNode;
 }
 
 interface LoadoutsProps {
   loadouts: ReturnType<typeof useLoadouts>;
   rows: LoadoutRow[];
-  enemyName: string;
-  /** Such as "Strength XP". */
-  xpLabel: string;
+  /** Said above the loadouts. */
+  intro: ReactNode;
+  /** Page to rename and delete loadouts on; without it that is done here. */
+  managePath?: string;
   hasPlayer: boolean;
 }
 
-/** Saved gear sets to switch between, compared against one enemy. */
+/** Saved gear sets to switch between, with the buttons that change them. */
 export default function Loadouts({
   loadouts,
   rows,
-  enemyName,
-  xpLabel,
+  intro,
+  managePath,
   hasPlayer,
 }: LoadoutsProps) {
   const { list, active, current, isChanged } = loadouts;
@@ -73,11 +73,10 @@ export default function Loadouts({
       {list.length > 0 ? (
         <>
           <p className="ic-small ic-muted">
-            {xpLabel} and gold per hour against {enemyName}. Choose another enemy in
-            the table below to compare there.
+            {intro}
           </p>
           <ul aria-label="Loadouts" className="ic-loadouts">
-            {rows.map(({ name, weaponId, result, goalXpPerHour }) => {
+            {rows.map(({ name, weaponId, details }) => {
               const weapon = getItem(weaponId);
               const isActive = name === active?.name;
               return (
@@ -98,14 +97,8 @@ export default function Loadouts({
                         {name ?? (hasPlayer ? "Worn now" : "No loadout")}
                       </span>
                       <span className="ic-cap ic-soft block">
-                        {formatNumber(goalXpPerHour)} XP,{" "}
-                        {formatGold(result.goldPerHour)} gold
+                        {details}
                       </span>
-                      {result.deadly && (
-                        <span className="ic-cap ic-loss block">
-                          Can kill you
-                        </span>
-                      )}
                       {isActive && isChanged && (
                         <span className="ic-cap ic-muted block">
                           With unsaved changes
@@ -120,7 +113,7 @@ export default function Loadouts({
         </>
       ) : (
         <p className="ic-small ic-muted">
-          Save your gear sets as loadouts to switch between them and compare.
+          Save your gear sets as loadouts to use them in the calculators.
           A loadout keeps the gear, potions and enchantments in this browser.
         </p>
       )}
@@ -182,7 +175,15 @@ export default function Loadouts({
               Undo changes
             </button>
           )}
-          {active && (
+          {managePath && (
+            <IntentLink
+              href={managePath}
+              className="ic-btn ic-btn-sm ic-btn-quiet"
+            >
+              Loadouts in your profile
+            </IntentLink>
+          )}
+          {active && !managePath && (
             <>
               <button
                 type="button"

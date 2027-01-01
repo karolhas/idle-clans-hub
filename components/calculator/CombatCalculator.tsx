@@ -10,13 +10,12 @@ import Toggle from "@/components/ui/Toggle";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
 import {
   useLoadouts,
-  type EnchantmentSource,
   type GearSetup,
 } from "@/hooks/useLoadouts";
+import { useLoadoutsPath } from "@/hooks/useLoadoutsPath";
 import type { ClanData } from "@/types/clan.types";
 import type {
   CombatGoal,
-  CombatPotions,
   CombatSetup,
   CombatSkill,
   CombatUpgrades,
@@ -56,6 +55,7 @@ import EnemiesTable, {
   type EnemyRow,
 } from "./EnemiesTable";
 import GearPicker from "./GearPicker";
+import { EnchantmentSelect, PotionToggles } from "./LoadoutExtras";
 import Loadouts, { type LoadoutRow } from "./Loadouts";
 import PriceSelect from "./PriceSelect";
 import TrainingGoal from "./TrainingGoal";
@@ -101,47 +101,11 @@ const UPGRADES: { key: ToggleUpgrade; label: string; effect: string }[] = [
   },
 ];
 
-const POTIONS: { key: keyof CombatPotions; label: string; effect: string }[] = [
-  { key: "swiftness", label: "Swiftness", effect: "10% faster attacks" },
-  {
-    key: "resurrection",
-    label: "Resurrection",
-    effect: "Enemies return 40% faster",
-  },
-  {
-    key: "purePower",
-    label: "Pure Power",
-    effect: "+20% melee damage and accuracy",
-  },
-  {
-    key: "greatSight",
-    label: "Great Sight",
-    effect: "+10% archery damage and accuracy",
-  },
-  {
-    key: "darkMagic",
-    label: "Dark Magic",
-    effect: "25% chance of +105% magic damage",
-  },
-  {
-    key: "ancientKnowledge",
-    label: "Ancient Knowledge",
-    effect: "50% stronger enchantments",
-  },
-];
-
 const GOALS: { value: CombatGoal; label: string }[] = [
   { value: "none", label: "XP and loot" },
   { value: "assignment", label: "Exterminating assignment" },
   { value: "quest", label: "Daily or weekly quest" },
   { value: "clanQuest", label: "Clan quest" },
-];
-
-const ENCHANTMENTS: { value: EnchantmentSource; label: string }[] = [
-  { value: "saved", label: "Saved with the loadout" },
-  { value: "profile", label: "From the profile" },
-  { value: "none", label: "None" },
-  { value: "full", label: "All combat enchantments" },
 ];
 
 const clampLevel = (text: string, max = MAX_LEVEL, min = 1) =>
@@ -190,7 +154,8 @@ interface CombatCalculatorProps {
 
 export default function CombatCalculator({ player, clan }: CombatCalculatorProps) {
   const loadouts = useLoadouts(player);
-  const { active, current, worn, enchantmentSource } = loadouts;
+  const { active, worn } = loadouts;
+  const loadoutsPath = useLoadoutsPath(player?.username);
   // Kept as typed, so that a level can be deleted and written again
   const [customLevels, setCustomLevels] = useState<
     Partial<Record<CombatSkill, string>>
@@ -224,7 +189,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     );
     return {
       levels: { ...getLevelsFromPlayer(player), ...typedLevels },
-      ...current,
+      ...loadouts.current,
       upgrades: { ...getCombatUpgrades(player, clan), ...customUpgrades },
       goal,
       dailyBoost,
@@ -232,7 +197,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
   }, [
     player,
     clan,
-    current,
+    loadouts.current,
     customLevels,
     customUpgrades,
     goal,
@@ -342,14 +307,22 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
             selected.enemy,
             getPrice
           );
+    const goalXpPerHour = getGoalXpPerHour(
+      result,
+      getLoadoutType(gear.loadout),
+      training
+    );
     return {
       name,
       weaponId: gear.loadout.rightHand,
-      result,
-      goalXpPerHour: getGoalXpPerHour(
-        result,
-        getLoadoutType(gear.loadout),
-        training
+      details: (
+        <>
+          {formatNumber(goalXpPerHour)} XP, {formatGold(result.goldPerHour)}{" "}
+          gold
+          {result.deadly && (
+            <span className="ic-loss block">Can kill you</span>
+          )}
+        </>
       ),
     };
   });
@@ -429,8 +402,8 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
         <Loadouts
           loadouts={loadouts}
           rows={loadoutRows}
-          enemyName={selected.enemy.name}
-          xpLabel={xpLabel}
+          intro={`${xpLabel} and gold per hour against ${selected.enemy.name}. Choose another enemy in the table below to compare there.`}
+          managePath={loadoutsPath}
           hasPlayer={Boolean(player)}
         />
         {!getGear(setup.loadout.rightHand) && (
@@ -487,19 +460,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
             onChange={setGoal}
             options={GOALS}
           />
-          <Select
-            id="combatEnchantments"
-            label="Jewellery enchantments"
-            value={enchantmentSource}
-            onChange={(source) =>
-              loadouts.change({ enchantmentSource: source })
-            }
-            options={ENCHANTMENTS.filter(
-              ({ value }) =>
-                (value !== "profile" || player) &&
-                (value !== "saved" || typeof active?.enchantments === "object")
-            )}
-          />
+          <EnchantmentSelect loadouts={loadouts} hasPlayer={Boolean(player)} />
           <Field
             id="combatRoyal"
             label="Royal Extermination tier (clan)"
@@ -529,19 +490,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
             Potions, upgrades and the daily boost
           </summary>
           <div className="ic-form mt-4">
-            {POTIONS.map(({ key, label, effect }) => (
-              <Toggle
-                key={key}
-                label={`Potion of ${label}`}
-                note={effect}
-                isOn={current.potions[key]}
-                onChange={(isOn) =>
-                  loadouts.change({
-                    potions: { ...current.potions, [key]: isOn },
-                  })
-                }
-              />
-            ))}
+            <PotionToggles loadouts={loadouts} />
             {UPGRADES.map(({ key, label, effect }) => (
               <Toggle
                 key={key}

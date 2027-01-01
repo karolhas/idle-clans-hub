@@ -50,10 +50,13 @@ const resolve = ({ gear, potions, enchantments }: SavedLoadout): GearSetup => ({
 });
 
 /** The chosen loadout, or the worn gear, with changes that are not saved yet. */
-export function useLoadouts(player: Player | undefined) {
+export function useLoadouts(
+  player: Player | undefined,
+  /** Where the name of the chosen loadout is kept. */
+  key = getPlayerKey(player?.username)
+) {
   const saved = loadoutStore.use();
-  const playerKey = getPlayerKey(player?.username);
-  const active = findLoadout(saved.list, saved.active[playerKey]);
+  const active = findLoadout(saved.list, saved.active[key]);
   const [edits, setEdits] = useState(NO_EDITS);
 
   const worn: GearSetup = useMemo(
@@ -104,7 +107,7 @@ export function useLoadouts(player: Player | undefined) {
   const undoChanges = () => setEdits(NO_EDITS);
 
   const choose = (name: string | undefined) => {
-    loadoutStore.set(activateLoadout(loadoutStore.get(), playerKey, name));
+    loadoutStore.set(activateLoadout(loadoutStore.get(), key, name));
     undoChanges();
   };
 
@@ -123,7 +126,7 @@ export function useLoadouts(player: Player | undefined) {
     loadoutStore.set(
       activateLoadout(
         putLoadout(loadoutStore.get(), loadout, oldName),
-        playerKey,
+        key,
         name
       )
     );
@@ -147,7 +150,7 @@ export function useLoadouts(player: Player | undefined) {
     loadoutStore.set(
       activateLoadout(
         putLoadout(loadoutStore.get(), loadout),
-        playerKey,
+        key,
         loadout.name
       )
     );

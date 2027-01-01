@@ -218,6 +218,7 @@ export function CalculatorProvider({
         setSelectedItem,
         resetCalculator,
         loadPlayerData,
+        username: player?.username,
         skillLoadout:
             player &&
             findSkillLoadout(savedLoadouts, player, state.currentSkill)?.name,

@@ -58,6 +58,10 @@ export const getPlayerKey = (username = "") => username.toLowerCase();
 export const getSkillKey = (username: string, skill: SkillType) =>
   `${getPlayerKey(username)}/${skill}`;
 
+/** Loadout that is open in the profile; it is not in use because of that. */
+export const getEditorKey = (username: string) =>
+  `${getPlayerKey(username)}/editor`;
+
 const isSameName = (a: string, b: string) =>
   a.toLowerCase() === b.toLowerCase();
 
