@@ -112,7 +112,7 @@ export default function MoneyMakersTable({
       <p className="ic-panel-foot ic-small ic-muted">
         Open a task to see its loot and materials.
         {hasPlayer &&
-          " Each task uses your worn gear, or one of your saved loadouts if it earns more. Tools that they do not show are assumed from your level."}{" "}
+          " Each task uses your worn gear, or one of your saved loadouts if it earns more. For other tools, the best one for your level counts, up to Godlike."}{" "}
         Potions, the daily boost and holiday events are not counted.
         {showDemand &&
           " Sold per day is about the item that would limit you first. Large sales can lower the price."}

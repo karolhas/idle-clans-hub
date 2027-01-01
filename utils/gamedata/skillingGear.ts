@@ -28,7 +28,7 @@ const TOOL_TIERS: Record<string, string> = {
 
 /** Levels that the game asks for, the same in every skill. */
 export const TOOL_LEVELS: Record<string, number> = {
-  normal: 10,
+  normal: 0,
   t1: 10,
   t2: 20,
   t3: 30,
@@ -137,6 +137,22 @@ export const BELT_TOOLS: BeltTool[] = getAllItems().flatMap(
 );
 
 const beltToolsById = new Map(BELT_TOOLS.map((tool) => [tool.id, tool]));
+
+/**
+ * Tiers that the level says something about: Normal tools need no level, and
+ * Otherworldly ones cost too much to expect them.
+ */
+const EXPECTED_TIERS = Object.keys(TOOL_LEVELS)
+  .filter((tier) => tier !== "normal" && tier !== "t7")
+  .reverse();
+
+/** Players usually own the best tool that their level allows, up to Godlike. */
+export const getExpectedTool = (skill: SkillType, level: number): string =>
+  EXPECTED_TIERS.find(
+    (tier) =>
+      level >= TOOL_LEVELS[tier] &&
+      BELT_TOOLS.some((tool) => tool.skill === skill && tool.toolTier === tier)
+  ) ?? "none";
 
 export const getBeltTool = (id: number | undefined) =>
   id === undefined ? undefined : beltToolsById.get(id);
