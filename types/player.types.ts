@@ -47,3 +47,10 @@ export interface Player {
     enchantmentBoosts?: EnchantmentBoosts;
     clan?: PlayerClan;
 }
+
+/** A rare item that the game noted among a player's milestones. */
+export interface RareDrop {
+  itemId: number;
+  /** In seconds. */
+  timestamp: number;
+}
