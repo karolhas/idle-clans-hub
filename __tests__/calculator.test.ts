@@ -3,6 +3,7 @@ import { secondsWithDailyBoost } from "@/utils/calculator/dailyBoost";
 import {
     ALL_SKILLS,
     applyPlayer,
+    buildSkillBoosts,
     parseClanUpgradeIds,
     scrollsFromBoost,
 } from "@/utils/calculator/playerState";
@@ -552,4 +553,19 @@ describe("loading a profile", () => {
         expect(state.skillBoosts.farming.t2Scrolls).toBe("4");
         expect(state.skillBoosts.mining.t3Scrolls).toBe("0");
     });
+});
+
+it("expects the best tool for the level, but not an Otherworldly one", () => {
+    const toolAt = (level: number, skill: SkillType = "mining") =>
+        buildSkillBoosts({
+            skillExperiences: { [skill]: XP_TABLE[level] },
+        } as unknown as Player)[skill].tool;
+    expect(
+        [9, 10, 20, 30, 45, 59, 60, 79, 80, 100, 120].map((level) =>
+            toolAt(level)
+        )
+    ).toEqual([
+        "none", "t1", "t2", "t3", "t4", "t4", "t5", "t5", "t6", "t6", "t6",
+    ]);
+    expect(toolAt(120, "enchanting")).toBe("none");
 });

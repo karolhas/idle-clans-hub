@@ -10,6 +10,7 @@ import {
 } from "@/utils/player/characters";
 import { STORAGE_KEYS } from "@/utils/preferences/storageKeys";
 import { createLocalStore } from "./localStore";
+import { forgetTypedUsername } from "./typedUsername";
 
 /** The player's own characters. No account: they stay in this browser. */
 const store = createLocalStore<SavedCharacters>({
@@ -27,15 +28,21 @@ export const getActiveCharacter = () => store.get().active;
 
 export const useActiveCharacter = () => store.use().active;
 
+/** The calculators follow the choice, whoever was looked up in them before. */
+const changeCharacters = (characters: SavedCharacters) => {
+  forgetTypedUsername();
+  store.set(characters);
+};
+
 /** Adds the character, or updates its clan, and makes it the active one. */
 export const saveCharacter = (character: Character) =>
-  store.set(addCharacter(store.get(), character));
+  changeCharacters(addCharacter(store.get(), character));
 
 export const chooseCharacter = (name: string) =>
-  store.set({ ...store.get(), active: name });
+  changeCharacters({ ...store.get(), active: name });
 
 export const forgetCharacter = (name: string) =>
-  store.set(removeCharacter(store.get(), name));
+  changeCharacters(removeCharacter(store.get(), name));
 
 /** Keeps the clan under the name in the character menu up to date. */
 export const updateCharacterClan = (name: string, clan?: string) => {

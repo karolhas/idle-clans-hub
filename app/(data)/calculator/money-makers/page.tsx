@@ -42,8 +42,8 @@ export default function MoneyMakersPage() {
         isLoading={isFetching || clan.isLoading}
       >
         The skilling tasks that earn the most gold per hour right now: the loot
-        minus the materials, at the 24-hour average market price and after the
-        1% tax. More in the{" "}
+        minus the materials, at the usual market price of the last 24 hours and
+        after the 1% tax. More in the{" "}
         <Link href="/guides/how-to-use-money-makers" className="ic-link">
           money makers guide
         </Link>

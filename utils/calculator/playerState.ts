@@ -10,6 +10,7 @@ import {
     INITIAL_SKILL_BOOSTS,
     PERSONAL_HOUSE_TIERS,
 } from '@/utils/gamedata/calculator-constants';
+import { getExpectedTool } from '@/utils/gamedata/skillingGear';
 import { getLevel } from '@/utils/common/calculations/xpCalculations';
 
 export const ALL_SKILLS: SkillType[] = [
@@ -102,12 +103,7 @@ export function scrollsFromBoost(boost: number): ScrollCounts | null {
 export function buildSkillBoosts(player: Player): Record<SkillType, SkillBoosts> {
     return ALL_SKILLS.reduce((acc, skill) => {
         const level = getLevel(player.skillExperiences?.[skill] || 0);
-        const tool =
-            skill === 'enchanting' || level < 90
-                ? 'none'
-                : level >= 100
-                  ? 't6'
-                  : 't5';
+        const tool = getExpectedTool(skill, level);
         const scrolls = (player.enchantmentBoosts &&
             scrollsFromBoost(player.enchantmentBoosts[skill] ?? 0)) || {
             t3Scrolls: level >= 90 ? '4' : '0',

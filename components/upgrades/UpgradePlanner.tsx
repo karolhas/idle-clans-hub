@@ -10,6 +10,7 @@ import {
   useLatestPricesQuery,
   useMarketSummaryQuery,
 } from "@/hooks/queries/useMarketPricesQuery";
+import { useMyLoadouts } from "@/hooks/useMyLoadouts";
 import { saveUpgradePlan, useUpgradePlan } from "@/lib/store/upgradePlans";
 import type { Player } from "@/types/player.types";
 import { getBestMoneyMakers } from "@/utils/calculator/moneyMakers";
@@ -31,6 +32,7 @@ export default function UpgradePlanner({ player }: { player: Player }) {
   const { data: prices, error: pricesError } = useLatestPricesQuery(usesMarket);
   const { data: summary, error: summaryError } =
     useMarketSummaryQuery(usesMarket);
+  const loadouts = useMyLoadouts(player.username);
   const { gold, picked: savedPicks } = useUpgradePlan(player.username);
 
   const plans = useMemo(() => getUpgradePlans(player, prices), [player, prices]);
@@ -48,9 +50,10 @@ export default function UpgradePlanner({ player }: { player: Player }) {
             mode: usesMarket ? "market" : "ironman",
             prices: prices ?? [],
             summary,
+            loadouts,
           })[0]
         : undefined,
-    [player, usesMarket, prices, summary]
+    [player, usesMarket, prices, summary, loadouts]
   );
 
   if (usesMarket && !prices && !pricesError) {

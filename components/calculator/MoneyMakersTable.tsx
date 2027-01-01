@@ -34,6 +34,7 @@ interface MoneyMakersTableProps {
   sortBy: SortKey;
   onSort: (key: SortKey) => void;
   showDemand: boolean;
+  hasPlayer: boolean;
 }
 
 export default function MoneyMakersTable({
@@ -41,6 +42,7 @@ export default function MoneyMakersTable({
   sortBy,
   onSort,
   showDemand,
+  hasPlayer,
 }: MoneyMakersTableProps) {
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -98,7 +100,7 @@ export default function MoneyMakersTable({
                       colSpan={FIXED_COLUMNS + Number(showDemand)}
                       className="whitespace-normal !bg-surface-sunken !py-5"
                     >
-                      <Details method={method} />
+                      <Details method={method} hasPlayer={hasPlayer} />
                     </td>
                   </tr>
                 )}
@@ -108,9 +110,10 @@ export default function MoneyMakersTable({
         </tbody>
       </table>
       <p className="ic-panel-foot ic-small ic-muted">
-        Open a task to see its loot and materials. Tools are assumed from your
-        level. Potions, gloves, the daily boost and holiday events are not
-        counted.
+        Open a task to see its loot and materials.
+        {hasPlayer &&
+          " Each task uses your worn gear, or one of your saved loadouts if it earns more. For other tools, the best one for your level counts, up to Godlike."}{" "}
+        Potions, the daily boost and holiday events are not counted.
         {showDemand &&
           " Sold per day is about the item that would limit you first. Large sales can lower the price."}
       </p>
@@ -189,8 +192,17 @@ function TaskRow({ method, isOpen, showDemand, onToggle }: TaskRowProps) {
   );
 }
 
-function Details({ method }: { method: MoneyMaker }) {
+function Details({
+  method,
+  hasPlayer,
+}: {
+  method: MoneyMaker;
+  hasPlayer: boolean;
+}) {
   const { income, costs, demand, successChance, secondsPerAction } = method;
+  const gear = method.loadout
+    ? `your loadout ${method.loadout}`
+    : "your worn gear";
   return (
     <div className="ic-stack !gap-4">
       <p className="ic-only-sm ic-soft">
@@ -202,7 +214,9 @@ function Details({ method }: { method: MoneyMaker }) {
         <ItemList title="You use per hour" items={costs} />
       </div>
       <p className="ic-small ic-muted">
-        One task takes {secondsPerAction.toFixed(1)} s.
+        One task takes {secondsPerAction.toFixed(1)} s
+        {method.speedBoost > 0 && `, with ${method.speedBoost}% speed boosts`}
+        {hasPlayer && `, in ${gear}`}.
         {successChance !== null &&
           ` Success chance ${successChance.toFixed(1)}%.`}
         {demand &&
