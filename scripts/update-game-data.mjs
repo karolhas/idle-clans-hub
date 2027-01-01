@@ -1,5 +1,5 @@
-// Refreshes items.json, pet-tasks.json, recipes.json, combat-gear.json and
-// enemies.json in utils/gamedata from the Idle Clans API and downloads icons that
+// Refreshes items.json, pet-tasks.json, recipes.json, combat-gear.json,
+// enemies.json and upgrades.json in utils/gamedata from the Idle Clans API and downloads icons that
 // equippable and tradeable items are missing. Run: npm run update-game-data
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { shrinkIcon } from "./shrink-icons.mjs";
@@ -11,6 +11,7 @@ const PET_TASKS_FILE = new URL("../utils/gamedata/pet-tasks.json", import.meta.u
 const RECIPES_FILE = new URL("../utils/gamedata/recipes.json", import.meta.url);
 const COMBAT_GEAR_FILE = new URL("../utils/gamedata/combat-gear.json", import.meta.url);
 const ENEMIES_FILE = new URL("../utils/gamedata/enemies.json", import.meta.url);
+const UPGRADES_FILE = new URL("../utils/gamedata/upgrades.json", import.meta.url);
 const ICONS_DIR = new URL("../public/gameimages/", import.meta.url);
 
 // Order must match STAT_KEYS in utils/itemStats.ts
@@ -35,6 +36,7 @@ const NAME_OVERRIDES = {
   otherworldly_battle_axe: "Otherworldly Battleaxe",
   pet_bloodmoon: "Lil' Eclipse",
   pet_invocation: "Lil' Archaeologist",
+  sobek_upgrade_item: "Sobek's Talisman",
 };
 const COMBAT_PETS = { archer: "Archer", magic: "Wizard", melee: "Fighter" };
 const POSSESSIVE =
@@ -204,15 +206,24 @@ const RECIPE_NAME_OVERRIDES = {
 // Skills that have no task group of their own in the API
 const COMBAT_SKILLS = { 1: "attack", 2: "strength", 3: "defence", 4: "archery", 5: "magic", 6: "health" };
 
-/** Every skilling task that gives or uses an item, before any boosts. */
-const getRecipes = (gameData, items) => {
-  const names = new Map(items.map(({ id, name }) => [id, name]));
-  const groups = Object.entries(gameData.Tasks).filter(([skill]) => skill !== "Combat");
+const getTaskGroups = (gameData) =>
+  Object.entries(gameData.Tasks).filter(([skill]) => skill !== "Combat");
+
+/** Skill names by their number in the API. */
+const getSkillNames = (gameData) => {
   const skillNames = new Map(Object.entries(COMBAT_SKILLS).map(([id, name]) => [Number(id), name]));
-  groups
+  getTaskGroups(gameData)
     // Item creation is split between skills that have their own group
     .filter(([skill]) => skill !== "ItemCreation")
     .forEach(([skill, [{ Items }]]) => skillNames.set(Items[0].Skill, skill.toLowerCase()));
+  return skillNames;
+};
+
+/** Every skilling task that gives or uses an item, before any boosts. */
+const getRecipes = (gameData, items) => {
+  const names = new Map(items.map(({ id, name }) => [id, name]));
+  const groups = getTaskGroups(gameData);
+  const skillNames = getSkillNames(gameData);
 
   return groups.flatMap(([, categories]) =>
     categories
@@ -448,6 +459,112 @@ const fetchOk = async (url) => {
 const parseGameData = (text) =>
   JSON.parse(text.replace(/\b(?:NumberLong|ObjectId|ISODate)\(([^)]*)\)/g, "$1"));
 
+// Keys in player profiles by the upgrade's number in the API
+const UPGRADE_KEYS = {
+  0: "housing",
+  1: "keepItSpacious",
+  2: "theLumberjack",
+  3: "theFisherman",
+  4: "autoEating",
+  5: "autoLooting",
+  6: "offlineProgress",
+  8: "farmingTrickery",
+  9: "powerForager",
+  10: "smeltingMagic",
+  11: "mostEfficientFisherman",
+  12: "plankBargain",
+  13: "ammo-saver",
+  15: "monsterHunter",
+  24: "teamwork",
+  25: "bossSlayer",
+  26: "toolbeltUpgrade",
+  27: "lazyRaider",
+  28: "ancientWisdom",
+  29: "masterCrafter",
+  34: "extraLoadouts",
+  36: "kronosWho?",
+  39: "keepItBurning",
+  40: "betterSkinner",
+  41: "betterFisherman",
+  42: "betterLumberjack",
+  43: "arrowCrafter",
+  44: "delicateManufacturing",
+  45: "responsibleDrinking",
+  46: "lastNegotiation",
+  47: "showUsTheMoney",
+  48: "pickyEater",
+  49: "prestigiousWoodworking",
+  50: "gettingInSync",
+  53: "upgrade_bounty_hunter",
+  55: "upgrade_bloodmoon_preparation",
+  56: "upgrade_bloodmoon_exterminator",
+  57: "upgrade_bloodmoon_fisherman",
+  58: "upgrade_bloodmoon_helmet_upgrade",
+  59: "upgrade_skilling_ticket_boost",
+  60: "upgrade_pet_here_fishy_fishy",
+  61: "upgrade_pet_theyre_not_rocks_theyre_minerals",
+  62: "upgrade_pet_whos_a_good_boy",
+  63: "upgrade_pet_how_to_train_your_demon_pet",
+  64: "upgrade_principles_of_combat",
+  66: "upgrade_loadouts_combat",
+  69: "theTaskmaster",
+  70: "questingTactics",
+};
+
+/** The API has only the base price of this one; each slot costs more. */
+const getInventorySlotCosts = async () => {
+  const query = new URLSearchParams({
+    action: "parse",
+    page: "Keep it spacious",
+    prop: "wikitext",
+    format: "json",
+  });
+  const data = await fetchOk(`${WIKI_API_URL}?${query}`).then((r) => r.json());
+  const rows = data.parse.wikitext["*"].matchAll(/!(?:''')?\d+(?:''')?\n\|([\d,]+)\n\|([\d,]+)/g);
+  const toNumber = (text) => Number(text.replaceAll(",", ""));
+  const costs = [];
+  let sum = 0;
+  for (const [, cost, runningTotal] of rows) {
+    costs.push(toNumber(cost));
+    sum += costs.at(-1);
+    if (sum !== toNumber(runningTotal)) {
+      throw new Error(`Keep it spacious: tier ${costs.length} does not add up`);
+    }
+  }
+  if (costs.length === 0) throw new Error("Keep it spacious: no costs on the wiki");
+  return costs;
+};
+
+/** Everything a player can still buy from the upgrade dealership. */
+const getUpgrades = (gameData, slotCosts) => {
+  const skillNames = getSkillNames(gameData);
+  return gameData.Upgrades.Items.filter(
+    (raw) => !raw.Discontinued && !raw.IsClanUpgrade,
+  ).flatMap((raw) => {
+    const key = UPGRADE_KEYS[raw.Type];
+    if (!key) {
+      console.warn(`Upgrade ${raw.Type} is new: add its key to UPGRADE_KEYS`);
+      return [];
+    }
+    return {
+      key,
+      // Gold for each tier; 0 when only an item is needed
+      costs: key === "keepItSpacious" ? slotCosts : (raw.Costs ?? [0]),
+      ...(raw.TierUnlocks && { values: raw.TierUnlocks }),
+      ...(raw.ItemCosts?.length && {
+        items: raw.ItemCosts.map(({ Item }) => Item),
+      }),
+      ...(raw.SkillRequirements?.length && {
+        skills: raw.SkillRequirements.map(({ Skill, Requirements }) => {
+          if (!skillNames.has(Skill)) throw new Error(`Unknown skill ${Skill}`);
+          return [skillNames.get(Skill), Requirements];
+        }),
+      }),
+      ...(raw.DisabledForIronmen && { noIronman: true }),
+    };
+  });
+};
+
 /** Returns the keys the wiki has no icon for. */
 const downloadIcons = async (keys) => {
   if (keys.length === 0) return [];
@@ -481,11 +598,12 @@ const downloadIcons = async (keys) => {
   return keys.filter((key) => !urls.get(key));
 };
 
-const [gameData, metadata] = await Promise.all([
+const [gameData, metadata, slotCosts] = await Promise.all([
   fetchOk(`${API_URL}/Configuration/game-data`)
     .then((response) => response.text())
     .then(parseGameData),
   fetchOk(`${API_URL}/Items/metadata`).then((response) => response.json()),
+  getInventorySlotCosts(),
 ]);
 
 const officialNames = new Map(metadata.map(({ id, name }) => [id, name]));
@@ -563,6 +681,13 @@ writeFileSync(
   `[\n${enemies.map((enemy) => JSON.stringify(enemy)).join(",\n")}\n]\n`,
 );
 console.log(`Saved ${combatGear.length} combat items and ${enemies.length} enemies`);
+
+const upgrades = getUpgrades(gameData, slotCosts);
+writeFileSync(
+  UPGRADES_FILE,
+  `[\n${upgrades.map((upgrade) => JSON.stringify(upgrade)).join(",\n")}\n]\n`,
+);
+console.log(`Saved ${upgrades.length} upgrades`);
 
 // Enchanted jewellery shares its icon with the plain version
 const missingIcons = rawItems

@@ -10,6 +10,7 @@ const PAGES = [
   "/calculator",
   "/calculator/combat",
   "/calculator/money-makers",
+  "/calculator/upgrades",
   "/calculator/pets",
   "/market",
   "/market/shop",

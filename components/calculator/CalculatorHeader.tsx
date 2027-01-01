@@ -11,6 +11,7 @@ const CALCULATORS = [
   { id: "xp", href: "/calculator", label: "XP" },
   { id: "combat", href: "/calculator/combat", label: "Combat" },
   { id: "money", href: "/calculator/money-makers", label: "Money makers" },
+  { id: "upgrades", href: "/calculator/upgrades", label: "Upgrades" },
   { id: "pets", href: "/calculator/pets", label: "Pets" },
 ] as const;
 
