@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import IntentLink from "@/components/ui/IntentLink";
 import Panel from "@/components/ui/Panel";
 import Select, { type SelectOption } from "@/components/ui/Select";
 import Toggle from "@/components/ui/Toggle";
@@ -18,6 +19,8 @@ import {
   T3_SCROLLS,
   TOOLS_BY_SKILL,
 } from "@/utils/gamedata/calculator-constants";
+import { useLoadoutsPath } from "@/hooks/useLoadoutsPath";
+import { loadoutStore } from "@/lib/store/loadouts";
 import { toBoostOptions } from "./boostOptions";
 import { useCalculator } from "./CalculatorContext";
 
@@ -32,12 +35,14 @@ const SCROLL_TIERS: { key: ScrollKey; label: string; tiers: ScrollTier[] }[] = [
   { key: "t3Scrolls", label: "T3 scrolls", tiers: T3_SCROLLS },
 ];
 
-const SCROLL_NOTE = `Up to ${MAX_SCROLLS} scrolls together`;
+const NO_LOADOUT = "";
+
+const SCROLL_NOTE = `Up to ${MAX_SCROLLS} scrolls together, of any tier`;
 
 type SelectBoost = "skillCape" | "consumable";
 
 const SELECT_BOOSTS: { key: SelectBoost; label: string }[] = [
-  { key: "skillCape", label: "Skill cape" },
+  { key: "skillCape", label: "Cape" },
   { key: "consumable", label: "Consumable" },
 ];
 
@@ -108,7 +113,18 @@ const getToggles = (skill: SkillType): ToggleOption[] => {
 
 /** Tools, scrolls and potions for the chosen skill. */
 export default function SkillBoostsPanel() {
-  const { state, setSkillBoost } = useCalculator();
+  const { state, username, setSkillBoost, skillLoadout, chooseSkillLoadout } =
+    useCalculator();
+  const loadoutsPath = useLoadoutsPath(username);
+  const loadoutsLink = (
+    <IntentLink
+      href={loadoutsPath ?? "/calculator/combat"}
+      className="ic-link"
+    >
+      {loadoutsPath ? "your profile" : "the combat calculator"}
+    </IntentLink>
+  );
+  const { list: loadouts } = loadoutStore.use();
   const { currentSkill } = state;
   const boosts = state.skillBoosts[currentSkill];
   const hasTools = currentSkill !== "enchanting";
@@ -129,6 +145,31 @@ export default function SkillBoostsPanel() {
 
   return (
     <Panel title="Skill boosts">
+      <div className="mb-5">
+        {loadouts.length > 0 ? (
+          <Select
+            id="skillLoadout"
+            label="Gear from a loadout"
+            value={skillLoadout ?? NO_LOADOUT}
+            onChange={(name) => chooseSkillLoadout(name || undefined)}
+            options={[
+              { value: NO_LOADOUT, label: "None" },
+              ...loadouts.map(({ name }) => ({ value: name, label: name })),
+            ]}
+            note={
+              <>
+                Fills in the gear and scrolls for this skill. Change loadouts in{" "}
+                {loadoutsLink}.
+              </>
+            }
+          />
+        ) : (
+          <p className="ic-small ic-muted">
+            Save your skilling gear as a loadout in {loadoutsLink} to fill this
+            in with one choice.
+          </p>
+        )}
+      </div>
       <div className="ic-form">
         {hasTools && (
           <Select
@@ -139,21 +180,36 @@ export default function SkillBoostsPanel() {
             options={toBoostOptions(TOOLS_BY_SKILL[currentSkill] ?? [])}
           />
         )}
+        {hasTools && (
+          <Select
+            id="gloves"
+            label="Gloves"
+            value={boosts.gloves}
+            onChange={(gloves) => setSkillBoost(currentSkill, "gloves", gloves)}
+            options={getGloveOptions(currentSkill)}
+          />
+        )}
+      </div>
+
+      <div className="ic-form-short mt-4">
         {SCROLL_TIERS.map(({ key, label, tiers }) => (
           <Select
             key={key}
             id={key}
             label={label}
-            note={SCROLL_NOTE}
             value={boosts[key]}
             onChange={(count) => setSkillBoost(currentSkill, key, count)}
             options={getScrollOptions(key, tiers)}
           />
         ))}
+      </div>
+      <p className="ic-small ic-muted mt-1.5">{SCROLL_NOTE}</p>
+
+      <div className="ic-form-short ic-form-mid mt-4">
         {maxOutfitPieces > 0 && (
           <Select
             id="outfitPieces"
-            label="Outfit pieces"
+            label="Outfit"
             value={boosts.outfitPieces}
             onChange={(pieces) =>
               setSkillBoost(currentSkill, "outfitPieces", pieces)
@@ -181,18 +237,9 @@ export default function SkillBoostsPanel() {
             )}
           />
         ))}
-        {hasTools && (
-          <Select
-            id="gloves"
-            label="Gloves"
-            value={boosts.gloves}
-            onChange={(gloves) => setSkillBoost(currentSkill, "gloves", gloves)}
-            options={getGloveOptions(currentSkill)}
-          />
-        )}
       </div>
 
-      <div className="ic-stack ic-divided !gap-3">
+      <div className="ic-form ic-divided !gap-y-3">
         {getToggles(currentSkill).map(({ key, label, note }) => (
           <Toggle
             key={key}

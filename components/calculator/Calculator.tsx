@@ -57,7 +57,7 @@ function CalculatorContent({ playerData }: CalculatorProps) {
       {isOpen && (
         <div className="ic-stack ic-enter">
           <CurrentXPCard />
-          <div className="ic-split">
+          <div className="ic-split ic-split-boosts">
             <div className="ic-stack min-w-0">
               <SkillItems />
               <CalculationResults />

@@ -1,15 +1,14 @@
 import type { CombatSetup, Loadout } from "@/types/combat.types";
 import type { Player } from "@/types/player.types";
 import {
-  COMBAT_GEAR,
   COMBAT_SKILLS,
   ENEMIES,
   getCombatResult,
   getCombatUpgrades,
-  getFullEnchantments,
   getLevelsFromPlayer,
   getLoadoutFromPlayer,
 } from "@/utils/calculator/combatCalculator";
+import { COMBAT_GEAR, getFullEnchantments } from "@/utils/calculator/combatGear";
 import { getAllItems } from "@/utils/gamedata/items";
 import { getGamePrice } from "@/utils/calculator/petCalculator";
 

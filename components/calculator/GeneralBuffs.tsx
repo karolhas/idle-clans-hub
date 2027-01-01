@@ -1,7 +1,7 @@
 "use client";
 
 import Field from "@/components/ui/Field";
-import Panel from "@/components/ui/Panel";
+import FoldPanel from "@/components/ui/FoldPanel";
 import Select from "@/components/ui/Select";
 import Toggle from "@/components/ui/Toggle";
 import {
@@ -10,6 +10,8 @@ import {
   PERSONAL_HOUSE_TIERS,
   SKILL_CAPES,
 } from "@/utils/gamedata/calculator-constants";
+import type { GeneralBuffs as GeneralBuffsState } from "@/types/calculator.types";
+import { capitalize } from "@/utils/format";
 import { toBoostOptions } from "./boostOptions";
 import { useCalculator } from "./CalculatorContext";
 
@@ -43,13 +45,32 @@ const HOLIDAY_OPTIONS = HOLIDAY_EVENT_BOOSTS.map((boost) => ({
   label: boost === 0 ? "None" : `+${boost}% XP`,
 }));
 
+/** "Clan house T6, personal house T5, 4 clan upgrades" */
+const summarize = (buffs: GeneralBuffsState): string => {
+  const upgrades = CLAN_UPGRADES.filter(({ key }) => buffs[key]).length;
+  const bonusXp = buffs.holidayEvent + buffs.bonusExperience;
+  const tiers = [
+    ["clan house", buffs.clanHouse],
+    ["personal house", buffs.personalHouse],
+    ["completionist cape", buffs.completionistCape],
+  ];
+  const parts = [
+    ...tiers
+      .filter(([, tier]) => tier !== "none")
+      .map(([name, tier]) => `${name} ${tier.toUpperCase()}`),
+    bonusXp > 0 && `+${bonusXp}% event XP`,
+    upgrades > 0 && `${upgrades} clan upgrade${upgrades > 1 ? "s" : ""}`,
+  ].filter(Boolean);
+  return capitalize(parts.join(", ")) || "None on";
+};
+
 /** Boosts that count in every skill. */
 export default function GeneralBuffs() {
   const { state, setGeneralBuff } = useCalculator();
   const { generalBuffs } = state;
 
   return (
-    <Panel title="General boosts">
+    <FoldPanel title="General boosts" summary={summarize(generalBuffs)}>
       <div className="ic-form">
         <Select
           id="clanHouse"
@@ -105,6 +126,6 @@ export default function GeneralBuffs() {
           />
         ))}
       </div>
-    </Panel>
+    </FoldPanel>
   );
 }

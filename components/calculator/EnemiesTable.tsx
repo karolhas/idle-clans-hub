@@ -4,7 +4,7 @@ import { memo, useState, type ReactNode } from "react";
 import Pic from "@/components/ui/Pic";
 import SortButton from "@/components/ui/SortButton";
 import type { Enemy } from "@/types/combat.types";
-import type { CombatResult } from "@/utils/calculator/combatCalculator";
+import type { CombatResult, DamageType } from "@/utils/calculator/combatCalculator";
 import { formatGold, formatNumber } from "@/utils/calculator/format";
 
 const PICTURE_SIZE = 32;
@@ -12,6 +12,12 @@ const PICTURE_SIZE = 32;
 export interface EnemyRow {
   enemy: Enemy;
   result: CombatResult;
+  /** Of the weapon used here. */
+  type: DamageType;
+  /** Set when the best loadout is used for each enemy. */
+  loadoutName?: string;
+  /** XP per hour of the trained skill, or all combat XP without a goal. */
+  goalXpPerHour: number;
   /** The player's exterminating level is high enough. */
   unlocked: boolean;
 }
@@ -22,7 +28,7 @@ export const COMPARE_ENEMIES: Record<
   EnemySort,
   (a: EnemyRow, b: EnemyRow) => number
 > = {
-  xp: (a, b) => b.result.xpPerHour - a.result.xpPerHour,
+  xp: (a, b) => b.goalXpPerHour - a.goalXpPerHour,
   gold: (a, b) => b.result.goldPerHour - a.result.goldPerHour,
   kills: (a, b) => b.result.killsPerHour - a.result.killsPerHour,
   exterminating: (a, b) =>
@@ -50,6 +56,9 @@ interface EnemiesTableProps {
   selectedId: number | undefined;
   onSelect: (id: number) => void;
   onAssignment: boolean;
+  /** Such as "Strength XP". */
+  xpLabel: string;
+  showsLoadouts: boolean;
   /** Shown under the table. */
   footer: ReactNode;
 }
@@ -59,6 +68,8 @@ function EnemiesTable({
   selectedId,
   onSelect,
   onAssignment,
+  xpLabel,
+  showsLoadouts,
   footer,
 }: EnemiesTableProps) {
   const [chosenSort, setSortBy] = useState<EnemySort>("xp");
@@ -71,7 +82,7 @@ function EnemiesTable({
       Number(b.unlocked) - Number(a.unlocked) || COMPARE_ENEMIES[sortBy](a, b)
   );
   const columns: { key?: EnemySort; label: string }[] = [
-    { key: "xp", label: "XP per hour" },
+    { key: "xp", label: `${xpLabel} per hour` },
     ...(onAssignment
       ? [{ key: "exterminating" as const, label: "Exterminating XP" }]
       : []),
@@ -88,6 +99,7 @@ function EnemiesTable({
           <thead>
             <tr>
               <th scope="col">Enemy</th>
+              {showsLoadouts && <th scope="col">Loadout</th>}
               {columns.map(({ key, label }) => (
                 <th
                   key={label}
@@ -112,7 +124,7 @@ function EnemiesTable({
             </tr>
           </thead>
           <tbody>
-            {sorted.map(({ enemy, result, unlocked }) => (
+            {sorted.map(({ enemy, result, unlocked, goalXpPerHour, loadoutName }) => (
               <tr
                 key={enemy.id}
                 data-on={enemy.id === selectedId}
@@ -136,7 +148,8 @@ function EnemiesTable({
                     </span>
                   </button>
                 </th>
-                <td className="r ic-strong">{formatNumber(result.xpPerHour)}</td>
+                {showsLoadouts && <td>{loadoutName}</td>}
+                <td className="r ic-strong">{formatNumber(goalXpPerHour)}</td>
                 {onAssignment && (
                   <td className="r">
                     {formatNumber(result.exterminatingXpPerHour)}

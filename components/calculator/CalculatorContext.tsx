@@ -11,7 +11,20 @@ import {
     SkillType,
     UpgradeBuffs,
 } from '@/types/calculator.types';
-import { applyPlayer, INITIAL_CALCULATOR_STATE } from '@/utils/calculator/playerState';
+import {
+    activateLoadout,
+    findLoadout,
+    getSkillKey,
+    type SavedLoadouts,
+} from '@/utils/calculator/loadouts';
+import {
+    ALL_SKILLS,
+    applyPlayer,
+    buildSkillBoosts,
+    INITIAL_CALCULATOR_STATE,
+} from '@/utils/calculator/playerState';
+import { getGearBoosts, getLoadoutBoosts } from '@/utils/calculator/skillLoadout';
+import { loadoutStore } from '@/lib/store/loadouts';
 import { getTargetFor } from '@/utils/calculator/targetLevel';
 import { Player } from '@/types/player.types';
 
@@ -20,6 +33,12 @@ const CalculatorContext = createContext<CalculatorContextType | undefined>(
     undefined
 );
 
+const findSkillLoadout = (
+    { list, active }: SavedLoadouts,
+    player: Player,
+    skill: SkillType
+) => findLoadout(list, active[getSkillKey(player.username, skill)]);
+
 // Create a provider component
 export function CalculatorProvider({
     children,
@@ -27,6 +46,8 @@ export function CalculatorProvider({
     children: React.ReactNode;
 }) {
     const [state, setState] = useState<CalculatorState>(INITIAL_CALCULATOR_STATE);
+    const [player, setPlayer] = useState<Player>();
+    const savedLoadouts = loadoutStore.use();
 
     // Setters
     const setGeneralBuff = useCallback(
@@ -140,8 +161,49 @@ export function CalculatorProvider({
     };
 
     const loadPlayerData = useCallback((playerData: Player) => {
-        setState((prev) => applyPlayer(prev, playerData));
+        setPlayer(playerData);
+        const saved = loadoutStore.get();
+        setState((prev) => {
+            const next = applyPlayer(prev, playerData);
+            const skillBoosts = { ...next.skillBoosts };
+            ALL_SKILLS.forEach((skill) => {
+                const loadout = findSkillLoadout(saved, playerData, skill);
+                if (loadout) {
+                    skillBoosts[skill] = {
+                        ...skillBoosts[skill],
+                        ...getLoadoutBoosts(loadout, skill),
+                    };
+                }
+            });
+            return { ...next, skillBoosts };
+        });
     }, []);
+
+    const chooseSkillLoadout = (name: string | undefined) => {
+        if (!player) return;
+        const skill = state.currentSkill;
+        const saved = loadoutStore.get();
+        const loadout = findLoadout(saved.list, name);
+        loadoutStore.set(
+            activateLoadout(
+                saved,
+                getSkillKey(player.username, skill),
+                loadout?.name
+            )
+        );
+        setState((prev) => ({
+            ...prev,
+            skillBoosts: {
+                ...prev.skillBoosts,
+                [skill]: {
+                    ...prev.skillBoosts[skill],
+                    // Potions and food stay as chosen, only the gear changes
+                    ...getGearBoosts(buildSkillBoosts(player)[skill]),
+                    ...(loadout && getLoadoutBoosts(loadout, skill)),
+                },
+            },
+        }));
+    };
 
     const contextValue: CalculatorContextType = {
         state,
@@ -156,6 +218,11 @@ export function CalculatorProvider({
         setSelectedItem,
         resetCalculator,
         loadPlayerData,
+        username: player?.username,
+        skillLoadout:
+            player &&
+            findSkillLoadout(savedLoadouts, player, state.currentSkill)?.name,
+        chooseSkillLoadout,
     };
 
     return (

@@ -2822,6 +2822,93 @@ html[data-character] .ic-for-guest {
   gap: 24px;
   align-items: start;
 }
+/* Wide enough for three short lists in a row; the table keeps its 640px */
+.ic-split-boosts {
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 34cqw, 460px);
+}
+/* Long names may take two lines, so that the numbers stay in view */
+.ic-split-boosts .ic-pick tbody th[scope="row"] {
+  min-width: 130px;
+  white-space: normal;
+}
+.ic-split-boosts .ic-pick tbody th button {
+  text-align: left;
+}
+.ic-form-short {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 12px;
+}
+.ic-form-short .ic-select {
+  padding: 0 24px 0 10px;
+  font-size: 14px;
+  background-position:
+    calc(100% - 15px) 19px,
+    calc(100% - 10px) 19px;
+}
+.ic-form-mid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ic-form-mid > * {
+  flex: 1 1 112px;
+}
+/* "Common (+2%)" is the longest */
+.ic-form-mid > :last-child {
+  flex-basis: 148px;
+}
+/* Slides open: the row grows from nothing to the height of its content */
+.ic-fold > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.ic-fold > button > svg {
+  flex: none;
+  color: var(--ink-soft);
+  transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ic-fold[data-open="true"] > button > svg {
+  transform: rotate(180deg);
+}
+.ic-fold-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease-out,
+    visibility 0.34s;
+}
+.ic-fold[data-open="true"] > .ic-fold-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+[data-fx="off"] .ic-fold > button > svg,
+[data-fx="off"] .ic-fold-body {
+  transition: none;
+}
+/* The sides leave room for the focus ring, which would be cut off */
+.ic-fold-body > div {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+.ic-fold-panel {
+  padding-block: 0;
+}
+.ic-fold-panel > button {
+  width: 100%;
+  gap: 16px;
+  padding-block: 16px;
+}
 .ic-divided {
   margin-top: 20px;
   padding-top: 20px;
@@ -2926,6 +3013,54 @@ html[data-character] .ic-for-guest {
   border-color: var(--accent);
 }
 
+/* Saved gear sets of the combat calculator */
+.ic-loadouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+.ic-loadout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  text-align: left;
+  cursor: pointer;
+}
+.ic .ic-loadout:hover {
+  border-color: var(--line-strong);
+}
+.ic .ic-loadout[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ic-loadoutform {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ic-loadoutform > :first-child {
+  flex: 0 1 320px;
+}
+/* In line with the field, below its label */
+.ic-loadoutform > :last-child {
+  padding-top: 28px;
+}
+@media (max-width: 620px) {
+  .ic-loadoutform > :first-child {
+    flex-basis: 100%;
+  }
+  .ic-loadoutform > :last-child {
+    padding-top: 0;
+  }
+}
+
 /* List of items that opens under a gear slot */
 .ic-picker {
   position: absolute;
@@ -2976,6 +3111,11 @@ html[data-character] .ic-for-guest {
   font-weight: 640;
 }
 
+@container page (max-width: 1064px) {
+  .ic-split-boosts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @container page (max-width: 1000px) {
   .ic-split {
     grid-template-columns: minmax(0, 1fr);

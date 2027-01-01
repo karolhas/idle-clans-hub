@@ -210,4 +210,10 @@ export interface CalculatorContext {
     setSelectedItem: (itemName: string | null) => void;
     resetCalculator: () => void;
     loadPlayerData: (playerData: Player) => void;
+    /** Name of the loaded player. */
+    username: string | undefined;
+    /** Loadout whose gear fills in the boosts of the current skill. */
+    skillLoadout: string | undefined;
+    /** Without a name the boosts go back to those from the profile. */
+    chooseSkillLoadout: (name: string | undefined) => void;
 }
