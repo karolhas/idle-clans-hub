@@ -70,7 +70,7 @@ const EFFECTS: Record<string, string> = {
   upgrade_principles_of_combat: "Lowest hit is #% of your max hit",
   upgrade_loadouts_combat: "50 combat loadouts",
   theTaskmaster: "Queue of # tasks",
-  questingTactics: "A bonus for quests",
+  questingTactics: "#% chance to double quest progress",
 };
 
 export type PlanStep = "next" | "max";
