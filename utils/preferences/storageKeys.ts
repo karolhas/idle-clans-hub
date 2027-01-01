@@ -5,4 +5,5 @@ export const STORAGE_KEYS = {
   rail: "hub-rail",
   characters: "hub-characters",
   hiddenEvent: "hub-hidden-event",
+  loadouts: "hub-loadouts",
 } as const;

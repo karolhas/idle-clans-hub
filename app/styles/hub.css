@@ -2926,6 +2926,54 @@ html[data-character] .ic-for-guest {
   border-color: var(--accent);
 }
 
+/* Saved gear sets of the combat calculator */
+.ic-loadouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+.ic-loadout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  text-align: left;
+  cursor: pointer;
+}
+.ic .ic-loadout:hover {
+  border-color: var(--line-strong);
+}
+.ic .ic-loadout[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ic-loadoutform {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ic-loadoutform > :first-child {
+  flex: 0 1 320px;
+}
+/* In line with the field, below its label */
+.ic-loadoutform > :last-child {
+  padding-top: 28px;
+}
+@media (max-width: 620px) {
+  .ic-loadoutform > :first-child {
+    flex-basis: 100%;
+  }
+  .ic-loadoutform > :last-child {
+    padding-top: 0;
+  }
+}
+
 /* List of items that opens under a gear slot */
 .ic-picker {
   position: absolute;

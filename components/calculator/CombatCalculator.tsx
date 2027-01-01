@@ -8,6 +8,11 @@ import Pic from "@/components/ui/Pic";
 import Select from "@/components/ui/Select";
 import Toggle from "@/components/ui/Toggle";
 import { useLatestPricesQuery } from "@/hooks/queries/useMarketPricesQuery";
+import {
+  useLoadouts,
+  type EnchantmentSource,
+  type GearSetup,
+} from "@/hooks/useLoadouts";
 import type { ClanData } from "@/types/clan.types";
 import type {
   CombatGoal,
@@ -15,7 +20,6 @@ import type {
   CombatSetup,
   CombatSkill,
   CombatUpgrades,
-  Loadout,
 } from "@/types/combat.types";
 import type { PriceSource } from "@/types/pet.types";
 import type { Player } from "@/types/player.types";
@@ -24,10 +28,8 @@ import {
   ENEMIES,
   getCombatResult,
   getCombatUpgrades,
-  getFullEnchantments,
   getLevelsFromPlayer,
   getGear,
-  getLoadoutFromPlayer,
 } from "@/utils/calculator/combatCalculator";
 import { formatGold, formatNumber } from "@/utils/calculator/format";
 import { createMarketPrice, getGamePrice } from "@/utils/calculator/petCalculator";
@@ -40,6 +42,7 @@ import EnemiesTable, {
   type EnemyRow,
 } from "./EnemiesTable";
 import GearPicker from "./GearPicker";
+import Loadouts, { type LoadoutRow } from "./Loadouts";
 import PriceSelect from "./PriceSelect";
 
 const SKILL_SIZE = 32;
@@ -112,17 +115,6 @@ const POTIONS: { key: keyof CombatPotions; label: string; effect: string }[] = [
   },
 ];
 
-const NO_POTIONS: CombatPotions = {
-  swiftness: false,
-  resurrection: false,
-  purePower: false,
-  greatSight: false,
-  darkMagic: false,
-  ancientKnowledge: false,
-};
-
-type EnchantmentSource = "profile" | "none" | "full";
-
 const GOALS: { value: CombatGoal; label: string }[] = [
   { value: "none", label: "XP and loot" },
   { value: "assignment", label: "Exterminating assignment" },
@@ -131,6 +123,7 @@ const GOALS: { value: CombatGoal; label: string }[] = [
 ];
 
 const ENCHANTMENTS: { value: EnchantmentSource; label: string }[] = [
+  { value: "saved", label: "Saved with the loadout" },
   { value: "profile", label: "From the profile" },
   { value: "none", label: "None" },
   { value: "full", label: "All combat enchantments" },
@@ -175,16 +168,13 @@ interface CombatCalculatorProps {
 }
 
 export default function CombatCalculator({ player, clan }: CombatCalculatorProps) {
-  const [customLoadout, setLoadout] = useState<Loadout>();
+  const loadouts = useLoadouts(player);
+  const { active, current, worn, enchantmentSource } = loadouts;
   // Kept as typed, so that a level can be deleted and written again
   const [customLevels, setCustomLevels] = useState<
     Partial<Record<CombatSkill, string>>
   >({});
   const [customUpgrades, setCustomUpgrades] = useState<Partial<CombatUpgrades>>({});
-  const [potions, setPotions] = useState(NO_POTIONS);
-  const [enchantmentSource, setEnchantmentSource] = useState<EnchantmentSource>(
-    player ? "profile" : "none"
-  );
   const [goal, setGoal] = useState<CombatGoal>("none");
   const [dailyBoost, setDailyBoost] = useState(false);
   const [withBosses, setWithBosses] = useState(false);
@@ -198,14 +188,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     error: pricesError,
   } = useLatestPricesQuery(usesMarket);
 
-  const worn = useMemo(() => getLoadoutFromPlayer(player), [player]);
   const setup: CombatSetup = useMemo(() => {
-    const loadout = customLoadout ?? worn;
-    const enchantments = {
-      profile: player?.enchantmentBoosts ?? {},
-      none: {},
-      full: getFullEnchantments(loadout),
-    }[enchantmentSource];
     const typedLevels = Object.fromEntries(
       Object.entries(customLevels).map(([skill, text]) => [
         skill,
@@ -214,22 +197,17 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     );
     return {
       levels: { ...getLevelsFromPlayer(player), ...typedLevels },
-      loadout,
-      enchantments,
+      ...current,
       upgrades: { ...getCombatUpgrades(player, clan), ...customUpgrades },
-      potions,
       goal,
       dailyBoost,
     };
   }, [
     player,
-    worn,
     clan,
-    customLoadout,
+    current,
     customLevels,
     customUpgrades,
-    potions,
-    enchantmentSource,
     goal,
     dailyBoost,
   ]);
@@ -237,19 +215,24 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
   // The results follow a moment later, so that typing never waits for them
   const calculatedSetup = useDeferredValue(setup);
   const onAssignment = calculatedSetup.goal === "assignment";
-  const rows: EnemyRow[] = useMemo(() => {
-    const getPrice =
-      usesMarket && prices ? createMarketPrice(prices) : getGamePrice;
-    return ENEMIES.filter(
-      (enemy) =>
-        (!onAssignment || enemy.assignable) && (withBosses || !enemy.boss)
-    ).map((enemy) => ({
-      enemy,
-      result: getCombatResult(calculatedSetup, enemy, getPrice),
-      unlocked:
-        calculatedSetup.levels.exterminating >= (enemy.exterminatingLevel ?? 0),
-    }));
-  }, [calculatedSetup, onAssignment, withBosses, usesMarket, prices]);
+  const getPrice = useMemo(
+    () => (usesMarket && prices ? createMarketPrice(prices) : getGamePrice),
+    [usesMarket, prices]
+  );
+  const rows: EnemyRow[] = useMemo(
+    () =>
+      ENEMIES.filter(
+        (enemy) =>
+          (!onAssignment || enemy.assignable) && (withBosses || !enemy.boss)
+      ).map((enemy) => ({
+        enemy,
+        result: getCombatResult(calculatedSetup, enemy, getPrice),
+        unlocked:
+          calculatedSetup.levels.exterminating >=
+          (enemy.exterminatingLevel ?? 0),
+      })),
+    [calculatedSetup, onAssignment, withBosses, getPrice]
+  );
 
   const survivable = rows.filter(
     ({ unlocked, result }) => unlocked && !result.deadly
@@ -263,6 +246,22 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     : undefined;
   const selected =
     rows.find(({ enemy }) => enemy.id === selectedId) ?? bestXp ?? rows[0];
+
+  // The chosen one shows what is on the page, with changes not saved yet
+  const loadoutRows = [
+    { name: undefined, setup: worn },
+    ...loadouts.setups,
+  ].map(({ name, setup: saved }): LoadoutRow => {
+    const isActive = name === active?.name;
+    const gear: GearSetup = isActive ? current : saved;
+    return {
+      name,
+      weaponId: gear.loadout.rightHand,
+      result: isActive
+        ? selected.result
+        : getCombatResult({ ...calculatedSetup, ...gear }, selected.enemy, getPrice),
+    };
+  });
 
   // Kept between renders, because the table skips those where nothing changed
   const tableFooter = useMemo(
@@ -296,16 +295,28 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
           <p className="ic-small ic-muted">Pick a slot to change the item</p>
         }
       >
+        <Loadouts
+          loadouts={loadouts}
+          rows={loadoutRows}
+          enemyName={selected.enemy.name}
+          hasPlayer={Boolean(player)}
+        />
         {!getGear(setup.loadout.rightHand) && (
           <div className="mb-4">
             <Notice>
-              {player
-                ? `${player.username} is not wearing a weapon right now. Pick the one used for fighting.`
-                : "Load a profile above or pick a weapon to start."}
+              {active
+                ? `${active.name} has no weapon. Pick the one used for fighting.`
+                : player
+                  ? `${player.username} is not wearing a weapon right now. Pick the one used for fighting, or a saved loadout.`
+                  : "Load a profile above or pick a weapon to start."}
             </Notice>
           </div>
         )}
-        <GearPicker loadout={setup.loadout} worn={worn} onChange={setLoadout} />
+        <GearPicker
+          loadout={setup.loadout}
+          worn={worn.loadout}
+          onChange={loadouts.changeGear}
+        />
       </Panel>
 
       <Panel title="Levels and boosts">
@@ -343,12 +354,14 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
             id="combatEnchantments"
             label="Jewellery enchantments"
             value={enchantmentSource}
-            onChange={setEnchantmentSource}
-            options={
-              player
-                ? ENCHANTMENTS
-                : ENCHANTMENTS.filter(({ value }) => value !== "profile")
+            onChange={(source) =>
+              loadouts.change({ enchantmentSource: source })
             }
+            options={ENCHANTMENTS.filter(
+              ({ value }) =>
+                (value !== "profile" || player) &&
+                (value !== "saved" || typeof active?.enchantments === "object")
+            )}
           />
           <Field
             id="combatRoyal"
@@ -384,9 +397,11 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
                 key={key}
                 label={`Potion of ${label}`}
                 note={effect}
-                isOn={potions[key]}
+                isOn={current.potions[key]}
                 onChange={(isOn) =>
-                  setPotions((all) => ({ ...all, [key]: isOn }))
+                  loadouts.change({
+                    potions: { ...current.potions, [key]: isOn },
+                  })
                 }
               />
             ))}
@@ -439,12 +454,12 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
       <div className="ic-split">
         <EnemiesTable
           rows={rows}
-          selectedId={selected?.enemy.id}
+          selectedId={selected.enemy.id}
           onSelect={setSelectedId}
           onAssignment={onAssignment}
           footer={tableFooter}
         />
-        {selected && <CombatResults row={selected} />}
+        <CombatResults row={selected} />
       </div>
     </>
   );

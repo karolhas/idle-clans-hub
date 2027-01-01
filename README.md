@@ -40,7 +40,7 @@ Plan your progression effectively.
 - Accurate time estimates based on your current setup.
 - **Pet Calculator**: Plans pet levels and compares pet tasks by XP and gold.
 - **Money Makers**: Ranks skilling tasks by gold per hour at live market prices.
-- **Combat Calculator**: Finds the enemy that gives your gear the most XP or gold per hour.
+- **Combat Calculator**: Finds the enemy that gives your gear the most XP or gold per hour, and compares your saved loadouts.
 
 ![Calculator](public/docs/calculator_page.png)
 
