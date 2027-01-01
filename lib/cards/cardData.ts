@@ -1,6 +1,5 @@
 import {
   fetchClanByName,
-  fetchClanExperience,
   fetchClanLeaderboardProfile,
   fetchLeaderboardProfile,
   fetchPlayerProfile,
@@ -21,13 +20,7 @@ export interface PlayerCardData extends Progress {
 export interface ClanCardData extends Progress {
   clan: ClanData;
   name: string;
-  /** XP that the clan gained in the last 7 days; absent when unknown. */
-  weeklyXp?: number;
-  /** Highest floor of the Arcane Tower. */
-  towerFloor?: number;
 }
-
-const HOURS_IN_WEEK = 24 * 7;
 
 /** The card is worth showing even when only the extra data is missing. */
 const orNull = <T>(request: Promise<T | null>): Promise<T | null> =>
@@ -49,10 +42,7 @@ export async function loadPlayerCard(name: string): Promise<PlayerCardData> {
 export async function loadClanCard(searchedName: string): Promise<ClanCardData> {
   const clan = parseClanSkills(await fetchClanByName(searchedName));
   const name = clan.clanName || clan.guildName || searchedName;
-  const [ranking, experience] = await Promise.all([
-    orNull(fetchClanLeaderboardProfile(name)),
-    orNull(fetchClanExperience(name, HOURS_IN_WEEK)),
-  ]);
+  const ranking = await orNull(fetchClanLeaderboardProfile(name));
   const { clanPvmStats } = parseClanRanking(ranking);
   return {
     clan,
@@ -60,7 +50,5 @@ export async function loadClanCard(searchedName: string): Promise<ClanCardData> 
     skills: getSkillStats(getClanExperiences(clan.skills), ranking),
     bosses: clanPvmStats ? getBossStats(clanPvmStats, ranking) : [],
     rank: ranking?.totalLevelResult?.rank,
-    weeklyXp: experience?.totalExperience,
-    towerFloor: clanPvmStats?.ArcaneTowerHighestFloor,
   };
 }

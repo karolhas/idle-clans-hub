@@ -1,23 +1,14 @@
 import type { ClanCardData, PlayerCardData } from "@/lib/cards/cardData";
-import type { Clan } from "@/types/clan.types";
-import type { Player } from "@/types/player.types";
-import {
-  CLAN_SIZE,
-  getClanHouse,
-  getClanRole,
-  type ClanRole,
-} from "@/utils/clan/clanDetails";
+import { CLAN_SIZE } from "@/utils/clan/clanDetails";
 import { MAX_LEVEL } from "@/utils/common/constants/xpTable";
-import { getItemImage, isEnchanted } from "@/utils/equipmentHelper";
-import { formatNumber, toSentence } from "@/utils/format";
-import { getItem } from "@/utils/gamedata/items";
+import { capitalize, formatNumber } from "@/utils/format";
 import {
   getAchievements,
   getProfileTier,
+  type AchievementKind,
   type Progress,
 } from "@/utils/player/achievements";
 import {
-  getMasteryProgress,
   getTotalLevel,
   getTotalXp,
   MAX_TOTAL_LEVEL,
@@ -31,7 +22,6 @@ import {
 } from "@/utils/player/prestige";
 import {
   formatGameMode,
-  formatProfileDate,
   formatRole,
   formatTitle,
   getClanName,
@@ -57,53 +47,30 @@ export interface CardFact {
 }
 
 export interface CardTile {
+  name: string;
   picture: string;
   value: string;
-  note?: string;
   tier: Tier;
 }
 
-export interface GearTile {
-  /** Absent for an empty slot. */
-  picture?: string;
-  tier: Tier;
-}
-
-/** Everything that a card shows, ready to be drawn. */
+/** What a card shows, ready to be drawn: only the best, to be read at a glance. */
 export interface CardContent {
   name: string;
   tier: Tier;
-  /** One line under the name. */
-  details: string[];
+  /** Said under the name. */
+  detail: string;
   badges: CardBadge[];
   facts: CardFact[];
   skills: CardTile[];
   bosses: CardTile[];
-  gear?: GearTile[];
-  leaders?: { leader?: string; deputies: string[] };
 }
 
-const GEAR_SLOTS = [
-  "rightHand",
-  "leftHand",
-  "ammunition",
-  "head",
-  "body",
-  "legs",
-  "gloves",
-  "boots",
-  "cape",
-  "belt",
-  "amulet",
-  "earrings",
-  "jewellery",
-  "bracelet",
-  "pet",
-];
+/** Skills and bosses on a card, each in one row. */
+export const TILES_IN_ROW = 5;
+const BADGES_SHOWN = 2;
+/** The facts and skills of the card already say the other achievements. */
+const SHOWN_ACHIEVEMENTS: AchievementKind[] = ["mastery", "tower"];
 
-/** Lower places of a boss are left out, so that the good ones stand out. */
-const NOTABLE_RANK = 1000;
-const TOWER_PICTURE = "/gameimages/tower_climber_token.png";
 const DEFAULT_MODE = "default";
 const MODE_PICTURES: Record<string, string> = {
   Ironman: "/gameimages/Ironman.png",
@@ -121,188 +88,146 @@ export const formatShort = (value: number): string =>
         roundingMode: "floor",
       } as Intl.NumberFormatOptions);
 
-const THOUSAND = 1_000;
-const MILLION = 1_000_000;
+const formatRank = (rank?: number) => (rank ? `#${formatNumber(rank)}` : "–");
 
-/** "372M", "44K" or "4,436": whole numbers, as little fits next to a picture. */
-const formatTile = (value: number): string => {
-  if (value >= MILLION) return `${Math.floor(value / MILLION)}M`;
-  if (value >= 10 * THOUSAND) return `${Math.floor(value / THOUSAND)}K`;
-  return formatNumber(value);
-};
+const byPlace = (a: SkillStats, b: SkillStats) =>
+  (a.rank ?? Infinity) - (b.rank ?? Infinity);
 
-const formatRank = (rank?: number) => (rank ? `#${formatNumber(rank)}` : "");
-
-/** Levels say nothing once all of them are 120, so XP and places replace them. */
-const getSkillTiles = (skills: SkillStats[]): CardTile[] => {
+/** Levels say nothing once all of them are 120, so XP replaces them. */
+const getBestSkills = (skills: SkillStats[]): CardTile[] => {
   const isMaxed = skills.every(({ level }) => level >= MAX_LEVEL);
-  return skills.map(({ name, level, xp, rank }) => ({
-    picture: `/skills/${name}.png`,
-    value: isMaxed ? formatTile(xp) : String(level),
-    note: isMaxed ? formatRank(rank) : formatShort(xp),
-    tier: getSkillTier(level, xp),
-  }));
+  return [...skills]
+    .sort((a, b) => b.xp - a.xp || byPlace(a, b))
+    .slice(0, TILES_IN_ROW)
+    .map(({ name, level, xp }) => ({
+      name: capitalize(name),
+      picture: `/skills/${name}.png`,
+      value: isMaxed ? formatShort(xp) : String(level),
+      tier: getSkillTier(level, xp),
+    }));
 };
+
+/** Skills in which the clan is the highest in the rankings. */
+const getBestPlaces = (skills: SkillStats[]): CardTile[] =>
+  [...skills]
+    .sort(byPlace)
+    .slice(0, TILES_IN_ROW)
+    .map(({ name, rank }) => ({
+      name: capitalize(name),
+      picture: `/skills/${name}.png`,
+      value: formatRank(rank),
+      tier: getRankTier(rank ?? Infinity),
+    }));
 
 /** Players get colours for kills, clans for places, as on their profiles. */
-const getBossTiles = (
+const getBestBosses = (
   bosses: Progress["bosses"],
-  towerFloor = 0,
   isClan = false
-): CardTile[] => [
-  ...bosses.map(({ image, kills, rank }) => ({
-    picture: image,
-    value: formatTile(kills),
-    note: rank && rank <= NOTABLE_RANK ? formatRank(rank) : undefined,
-    tier: isClan ? getRankTier(rank ?? Infinity) : getKillTier(kills),
-  })),
-  {
-    picture: TOWER_PICTURE,
-    value: String(towerFloor),
-    note: "floor",
-    tier: towerFloor > 0 ? "cyan" : "none",
-  },
-];
-
-const getTotals = ({ skills, rank }: Progress, rankName: string): CardFact[] => {
-  const totalLevel = getTotalLevel(skills);
-  return [
-    {
-      name: "Total level",
-      value: formatNumber(totalLevel),
-      tier: totalLevel >= MAX_TOTAL_LEVEL ? "orange" : undefined,
-    },
-    {
-      name: rankName,
-      value: formatRank(rank) || "–",
-      tier: rank ? getRankTier(rank) : undefined,
-    },
-    { name: "Total XP", value: formatShort(getTotalXp(skills)) },
-  ];
-};
-
-const getPlayerBadges = (data: PlayerCardData): CardBadge[] => {
-  const { player } = data;
-  const title = player.equippedTitle?.toLowerCase();
-  const titleLabel = formatTitle(player.equippedTitle);
-  const siteRole = getSiteRole(player.username);
-  const mode = formatGameMode(player.gameMode);
-
-  const badges: (CardBadge | false | undefined)[] = [
-    titleLabel !== null &&
-      title !== undefined && {
-        label: titleLabel,
-        tier: TITLE_TIERS[title] ?? "green",
-        picture: TITLE_TIERS[title] && `/titles/${title}.png`,
-      },
-    siteRole && SITE_ROLE_DETAILS[siteRole],
-    ...(player.roles ?? []).map((role) => {
-      const key = role.toLowerCase();
-      return {
-        label: formatRole(role),
-        tier: ROLE_TIERS[key] ?? "green",
-        picture: ROLE_TIERS[key] && `/roles/${key}.png`,
-      } satisfies CardBadge;
-    }),
-    player.gameMode !== DEFAULT_MODE && {
-      label: mode,
-      tier: "white",
-      picture: MODE_PICTURES[mode],
-    },
-    ...getAchievements(data, player).map(({ title: label, tier }) => ({
-      label,
-      tier,
-    })),
-  ];
-  return badges.filter((badge) => Boolean(badge)) as CardBadge[];
-};
-
-const getGear = (equipment: Player["equipment"]): GearTile[] =>
-  GEAR_SLOTS.map((slot) => {
-    const item = getItem(equipment?.[slot]);
-    if (!item) return { tier: "none" };
-    const isGolden = /gold/i.test(item.name);
-    return {
-      picture: getItemImage(item),
-      tier: isGolden ? "gold" : isEnchanted(item) ? "blue" : "white",
-    };
-  });
-
-/** Raids and waves are not kills. */
-const getTotalKills = (bosses: Progress["bosses"]): number =>
+): CardTile[] =>
   bosses
-    .filter(({ unit }) => unit === "kill")
-    .reduce((sum, { kills }) => sum + kills, 0);
+    .filter(({ kills }) => kills > 0)
+    .slice(0, TILES_IN_ROW)
+    .map(({ name, image, kills, rank }) => ({
+      name,
+      picture: image,
+      value: formatShort(kills),
+      tier: isClan ? getRankTier(rank ?? Infinity) : getKillTier(kills),
+    }));
 
-export const getPlayerCard = (data: PlayerCardData): CardContent => {
-  const { player, skills, bosses } = data;
-  const clan = getClanName(player);
-  const since = formatProfileDate(player.creationDate);
+const getTotalLevelFact = (skills: SkillStats[]): CardFact => {
+  const totalLevel = getTotalLevel(skills);
   return {
-    name: player.username,
-    tier: getProfileTier(data),
-    details: [
-      clan ? `Clan ${clan}` : "No clan",
-      since ? `Playing since ${since}` : "",
-      player.taskNameOnLogout
-        ? `Last task: ${toSentence(player.taskNameOnLogout)}`
-        : "",
-    ].filter(Boolean),
-    badges: getPlayerBadges(data),
-    facts: [
-      ...getTotals(data, "Rank"),
-      { name: "Mastery", value: `${getMasteryProgress(skills).toFixed(1)}%` },
-      { name: "Boss kills", value: formatShort(getTotalKills(bosses)) },
-    ],
-    skills: getSkillTiles(skills),
-    bosses: getBossTiles(bosses, player.pvmStats?.ArcaneTowerHighestFloor),
-    gear: getGear(player.equipment),
+    name: "Total level",
+    value: formatNumber(totalLevel),
+    tier: totalLevel >= MAX_TOTAL_LEVEL ? "orange" : undefined,
   };
 };
 
-const getLeaders = (members: Clan[] = []): CardContent["leaders"] => {
-  const getNames = (role: ClanRole) =>
-    members
-      .filter(({ rank }) => getClanRole(rank) === role)
-      .map(({ memberName, memberDisplayName }) => memberDisplayName || memberName);
-  const [leader] = getNames("Leader");
-  return { leader, deputies: getNames("Deputy") };
+const getRankFact = (name: string, rank?: number): CardFact => ({
+  name,
+  value: formatRank(rank),
+  tier: rank ? getRankTier(rank) : undefined,
+});
+
+const getPlayerBadges = (data: PlayerCardData): CardBadge[] => {
+  const { player } = data;
+  const title = formatTitle(player.equippedTitle);
+  const titleKey = player.equippedTitle?.toLowerCase() ?? "";
+  const siteRole = getSiteRole(player.username);
+  const mode = formatGameMode(player.gameMode);
+  const badges: CardBadge[] = [];
+
+  if (title) {
+    badges.push({
+      label: title,
+      tier: TITLE_TIERS[titleKey] ?? "green",
+      picture: TITLE_TIERS[titleKey] && `/titles/${titleKey}.png`,
+    });
+  }
+  if (siteRole) badges.push(SITE_ROLE_DETAILS[siteRole]);
+  if (player.gameMode !== DEFAULT_MODE) {
+    badges.push({ label: mode, tier: "white", picture: MODE_PICTURES[mode] });
+  }
+  for (const role of player.roles ?? []) {
+    const key = role.toLowerCase();
+    badges.push({
+      label: formatRole(role),
+      tier: ROLE_TIERS[key] ?? "green",
+      picture: ROLE_TIERS[key] && `/roles/${key}.png`,
+    });
+  }
+  for (const { kind, title: label, tier } of getAchievements(data, player)) {
+    if (SHOWN_ACHIEVEMENTS.includes(kind)) badges.push({ label, tier });
+  }
+  return badges.slice(0, BADGES_SHOWN);
+};
+
+export const getPlayerCard = (data: PlayerCardData): CardContent => {
+  const { player, skills, bosses, rank } = data;
+  const clan = getClanName(player);
+  return {
+    name: player.username,
+    tier: getProfileTier(data),
+    detail: clan ? `Clan ${clan}` : "No clan",
+    badges: getPlayerBadges(data),
+    facts: [
+      getTotalLevelFact(skills),
+      getRankFact("Rank", rank),
+      { name: "Total XP", value: formatShort(getTotalXp(skills)) },
+    ],
+    skills: getBestSkills(skills),
+    bosses: getBestBosses(bosses),
+  };
+};
+
+const getRecruitingBadge = ({ clan }: ClanCardData): CardBadge[] => {
+  if (!clan.isRecruiting) return [];
+  const minimum = clan.minimumTotalLevelRequired;
+  return [
+    {
+      label: minimum
+        ? `Recruiting from level ${formatNumber(minimum)}`
+        : "Recruiting",
+      tier: "green",
+    },
+  ];
 };
 
 export const getClanCard = (data: ClanCardData): CardContent => {
-  const { clan, name, skills, bosses, weeklyXp } = data;
-  const house = getClanHouse(clan.houseId);
-  const minimum = clan.minimumTotalLevelRequired;
-  const recruiting: CardBadge | undefined = clan.isRecruiting
-    ? {
-        label: minimum
-          ? `Recruiting from level ${formatNumber(minimum)}`
-          : "Recruiting",
-        tier: "green",
-      }
-    : undefined;
+  const { clan, name, skills, bosses, rank } = data;
+  const isRanked = skills.some((skill) => skill.rank);
   return {
     name,
     tier: getProfileTier(data),
-    details: [
-      clan.tag ? `Tag ${clan.tag}` : "",
-      clan.language ?? "",
-      house ? `${house.name}, +${house.boost}% XP` : "",
-    ].filter(Boolean),
-    badges: [
-      ...(recruiting ? [recruiting] : []),
-      ...getAchievements(data).map(({ title: label, tier }) => ({ label, tier })),
-    ],
+    detail: clan.tag ? `Clan tag ${clan.tag}` : "Clan",
+    badges: getRecruitingBadge(data),
     facts: [
       { name: "Members", value: `${clan.memberlist?.length ?? 0}/${CLAN_SIZE}` },
-      ...getTotals(data, "Clan rank"),
-      ...(weeklyXp
-        ? [{ name: "XP in 7 days", value: formatShort(weeklyXp) }]
-        : []),
+      getRankFact("Clan rank", rank),
+      getTotalLevelFact(skills),
     ],
-    skills: getSkillTiles(skills),
-    bosses: bosses.length > 0 ? getBossTiles(bosses, data.towerFloor, true) : [],
-    leaders: getLeaders(clan.memberlist),
+    skills: isRanked ? getBestPlaces(skills) : getBestSkills(skills),
+    bosses: getBestBosses(bosses, true),
   };
 };
 
@@ -311,11 +236,8 @@ export const getPicturePaths = ({
   badges,
   skills,
   bosses,
-  gear = [],
 }: CardContent): string[] => [
   ...new Set(
-    [...badges, ...skills, ...bosses, ...gear].flatMap(({ picture }) =>
-      picture ? [picture] : []
-    )
+    [...badges, ...skills, ...bosses].flatMap(({ picture }) => picture ?? [])
   ),
 ];

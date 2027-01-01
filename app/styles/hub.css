@@ -3251,7 +3251,7 @@ html[data-character] .ic-for-guest {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1200 / 630;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface-sunken);

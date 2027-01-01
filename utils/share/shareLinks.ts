@@ -4,7 +4,7 @@ import { getSearchPath, type SearchTab } from "@/utils/search/searchPath";
 
 /** Size of the picture that chats show under a link. */
 export const CARD_WIDTH = 1200;
-export const CARD_HEIGHT = 900;
+export const CARD_HEIGHT = 630;
 
 /** Picture of a player or a clan in the colours of a theme. */
 export const getCardPath = (

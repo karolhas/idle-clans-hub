@@ -75,7 +75,7 @@ Analyze clan performance.
 - **Logs Viewer**: Searchable history of player and clan activities.
 - **8 Themes**: Pick the colours of your favourite gemstone; seven are dark and one is light. Animated effects can be turned off.
 - **Your Characters**: Save your players in the browser and the home page becomes yours: goals, best gold, XP gained and clan. No account needed.
-- **Share Cards**: A link to a player or a clan pasted on Discord shows a card with levels, ranks, boss kills and gear. The Share button on a profile picks its theme.
+- **Share Cards**: A link to a player or a clan pasted on Discord shows a card with the rank, total level, best skills and top bosses. The Share button on a profile picks its theme.
 - **Game News**: Updates and events from the developers in one place.
 - **Installable App**: Install the Hub from Chrome, Edge or Safari to open it in its own window, and set it to start with your computer.
 - **Direct Integration**: Real-time data fetching from Idle Clans API.

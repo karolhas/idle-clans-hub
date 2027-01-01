@@ -6,12 +6,13 @@ import ShareCard, {
   TEXT_FONT,
   type Pictures,
 } from "@/components/cards/ShareCard";
-import { THEMES, type ThemeId } from "@/utils/preferences/themes";
+import type { ThemeId } from "@/utils/preferences/themes";
 import { getPicturePaths, type CardContent } from "@/utils/share/cardContent";
 import { CARD_HEIGHT, CARD_WIDTH } from "@/utils/share/shareLinks";
 import { getThemeColors } from "./themeColors";
 
 const PUBLIC_DIR = join(process.cwd(), "public");
+const LOGO = "/new_logo.png";
 const FONTS_DIR = join(process.cwd(), "lib/cards/fonts");
 
 const loadFonts = async () => {
@@ -51,13 +52,12 @@ export async function renderCard(
   theme: ThemeId,
   headers: Record<string, string>
 ): Promise<ImageResponse> {
-  const { image } = THEMES.find(({ id }) => id === theme)!;
   fonts ??= loadFonts();
-  const [loadedFonts, colors, pictures, gem] = await Promise.all([
+  const [loadedFonts, colors, pictures, logo] = await Promise.all([
     fonts,
     getThemeColors(theme),
     loadPictures(getPicturePaths(content)),
-    loadPicture(`/gameimages/${image}.png`),
+    loadPicture(LOGO),
   ]);
   return new ImageResponse(
     (
@@ -65,7 +65,7 @@ export async function renderCard(
         content={content}
         colors={colors}
         pictures={pictures}
-        gem={gem}
+        logo={logo}
       />
     ),
     { width: CARD_WIDTH, height: CARD_HEIGHT, fonts: loadedFonts, headers }

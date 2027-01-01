@@ -52,9 +52,6 @@ const getData = (player: Partial<Player>, xp: number): PlayerCardData => {
   };
 };
 
-const findTile = (tiles: { picture: string }[], name: string) =>
-  tiles.find(({ picture }) => picture.includes(name));
-
 describe("links and pictures", () => {
   it("leaves the default theme out of the link", () => {
     expect(getShareUrl("player", "Ann")).toBe(
@@ -100,52 +97,39 @@ describe("theme colours", () => {
 });
 
 describe("card of a player", () => {
-  it("shows levels with XP while there are levels to gain", () => {
+  it("shows levels while there are levels to gain", () => {
     const { skills } = getPlayerCard(getData({}, 33_300_000));
-    expect(findTile(skills, "magic")).toMatchObject({
+    expect(skills[0]).toMatchObject({
+      name: "Magic",
       value: "110",
-      note: "33.3M",
       tier: "purple",
     });
   });
 
-  it("shows XP with places once every skill is at 120", () => {
+  it("shows XP once every skill is at 120", () => {
     const { skills } = getPlayerCard(getData({}, 499_999_999));
-    expect(findTile(skills, "magic")).toMatchObject({
-      value: "499M",
-      note: "#8,815",
-      tier: "orange",
-    });
+    expect(skills[0]).toMatchObject({ value: "499M", tier: "orange" });
   });
 
-  it("shows only the good places of bosses", () => {
-    const { bosses } = getPlayerCard(getData({}, 0));
-    expect(findTile(bosses, "zeus")).toMatchObject({
-      value: "600",
-      note: "#700",
-    });
-    expect(findTile(bosses, "hades")).toMatchObject({ note: undefined });
+  it("has one row of skills and no bosses that were never killed", () => {
+    const { skills, bosses } = getPlayerCard(getData({}, 0));
+    expect(skills).toHaveLength(5);
+    expect(bosses.map(({ value }) => value)).toEqual(["600", "3"]);
   });
 
-  it("lists the title, roles and game mode", () => {
+  it("says who the player is with two badges at most", () => {
     const { badges } = getPlayerCard(
       getData(
         { equippedTitle: "renowned", roles: ["qa"], gameMode: "ironman" },
         0
       )
     );
-    expect(badges.map(({ label }) => label)).toEqual(
-      expect.arrayContaining(["Renowned", "QA", "Ironman"])
-    );
+    expect(badges.map(({ label }) => label)).toEqual(["Renowned", "Ironman"]);
   });
 
-  it("keeps the places of empty gear slots", () => {
-    const card = getPlayerCard(getData({ equipment: { head: 597 } }, 0));
-    expect(card.gear).toHaveLength(15);
-    expect(card.gear?.filter(({ picture }) => picture)).toHaveLength(1);
-    expect(getPicturePaths(card)).toContain(
-      card.gear?.find(({ picture }) => picture)?.picture
-    );
+  it("loads every picture once", () => {
+    const card = getPlayerCard(getData({ equippedTitle: "renowned" }, 0));
+    expect(getPicturePaths(card)).toHaveLength(8);
   });
 
   it("never rounds up", () => {
@@ -160,28 +144,29 @@ describe("card of a clan", () => {
       clanName: "Ateria",
       isRecruiting: true,
       minimumTotalLevelRequired: 1500,
-      memberlist: [
-        { memberName: "Bob", rank: 0 },
-        { memberName: "Old", memberDisplayName: "Ann", rank: 2 },
-        { memberName: "Eve", rank: 1 },
-      ],
+      memberlist: [{ memberName: "Bob", rank: 0 }],
     } as ClanData,
     name: "Ateria",
     skills: getSkillStats(withXp(0), null),
     bosses: [],
   } satisfies ClanCardData;
 
-  it("shows who leads it and whom it takes", () => {
+  it("shows how big it is and whom it takes", () => {
     const card = getClanCard(data);
-    expect(card.leaders).toEqual({ leader: "Ann", deputies: ["Eve"] });
     expect(card.badges[0].label).toBe("Recruiting from level 1,500");
-    expect(card.facts[0]).toMatchObject({ name: "Members", value: "3/20" });
+    expect(card.facts[0]).toMatchObject({ name: "Members", value: "1/20" });
   });
 
-  it("leaves out what the game did not send", () => {
-    const { facts, bosses } = getClanCard(data);
-    expect(bosses).toEqual([]);
-    expect(facts.map(({ name }) => name)).not.toContain("XP in 7 days");
+  it("shows its best places once it is ranked", () => {
+    const skills = data.skills.map((skill) =>
+      skill.name === "mining" ? { ...skill, rank: 12 } : skill
+    );
+    expect(getClanCard({ ...data, skills }).skills[0]).toMatchObject({
+      name: "Mining",
+      value: "#12",
+      tier: "gold",
+    });
+    expect(getClanCard(data).skills[0].value).toBe("1");
   });
 });
 

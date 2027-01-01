@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
         '/cards/**': [
             './app/styles/tokens.css',
             './lib/cards/fonts/*.ttf',
+            './public/new_logo.png',
             './public/{gameimages,pvmstats,roles,skills,titles}/*.png',
         ],
     },
