@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import Panel from "@/components/ui/Panel";
 import Select, { type SelectOption } from "@/components/ui/Select";
@@ -18,6 +19,7 @@ import {
   T3_SCROLLS,
   TOOLS_BY_SKILL,
 } from "@/utils/gamedata/calculator-constants";
+import { loadoutStore } from "@/lib/store/loadouts";
 import { toBoostOptions } from "./boostOptions";
 import { useCalculator } from "./CalculatorContext";
 
@@ -31,6 +33,8 @@ const SCROLL_TIERS: { key: ScrollKey; label: string; tiers: ScrollTier[] }[] = [
   { key: "t2Scrolls", label: "T2 scrolls", tiers: T2_SCROLLS },
   { key: "t3Scrolls", label: "T3 scrolls", tiers: T3_SCROLLS },
 ];
+
+const NO_LOADOUT = "";
 
 const SCROLL_NOTE = `Up to ${MAX_SCROLLS} scrolls together`;
 
@@ -108,7 +112,9 @@ const getToggles = (skill: SkillType): ToggleOption[] => {
 
 /** Tools, scrolls and potions for the chosen skill. */
 export default function SkillBoostsPanel() {
-  const { state, setSkillBoost } = useCalculator();
+  const { state, setSkillBoost, skillLoadout, chooseSkillLoadout } =
+    useCalculator();
+  const { list: loadouts } = loadoutStore.use();
   const { currentSkill } = state;
   const boosts = state.skillBoosts[currentSkill];
   const hasTools = currentSkill !== "enchanting";
@@ -129,6 +135,33 @@ export default function SkillBoostsPanel() {
 
   return (
     <Panel title="Skill boosts">
+      <div className="mb-5">
+        {loadouts.length > 0 ? (
+          <Select
+            id="skillLoadout"
+            label="Gear from a loadout"
+            value={skillLoadout ?? NO_LOADOUT}
+            onChange={(name) => chooseSkillLoadout(name || undefined)}
+            options={[
+              { value: NO_LOADOUT, label: "None" },
+              ...loadouts.map(({ name }) => ({ value: name, label: name })),
+            ]}
+            note="Fills in the tool, outfit, cape, gloves and scrolls. Remembered for this skill."
+          />
+        ) : (
+          <p className="ic-small ic-muted">
+            Save your skilling gear as a loadout in the{" "}
+            <Link
+              href="/calculator/combat"
+              prefetch={false}
+              className="ic-link"
+            >
+              combat calculator
+            </Link>{" "}
+            to fill this in with one choice.
+          </p>
+        )}
+      </div>
       <div className="ic-form">
         {hasTools && (
           <Select

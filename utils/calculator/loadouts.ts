@@ -1,11 +1,13 @@
+import type { SkillType } from "@/types/calculator.types";
 import type {
   CombatPotions,
-  CombatSetup,
   EnchantableSkill,
   GearSlot,
   Loadout,
 } from "@/types/combat.types";
 import { equipmentNames } from "@/utils/equipmentHelper";
+import { getBeltTool } from "@/utils/gamedata/skillingGear";
+import { ALL_SKILLS } from "./playerState";
 
 export const MAX_LOADOUT_NAME = 30;
 
@@ -18,7 +20,8 @@ export const NO_POTIONS: CombatPotions = {
   ancientKnowledge: false,
 };
 
-const ENCHANTABLE_SKILLS: EnchantableSkill[] = [
+const ENCHANTABLE_SKILLS: (EnchantableSkill | SkillType)[] = [
+  ...ALL_SKILLS,
   "attack",
   "strength",
   "defence",
@@ -27,12 +30,14 @@ const ENCHANTABLE_SKILLS: EnchantableSkill[] = [
   "exterminating",
 ];
 
-type Enchantments = CombatSetup["enchantments"];
+type Enchantments = Partial<Record<EnchantableSkill | SkillType, number>>;
 
 /** A named set of gear. Names are unique, without regard to case. */
 export interface SavedLoadout {
   name: string;
   gear: Loadout;
+  /** Tool in the inventory, used thanks to the toolbelt. It gives no combat stats. */
+  tool?: number;
   potions: CombatPotions;
   /** Boosts are copied from the profile, which later shows other jewellery. */
   enchantments: "none" | "full" | Enchantments;
@@ -40,7 +45,7 @@ export interface SavedLoadout {
 
 export interface SavedLoadouts {
   list: SavedLoadout[];
-  /** Name of the loadout last used by each player, by lower case username. */
+  /** Names of the loadouts in use, by getPlayerKey or getSkillKey. */
   active: Record<string, string>;
 }
 
@@ -48,6 +53,10 @@ export const NO_LOADOUTS: SavedLoadouts = { list: [], active: {} };
 
 /** The player key without a loaded profile is an empty text. */
 export const getPlayerKey = (username = "") => username.toLowerCase();
+
+/** Loadout that the player uses for a skill in the XP calculator. */
+export const getSkillKey = (username: string, skill: SkillType) =>
+  `${getPlayerKey(username)}/${skill}`;
 
 const isSameName = (a: string, b: string) =>
   a.toLowerCase() === b.toLowerCase();
@@ -57,18 +66,18 @@ export const findLoadout = (list: SavedLoadout[], name: string | undefined) =>
     ? undefined
     : list.find((loadout) => isSameName(loadout.name, name));
 
-/** Keeps only boosts that count in a fight. */
+/** Keeps the boosts of all skills, so that the XP calculator can use them. */
 export const copyEnchantments = (
   boosts: unknown
 ): SavedLoadout["enchantments"] => {
   const values = (boosts ?? {}) as Record<string, unknown>;
   const used = ENCHANTABLE_SKILLS.flatMap((skill) => {
     const value = values[skill];
-    return typeof value === "number" && Number.isFinite(value) && value > 0
+    return typeof value === "number" && Number.isFinite(value) && value >= 0
       ? [[skill, value] as const]
       : [];
   });
-  return used.length ? Object.fromEntries(used) : "none";
+  return used.some(([, value]) => value > 0) ? Object.fromEntries(used) : "none";
 };
 
 const parseLoadout = (value: unknown): SavedLoadout[] => {
@@ -87,6 +96,7 @@ const parseLoadout = (value: unknown): SavedLoadout[] => {
     {
       name: saved.name,
       gear: Object.fromEntries(gear),
+      ...(getBeltTool(saved.tool) && { tool: saved.tool }),
       potions,
       enchantments:
         saved.enchantments === "full"
@@ -108,15 +118,15 @@ export const parseLoadouts = (saved: string): SavedLoadouts => {
   return { list, active: Object.fromEntries(active) };
 };
 
-/** Without a name the player goes back to the gear from the profile. */
+/** Without a name the key goes back to the gear from the profile. */
 export const activateLoadout = (
   { list, active }: SavedLoadouts,
-  playerKey: string,
+  key: string,
   name: string | undefined
 ): SavedLoadouts => {
   const next = { ...active };
-  if (name === undefined) delete next[playerKey];
-  else next[playerKey] = name;
+  if (name === undefined) delete next[key];
+  else next[key] = name;
   return { list, active: next };
 };
 

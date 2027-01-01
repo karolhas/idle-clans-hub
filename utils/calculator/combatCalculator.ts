@@ -6,17 +6,16 @@ import type {
   EnchantableSkill,
   Enemy,
   EnemyAttack,
-  GearSlot,
   Loadout,
 } from "@/types/combat.types";
 import type { Player } from "@/types/player.types";
 import { getClanUpgrades } from "@/utils/clan/clanUpgrades";
 import { DAILY_BOOST_PERCENT } from "@/utils/calculator/dailyBoost";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
-import combatGearData from "@/utils/gamedata/combat-gear.json";
 import enemiesData from "@/utils/gamedata/enemies.json";
 import { getAllItems, getItem } from "@/utils/gamedata/items";
 import { sumItemStats, type ItemStats } from "@/utils/itemStats";
+import { getGear } from "./combatGear";
 
 // How fights work: https://idleclans.wiki/w/Combat and the game's settings
 const UNARMED_INTERVAL = 3600;
@@ -48,13 +47,10 @@ const ANCIENT_KNOWLEDGE_MULTIPLIER = 1.5;
 
 const CAPE_PERCENT_PER_TIER = 5;
 const EXTERMINATING_CAPE_PERCENT_PER_TIER = 6;
-/** Boost of one enchanted piece of jewellery by scroll tier. */
-const SCROLL_PERCENT = [0, 1.5, 3, 5];
 
 const HOUR_MS = 3_600_000;
 
 export const ENEMIES = enemiesData as unknown as Enemy[];
-export const COMBAT_GEAR = combatGearData as unknown as CombatGear[];
 export const COMBAT_SKILLS: CombatSkill[] = [
   "attack",
   "strength",
@@ -65,28 +61,19 @@ export const COMBAT_SKILLS: CombatSkill[] = [
   "exterminating",
   "agility",
 ];
-const ENCHANTABLE_SKILLS: EnchantableSkill[] = [
-  "attack",
-  "strength",
-  "defence",
-  "archery",
-  "magic",
-  "exterminating",
-];
 
-const gearById = new Map(COMBAT_GEAR.map((gear) => [gear.id, gear]));
 const itemIdsByKey = new Map(getAllItems().map(({ key, id }) => [key, id]));
 const BLOODMOON_HELMET_ID = itemIdsByKey.get("bloodmoon_helmet");
 const PARRYING_DAGGER_ID = itemIdsByKey.get("exterminators_parrying_dagger");
 
-type DamageType = "melee" | "archery" | "magic";
+export type DamageType = "melee" | "archery" | "magic";
 
 const getDamageType = (style: AttackStyle | undefined): DamageType =>
   style === "archery" || style === "magic" ? style : "melee";
 
-/** Undefined for items that do nothing in a fight, such as skilling gear. */
-export const getGear = (id: number | undefined) =>
-  id === undefined ? undefined : gearById.get(id);
+/** Decides which skills the loadout can train. */
+export const getLoadoutType = (loadout: Loadout): DamageType =>
+  getDamageType(getGear(loadout.rightHand)?.style);
 
 const addPercent = (value: number, percent: number) =>
   value + (value * percent) / 100;
@@ -148,19 +135,6 @@ export function getCombatUpgrades(
     bullseye: clanTier("bullseye") > 0,
     royalExtermination: clanTier("royal_extermination"),
   };
-}
-
-const JEWELLERY_SLOTS: GearSlot[] = ["earrings", "amulet", "jewellery", "bracelet"];
-
-/** Boosts of the worn jewellery when every combat scroll was used on it. */
-export function getFullEnchantments(
-  loadout: Loadout
-): CombatSetup["enchantments"] {
-  const percent = JEWELLERY_SLOTS.reduce(
-    (sum, slot) => sum + SCROLL_PERCENT[getGear(loadout[slot])?.scroll ?? 0],
-    0
-  );
-  return Object.fromEntries(ENCHANTABLE_SKILLS.map((skill) => [skill, percent]));
 }
 
 // Boosts
@@ -506,11 +480,8 @@ export interface CombatResult {
   deadly: boolean;
 }
 
-export function getCombatResult(
-  setup: CombatSetup,
-  enemy: Enemy,
-  getPrice: (itemId: number) => number
-): CombatResult {
+/** The player's side of the fight. */
+function getAttack(setup: CombatSetup, enemy: Enemy) {
   const weapon = getGear(setup.loadout.rightHand);
   const player: PlayerStats = {
     weapon,
@@ -538,6 +509,39 @@ export function getCombatResult(
     : Infinity;
   const killsPerHour =
     HOUR_MS / (attacksToKill * attackInterval + getRespawnTime(setup, enemy));
+  return {
+    player,
+    averageMaxHit,
+    highest,
+    minHit,
+    hitChance,
+    attackInterval,
+    canHit,
+    attacksToKill,
+    killsPerHour,
+  };
+}
+
+/** Much faster than the full result, for comparing many loadouts. */
+export const getKillsPerHour = (setup: CombatSetup, enemy: Enemy): number =>
+  getAttack(setup, enemy).killsPerHour;
+
+export function getCombatResult(
+  setup: CombatSetup,
+  enemy: Enemy,
+  getPrice: (itemId: number) => number
+): CombatResult {
+  const {
+    player,
+    averageMaxHit,
+    highest,
+    minHit,
+    hitChance,
+    attackInterval,
+    canHit,
+    attacksToKill,
+    killsPerHour,
+  } = getAttack(setup, enemy);
 
   // XP per damage does not count the damage above the health left
   const damagePerHour = killsPerHour * enemy.health;

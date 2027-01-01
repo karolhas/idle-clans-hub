@@ -44,8 +44,9 @@ describe("saved loadouts", () => {
           {
             name: "Bow",
             gear: { rightHand: BOW, head: "x", pocket: 3 },
+            tool: BOW,
             potions: { swiftness: true, other: true },
-            enchantments: { archery: 10, magic: 0, woodcutting: 5 },
+            enchantments: { archery: 10, magic: 0, woodcutting: 5, luck: 3 },
           },
           { name: "Empty" },
           { gear: {} },
@@ -58,7 +59,7 @@ describe("saved loadouts", () => {
       loadout("Bow", {
         gear: { rightHand: BOW },
         potions: { ...NO_POTIONS, swiftness: true },
-        enchantments: { archery: 10 },
+        enchantments: { archery: 10, magic: 0, woodcutting: 5 },
       }),
       loadout("Empty"),
     ]);
@@ -148,6 +149,52 @@ describe("CombatCalculator with loadouts", () => {
     expect(screen.getByLabelText("Jewellery enchantments")).toHaveValue("saved");
     const { list } = JSON.parse(localStorage.getItem(STORAGE_KEYS.loadouts)!);
     expect(list[0].enchantments).toEqual({ archery: 20 });
+  });
+
+  it("picks the best loadout for each enemy that can train the goal", () => {
+    localStorage.setItem(
+      STORAGE_KEYS.loadouts,
+      JSON.stringify({
+        list: [
+          loadout("Bow", { gear: { rightHand: BOW } }),
+          loadout("Stabbing", { gear: { rightHand: itemId("Otherworldly Longsword") } }),
+          loadout("Slashing", { gear: { rightHand: itemId("Otherworldly Scimitar") } }),
+        ],
+        active: {},
+      })
+    );
+    open();
+    const names = () =>
+      new Set(
+        ["Bow", "Stabbing", "Slashing"].filter((name) =>
+          screen.queryAllByRole("cell", { name }).length
+        )
+      );
+    fireEvent.click(screen.getByLabelText(/Use the best of my loadouts/));
+    expect(names()).toContain("Bow");
+    fireEvent.change(screen.getByLabelText("Skill to train"), {
+      target: { value: "strength" },
+    });
+    expect(names()).not.toContain("Bow");
+    expect(names().size).toBeGreaterThan(0);
+    expect(screen.getByText("Strength level 2")).toBeInTheDocument();
+    expect(screen.getByText("Aggressive style in the game")).toBeInTheDocument();
+
+    // A bow trains Defence only together with Archery
+    fireEvent.change(screen.getByLabelText("Skill to train"), {
+      target: { value: "archery" },
+    });
+    expect(names()).toEqual(new Set(["Bow"]));
+  });
+
+  it("says when the weapon can't train the skill", () => {
+    open();
+    wearBow();
+    fireEvent.change(screen.getByLabelText("Skill to train"), {
+      target: { value: "strength" },
+    });
+    expect(screen.getByText(/can't train Strength/)).toBeInTheDocument();
+    expect(screen.queryByText("What you gain on the way")).toBeNull();
   });
 
   it("saves or undoes changes", () => {

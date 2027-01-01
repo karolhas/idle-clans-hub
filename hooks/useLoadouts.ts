@@ -4,10 +4,8 @@ import { useCallback, useMemo, useState } from "react";
 import { loadoutStore } from "@/lib/store/loadouts";
 import type { CombatPotions, CombatSetup, Loadout } from "@/types/combat.types";
 import type { Player } from "@/types/player.types";
-import {
-  getFullEnchantments,
-  getLoadoutFromPlayer,
-} from "@/utils/calculator/combatCalculator";
+import { getLoadoutFromPlayer } from "@/utils/calculator/combatCalculator";
+import { getFullEnchantments } from "@/utils/calculator/combatGear";
 import {
   activateLoadout,
   copyEnchantments,
@@ -28,8 +26,12 @@ export type GearSetup = Pick<
   "loadout" | "potions" | "enchantments"
 >;
 
+/** A tool was taken out of the inventory. */
+const NO_TOOL = null;
+
 interface Edits {
   gear?: Loadout;
+  tool?: number | typeof NO_TOOL;
   potions?: CombatPotions;
   enchantmentSource?: EnchantmentSource;
 }
@@ -87,11 +89,18 @@ export function useLoadouts(player: Player | undefined) {
     };
   }, [active, worn, edits, enchantmentSource]);
 
+  const tool =
+    edits.tool === undefined ? active?.tool : (edits.tool ?? undefined);
+
   const change = useCallback(
     (changes: Edits) => setEdits((all) => ({ ...all, ...changes })),
     []
   );
   const changeGear = useCallback((gear: Loadout) => change({ gear }), [change]);
+  const changeTool = useCallback(
+    (id: number | undefined) => change({ tool: id ?? NO_TOOL }),
+    [change]
+  );
   const undoChanges = () => setEdits(NO_EDITS);
 
   const choose = (name: string | undefined) => {
@@ -104,6 +113,7 @@ export function useLoadouts(player: Player | undefined) {
     const loadout: SavedLoadout = {
       name,
       gear: current.loadout,
+      ...(tool !== undefined && { tool }),
       potions: current.potions,
       enchantments:
         enchantmentSource === "none" || enchantmentSource === "full"
@@ -156,10 +166,12 @@ export function useLoadouts(player: Player | undefined) {
     active,
     worn,
     current,
+    tool,
     enchantmentSource,
     isChanged: edits !== NO_EDITS,
     change,
     changeGear,
+    changeTool,
     undoChanges,
     choose,
     save,

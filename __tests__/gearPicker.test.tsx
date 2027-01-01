@@ -14,9 +14,25 @@ beforeAll(() => {
   };
 });
 
-function Picker({ worn = {} }: { worn?: Loadout }) {
+function Picker({
+  worn = {},
+  toolbeltTier = 7,
+}: {
+  worn?: Loadout;
+  toolbeltTier?: number;
+}) {
   const [loadout, setLoadout] = useState<Loadout>(worn);
-  return <GearPicker loadout={loadout} worn={worn} onChange={setLoadout} />;
+  const [tool, setTool] = useState<number>();
+  return (
+    <GearPicker
+      loadout={loadout}
+      worn={worn}
+      onChange={setLoadout}
+      tool={tool}
+      onToolChange={setTool}
+      toolbeltTier={toolbeltTier}
+    />
+  );
 }
 
 const slot = (name: string) => screen.getByRole("button", { name });
@@ -28,7 +44,7 @@ describe("GearPicker", () => {
     fireEvent.change(screen.getByRole("combobox"), {
       target: { value: "cita" },
     });
-    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(screen.getAllByRole("option", { name: /Helmet|Hat/ })).toHaveLength(1);
     fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
 
     expect(screen.queryByRole("listbox")).toBeNull();
@@ -78,6 +94,22 @@ describe("GearPicker", () => {
     fireEvent.click(slot("Helmet: Citadel Helmet"));
     fireEvent.click(screen.getByRole("option", { name: hat }));
     expect(slot(`Helmet: ${hat}`)).toBeInTheDocument();
+  });
+
+  it("keeps a second tool in the inventory once the toolbelt allows it", () => {
+    const { unmount } = render(<Picker toolbeltTier={2} />);
+    fireEvent.click(slot("Inventory tool: Empty"));
+    const option = (name: string) => screen.queryByRole("option", { name });
+    expect(option("Godlike Rake")).toBeNull();
+    fireEvent.click(option("Godlike Pickaxe")!);
+    expect(slot("Inventory tool: Godlike Pickaxe")).toBeInTheDocument();
+    expect(slot("Right Hand: Empty")).toBeInTheDocument();
+    unmount();
+
+    render(<Picker toolbeltTier={0} />);
+    expect(
+      slot("Inventory tool: Needs the toolbelt upgrade")
+    ).toBeDisabled();
   });
 
   it("says when nothing matches, and closes on Escape", () => {

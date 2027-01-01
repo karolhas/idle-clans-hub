@@ -22,12 +22,15 @@ export interface LoadoutRow {
   name: string | undefined;
   weaponId: number | undefined;
   result: CombatResult;
+  goalXpPerHour: number;
 }
 
 interface LoadoutsProps {
   loadouts: ReturnType<typeof useLoadouts>;
   rows: LoadoutRow[];
   enemyName: string;
+  /** Such as "Strength XP". */
+  xpLabel: string;
   hasPlayer: boolean;
 }
 
@@ -36,6 +39,7 @@ export default function Loadouts({
   loadouts,
   rows,
   enemyName,
+  xpLabel,
   hasPlayer,
 }: LoadoutsProps) {
   const { list, active, current, isChanged } = loadouts;
@@ -69,11 +73,11 @@ export default function Loadouts({
       {list.length > 0 ? (
         <>
           <p className="ic-small ic-muted">
-            XP and gold per hour against {enemyName}. Choose another enemy in
+            {xpLabel} and gold per hour against {enemyName}. Choose another enemy in
             the table below to compare there.
           </p>
           <ul aria-label="Loadouts" className="ic-loadouts">
-            {rows.map(({ name, weaponId, result }) => {
+            {rows.map(({ name, weaponId, result, goalXpPerHour }) => {
               const weapon = getItem(weaponId);
               const isActive = name === active?.name;
               return (
@@ -94,7 +98,7 @@ export default function Loadouts({
                         {name ?? (hasPlayer ? "Worn now" : "No loadout")}
                       </span>
                       <span className="ic-cap ic-soft block">
-                        {formatNumber(result.xpPerHour)} XP,{" "}
+                        {formatNumber(goalXpPerHour)} XP,{" "}
                         {formatGold(result.goldPerHour)} gold
                       </span>
                       {result.deadly && (

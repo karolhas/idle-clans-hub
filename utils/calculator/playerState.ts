@@ -99,7 +99,7 @@ export function scrollsFromBoost(boost: number): ScrollCounts | null {
     return null;
 }
 
-function buildSkillBoosts(player: Player): Record<SkillType, SkillBoosts> {
+export function buildSkillBoosts(player: Player): Record<SkillType, SkillBoosts> {
     return ALL_SKILLS.reduce((acc, skill) => {
         const level = getLevel(player.skillExperiences?.[skill] || 0);
         const tool =

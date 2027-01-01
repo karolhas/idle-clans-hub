@@ -8,9 +8,11 @@ import type {
   GearSlot,
   Loadout,
 } from "@/types/combat.types";
-import { COMBAT_GEAR } from "@/utils/calculator/combatCalculator";
+import { COMBAT_GEAR } from "@/utils/calculator/combatGear";
+import { capitalize } from "@/utils/format";
 import { equipmentNames } from "@/utils/equipmentHelper";
 import { getItem } from "@/utils/gamedata/items";
+import { BELT_TOOLS, SKILLING_CLOTHES } from "@/utils/gamedata/skillingGear";
 import ItemPicker, { type ItemOption } from "./ItemPicker";
 
 export const STYLE_NAMES: Record<AttackStyle, string> = {
@@ -25,9 +27,16 @@ export const STYLE_NAMES: Record<AttackStyle, string> = {
 
 const getName = (gear: CombatGear) => getItem(gear.id)?.name ?? `Item ${gear.id}`;
 
+const SKILLING_SLOTS = new Set(SKILLING_CLOTHES.map(({ slot }) => slot));
+
 /** Weapons are easier to find by the style an enemy is weak to. */
-const getGroup = ({ slot, style }: CombatGear) =>
-  slot === "rightHand" ? (style ? STYLE_NAMES[style] : "No style") : undefined;
+function getGroup({ id, slot, style }: CombatGear): string | undefined {
+  if (slot === "rightHand") {
+    if (getItem(id)?.category === "tools") return "Tools";
+    return style ? STYLE_NAMES[style] : "No style";
+  }
+  return SKILLING_SLOTS.has(slot) ? "Combat" : undefined;
+}
 
 const OPTIONS_BY_SLOT = new Map<string, ItemOption[]>(
   Object.keys(equipmentNames).map((slot) => [
@@ -38,6 +47,15 @@ const OPTIONS_BY_SLOT = new Map<string, ItemOption[]>(
         name: getName(gear),
         group: getGroup(gear),
       }))
+      .concat(
+        SKILLING_CLOTHES.filter((clothes) => clothes.slot === slot).map(
+          ({ id }) => ({
+            id,
+            name: getItem(id)!.name,
+            group: "Skilling",
+          })
+        )
+      )
       .sort(
         (a, b) =>
           (a.group ?? "").localeCompare(b.group ?? "") ||
@@ -50,9 +68,21 @@ function getOptions(slot: string, wornId: number | undefined): ItemOption[] {
   const options = OPTIONS_BY_SLOT.get(slot) ?? [];
   const item = getItem(wornId);
   if (!item || options.some(({ id }) => id === item.id)) return options;
-  const group = slot === "rightHand" ? "Worn now" : undefined;
+  const group = options[0]?.group ? "Worn now" : undefined;
   return [{ id: item.id, name: item.name, group }, ...options];
 }
+
+/** The inventory is not worn, so this slot is not part of the gear. */
+const TOOL_SLOT = "tool";
+const TOOL_LABEL = "Inventory tool";
+/** The free place next to the ring. */
+const TOOL_SLOT_INDEX = 13;
+
+const getToolOptions = (toolbeltTier: number): ItemOption[] =>
+  BELT_TOOLS.filter((tool) => tool.toolbeltTier <= toolbeltTier)
+    .map(({ id, name, skill }) => ({ id, name, group: capitalize(skill) }))
+    // Tiers go up with the ids
+    .sort((a, b) => a.group.localeCompare(b.group) || a.id - b.id);
 
 const TWO_HANDED = new Set(
   COMBAT_GEAR.filter(({ twoHanded }) => twoHanded).map(({ id }) => id)
@@ -63,9 +93,20 @@ interface GearPickerProps {
   /** What the loaded player wears, which may be skilling items. */
   worn: Loadout;
   onChange: (loadout: Loadout) => void;
+  tool: number | undefined;
+  onToolChange: (id: number | undefined) => void;
+  /** Tier of the toolbelt upgrade; without it tools must be in the hand. */
+  toolbeltTier: number;
 }
 
-function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
+function GearPicker({
+  loadout,
+  worn,
+  onChange,
+  tool,
+  onToolChange,
+  toolbeltTier,
+}: GearPickerProps) {
   const isTwoHanded = TWO_HANDED.has(loadout.rightHand ?? -1);
 
   const [open, setOpen] = useState<{ slot: string; anchor: HTMLElement }>();
@@ -74,21 +115,38 @@ function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
   const close = useCallback(() => setOpen(undefined), []);
 
   const pick = (slot: string, id: number | undefined) => {
+    if (slot === TOOL_SLOT) {
+      onToolChange(id);
+      return;
+    }
     const next: Loadout = { ...loadout, [slot]: id };
     if (TWO_HANDED.has(next.rightHand ?? -1)) next.leftHand = undefined;
     onChange(next);
   };
 
+  const getId = (slot: string) =>
+    slot === TOOL_SLOT ? tool : loadout[slot as GearSlot];
+  const getLabel = (slot: string) =>
+    slot === TOOL_SLOT ? TOOL_LABEL : equipmentNames[slot];
+
   const renderSlot = (slot: string, index: number) => {
-    const item = getItem(loadout[slot as GearSlot]);
+    const isTool = slot === TOOL_SLOT;
+    const label = getLabel(slot);
+    const item = getItem(getId(slot));
     const isOpen = open?.slot === slot;
-    const isLocked = slot === "leftHand" && isTwoHanded;
-    const emptyText = isLocked ? "Two-handed weapon" : "Empty";
+    const isLocked = isTool
+      ? toolbeltTier === 0 && !item
+      : slot === "leftHand" && isTwoHanded;
+    const emptyText = !isLocked
+      ? "Empty"
+      : isTool
+        ? "Needs the toolbelt upgrade"
+        : "Two-handed weapon";
     return (
       <button
         type="button"
-        title={item?.name ?? emptyText}
-        aria-label={`${equipmentNames[slot]}: ${item?.name ?? emptyText}`}
+        title={`${label}: ${item?.name ?? emptyText}`}
+        aria-label={`${label}: ${item?.name ?? emptyText}`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         disabled={isLocked}
@@ -103,7 +161,7 @@ function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
           // The key asks for the picture again when the item changes
           <SlotPicture key={item.id} item={item} index={index} />
         ) : (
-          equipmentNames[slot]
+          label
         )}
       </button>
     );
@@ -113,7 +171,9 @@ function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
     <>
       <div className="ic-equip items-center">
         <ul aria-label="Gear" className="ic-slots">
-          {GEAR_ROWS.flat().map((slot, index) => (
+          {GEAR_ROWS.flat()
+            .map((slot, index) => (index === TOOL_SLOT_INDEX ? TOOL_SLOT : slot))
+            .map((slot, index) => (
             <li key={slot ?? `gap-${index}`} aria-hidden={!slot}>
               {slot && renderSlot(slot, index)}
             </li>
@@ -124,10 +184,14 @@ function GearPicker({ loadout, worn, onChange }: GearPickerProps) {
       {open && (
         <ItemPicker
           key={open.slot}
-          label={equipmentNames[open.slot]}
+          label={getLabel(open.slot)}
           anchor={open.anchor}
-          options={getOptions(open.slot, worn[open.slot as GearSlot])}
-          selectedId={loadout[open.slot as GearSlot]}
+          options={
+            open.slot === TOOL_SLOT
+              ? getToolOptions(toolbeltTier)
+              : getOptions(open.slot, worn[open.slot as GearSlot])
+          }
+          selectedId={getId(open.slot)}
           collapsedGroups={collapsedGroups}
           onToggleGroup={(group) =>
             setCollapsedGroups((all) =>

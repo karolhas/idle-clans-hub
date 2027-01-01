@@ -20,6 +20,7 @@ import type {
   CombatSetup,
   CombatSkill,
   CombatUpgrades,
+  Enemy,
 } from "@/types/combat.types";
 import type { PriceSource } from "@/types/pet.types";
 import type { Player } from "@/types/player.types";
@@ -28,13 +29,26 @@ import {
   ENEMIES,
   getCombatResult,
   getCombatUpgrades,
+  getKillsPerHour,
   getLevelsFromPlayer,
-  getGear,
+  getLoadoutType,
 } from "@/utils/calculator/combatCalculator";
+import { getGear } from "@/utils/calculator/combatGear";
 import { formatGold, formatNumber } from "@/utils/calculator/format";
 import { createMarketPrice, getGamePrice } from "@/utils/calculator/petCalculator";
+import {
+  getFirstTarget,
+  getGoalProgress,
+  getGoalXpPerHour,
+  getSkillXpPerHour,
+  getStartXp,
+  getStyleName,
+  getTrainingShares,
+  type Training,
+} from "@/utils/calculator/training";
 import { MAX_LEVEL } from "@/utils/common/constants/xpTable";
 import { capitalize } from "@/utils/format";
+import { MAX_TOOLBELT_TIER } from "@/utils/gamedata/skillingGear";
 import CombatResults from "./CombatResults";
 import EnemiesTable, {
   COMPARE_ENEMIES,
@@ -44,6 +58,7 @@ import EnemiesTable, {
 import GearPicker from "./GearPicker";
 import Loadouts, { type LoadoutRow } from "./Loadouts";
 import PriceSelect from "./PriceSelect";
+import TrainingGoal from "./TrainingGoal";
 
 const SKILL_SIZE = 32;
 const BEST_SIZE = 56;
@@ -132,6 +147,12 @@ const ENCHANTMENTS: { value: EnchantmentSource; label: string }[] = [
 const clampLevel = (text: string, max = MAX_LEVEL, min = 1) =>
   Math.min(max, Math.max(min, Math.floor(Number(text)) || min));
 
+const pickGear = ({ loadout, potions, enchantments }: GearSetup): GearSetup => ({
+  loadout,
+  potions,
+  enchantments,
+});
+
 interface BestEnemyProps {
   title: string;
   row: EnemyRow | undefined;
@@ -176,6 +197,12 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
   >({});
   const [customUpgrades, setCustomUpgrades] = useState<Partial<CombatUpgrades>>({});
   const [goal, setGoal] = useState<CombatGoal>("none");
+  const [chosenTraining, setTraining] = useState<Training>({
+    skill: "any",
+    mixed: false,
+  });
+  const [chosenTarget, setTarget] = useState<number>();
+  const [usesBestLoadout, setUsesBestLoadout] = useState(false);
   const [dailyBoost, setDailyBoost] = useState(false);
   const [withBosses, setWithBosses] = useState(false);
   const [priceSource, setPriceSource] = useState<PriceSource>("game");
@@ -219,20 +246,73 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     () => (usesMarket && prices ? createMarketPrice(prices) : getGamePrice),
     [usesMarket, prices]
   );
-  const rows: EnemyRow[] = useMemo(
+  // Exterminating gives XP only on assignments
+  const training: Training = useMemo(
     () =>
-      ENEMIES.filter(
+      chosenTraining.skill === "exterminating" && !onAssignment
+        ? { ...chosenTraining, skill: "any" }
+        : chosenTraining,
+    [chosenTraining, onAssignment]
+  );
+
+  const activeName = active?.name;
+  const isBestLoadout = usesBestLoadout && loadouts.list.length > 0;
+  /** Saved loadouts that can train the chosen skill. */
+  const candidates = useMemo(() => {
+    if (!isBestLoadout) return [];
+    return loadouts.setups
+      .map(({ name, setup: gear }) => ({
+        name,
+        setup:
+          name === activeName
+            ? calculatedSetup
+            : { ...calculatedSetup, ...gear },
+      }))
+      .filter(
+        ({ setup: { loadout } }) =>
+          getGear(loadout.rightHand) &&
+          getTrainingShares(getLoadoutType(loadout), training)
+      );
+  }, [isBestLoadout, loadouts.setups, activeName, calculatedSetup, training]);
+
+  const rows: EnemyRow[] = useMemo(() => {
+    // All XP follows from the kills, so the best loadout kills the fastest
+    const getBest = (enemy: Enemy) =>
+      candidates
+        .map((candidate) => ({
+          ...candidate,
+          kills: getKillsPerHour(candidate.setup, enemy),
+        }))
+        .reduce<{ name?: string; setup: CombatSetup; kills: number }>(
+          (best, next) => (next.kills > best.kills ? next : best),
+          { setup: calculatedSetup, kills: -1 }
+        );
+    return ENEMIES.filter(
         (enemy) =>
           (!onAssignment || enemy.assignable) && (withBosses || !enemy.boss)
-      ).map((enemy) => ({
-        enemy,
-        result: getCombatResult(calculatedSetup, enemy, getPrice),
-        unlocked:
-          calculatedSetup.levels.exterminating >=
-          (enemy.exterminatingLevel ?? 0),
-      })),
-    [calculatedSetup, onAssignment, withBosses, getPrice]
-  );
+      ).map((enemy) => {
+        const { name, setup: used } = getBest(enemy);
+        const result = getCombatResult(used, enemy, getPrice);
+        const type = getLoadoutType(used.loadout);
+        return {
+          enemy,
+          result,
+          type,
+          loadoutName: name,
+          goalXpPerHour: getGoalXpPerHour(result, type, training),
+          unlocked:
+            calculatedSetup.levels.exterminating >=
+            (enemy.exterminatingLevel ?? 0),
+        };
+      });
+  }, [
+    candidates,
+    calculatedSetup,
+    training,
+    onAssignment,
+    withBosses,
+    getPrice,
+  ]);
 
   const survivable = rows.filter(
     ({ unlocked, result }) => unlocked && !result.deadly
@@ -253,15 +333,65 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     ...loadouts.setups,
   ].map(({ name, setup: saved }): LoadoutRow => {
     const isActive = name === active?.name;
-    const gear: GearSetup = isActive ? current : saved;
+    const gear: GearSetup = isActive ? calculatedSetup : saved;
+    const result =
+      isActive && !selected.loadoutName
+        ? selected.result
+        : getCombatResult(
+            { ...calculatedSetup, ...pickGear(gear) },
+            selected.enemy,
+            getPrice
+          );
     return {
       name,
       weaponId: gear.loadout.rightHand,
-      result: isActive
-        ? selected.result
-        : getCombatResult({ ...calculatedSetup, ...gear }, selected.enemy, getPrice),
+      result,
+      goalXpPerHour: getGoalXpPerHour(
+        result,
+        getLoadoutType(gear.loadout),
+        training
+      ),
     };
   });
+
+  const { skill } = training;
+  const startXp = (name: CombatSkill) =>
+    getStartXp(
+      player?.skillExperiences?.[name] ?? 0,
+      calculatedSetup.levels[name]
+    );
+  const level = skill === "any" ? undefined : calculatedSetup.levels[skill];
+  const target =
+    skill === "any"
+      ? undefined
+      : chosenTarget && chosenTarget > calculatedSetup.levels[skill]
+        ? chosenTarget
+        : getFirstTarget(startXp(skill));
+  const progress =
+    skill !== "any" && target !== undefined
+      ? getGoalProgress(
+          skill,
+          target,
+          {
+            attack: startXp("attack"),
+            strength: startXp("strength"),
+            defence: startXp("defence"),
+            archery: startXp("archery"),
+            magic: startXp("magic"),
+            health: startXp("health"),
+            exterminating: startXp("exterminating"),
+          },
+          getSkillXpPerHour(selected.result, selected.type, training),
+          selected.result.killsPerHour
+        )
+      : undefined;
+
+  const canTrain = isBestLoadout
+    ? candidates.length > 0
+    : Boolean(
+        getTrainingShares(getLoadoutType(calculatedSetup.loadout), training)
+      );
+  const xpLabel = skill === "any" ? "XP" : `${capitalize(skill)} XP`;
 
   // Kept between renders, because the table skips those where nothing changed
   const tableFooter = useMemo(
@@ -275,8 +405,9 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
           />
         )}
         <p className="ic-small ic-muted">
-          XP goes to the combat skill you train. Health gets another quarter of
-          it. Gold is the value of the loot, without food, ammunition and
+          {skill === "any" &&
+            "XP goes to the combat skill you train. Health gets another quarter of it. "}
+          Gold is the value of the loot, without food, ammunition and
           potions. The best enemies leave out those that can kill you in one
           hit.
           {usesMarket &&
@@ -284,7 +415,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
         </p>
       </>
     ),
-    [onAssignment, withBosses, usesMarket]
+    [onAssignment, withBosses, usesMarket, skill]
   );
 
   return (
@@ -299,6 +430,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
           loadouts={loadouts}
           rows={loadoutRows}
           enemyName={selected.enemy.name}
+          xpLabel={xpLabel}
           hasPlayer={Boolean(player)}
         />
         {!getGear(setup.loadout.rightHand) && (
@@ -316,6 +448,11 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
           loadout={setup.loadout}
           worn={worn.loadout}
           onChange={loadouts.changeGear}
+          tool={loadouts.tool}
+          onToolChange={loadouts.changeTool}
+          toolbeltTier={
+            player ? (player.upgrades?.toolbeltUpgrade ?? 0) : MAX_TOOLBELT_TIER
+          }
         />
       </Panel>
 
@@ -426,16 +563,40 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
         </details>
       </Panel>
 
+      <TrainingGoal
+        training={training}
+        onChange={setTraining}
+        level={level}
+        target={target}
+        onTargetChange={setTarget}
+        onAssignment={onAssignment}
+        styleName={getStyleName(training)}
+        hasLoadouts={loadouts.list.length > 0}
+        usesBestLoadout={usesBestLoadout}
+        onBestLoadoutChange={setUsesBestLoadout}
+        problem={
+          canTrain
+            ? undefined
+            : isBestLoadout
+              ? "None of your loadouts can train this skill in this style."
+              : `This weapon can't train ${capitalize(skill)} in this style. Pick another weapon or loadout${
+                  skill === "defence" ? ", or share the XP" : ""
+                }.`
+        }
+      />
+
       <ul aria-label="Best enemies" className="ic-two-sm empty:hidden">
         <BestEnemy
-          title="Best XP"
-          row={bestXp}
-          value={({ result }) => `${formatNumber(result.xpPerHour)} XP per hour`}
+          title={`Best ${xpLabel}`}
+          row={bestXp?.goalXpPerHour ? bestXp : undefined}
+          value={({ goalXpPerHour }) =>
+            `${formatNumber(goalXpPerHour)} XP per hour`
+          }
           onSelect={setSelectedId}
         />
         <BestEnemy
           title="Best Exterminating XP"
-          row={bestExterminating}
+          row={skill === "exterminating" ? undefined : bestExterminating}
           value={({ result }) =>
             `${formatNumber(result.exterminatingXpPerHour)} XP per hour`
           }
@@ -456,10 +617,19 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
           rows={rows}
           selectedId={selected.enemy.id}
           onSelect={setSelectedId}
-          onAssignment={onAssignment}
+          onAssignment={onAssignment && skill !== "exterminating"}
+          xpLabel={xpLabel}
+          showsLoadouts={candidates.length > 0}
           footer={tableFooter}
         />
-        <CombatResults row={selected} />
+        <CombatResults
+          row={selected}
+          goal={
+            progress && skill !== "any" && target !== undefined
+              ? { skill, target, progress }
+              : undefined
+          }
+        />
       </div>
     </>
   );
