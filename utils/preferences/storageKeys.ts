@@ -7,4 +7,5 @@ export const STORAGE_KEYS = {
   hiddenEvent: "hub-hidden-event",
   loadouts: "hub-loadouts",
   upgradePlans: "hub-upgrade-plans",
+  dropCounts: "hub-drop-counts",
 } as const;

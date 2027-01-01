@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ItemIcon from "@/components/items/ItemIcon";
 import ItemMarket from "@/components/items/ItemMarket";
 import ItemRecipes from "@/components/items/ItemRecipes";
+import ItemSources from "@/components/items/ItemSources";
 import BackLink from "@/components/ui/BackLink";
 import { fetchCachedAveragePrice } from "@/lib/api/itemMarket";
 import { SITE_URL } from "@/lib/site";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item) return {};
 
   const title = `${item.name} Price & Recipes | Idle Clans Hub`;
-  const description = `${item.name} in Idle Clans: live market price, price history, buy and sell offers, how to get it and what it is used for.`;
+  const description = `${item.name} in Idle Clans: live market price, price history, buy and sell offers, where it drops, how to get it and what it is used for.`;
   const url = `${SITE_URL}/items/${slug}`;
   return {
     title,
@@ -82,6 +83,7 @@ export default async function ItemPage({ params }: Props) {
       </header>
 
       <ItemMarket itemId={item.id} name={item.name} />
+      <ItemSources itemId={item.id} name={item.name} />
       <ItemRecipes itemId={item.id} name={item.name} />
     </>
   );

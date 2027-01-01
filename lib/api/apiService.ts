@@ -1,6 +1,7 @@
 import { Player } from '@/types/player.types';
 import { ClanCupStanding, ClanData, ClanExperience, ClanLog, PlayerExperience } from '@/types/clan.types';
 import { LeaderboardData, LeaderboardProfile, GameMode, LeaderboardStat, EntityType, LeaderboardCategory } from '@/types/leaderboard.types';
+import type { RareDrop } from '@/types/player.types';
 import type { GameNews, HolidayEvent } from '@/types/news.types';
 import { API_BASE_URL, LOGS_TIMEOUT } from './config';
 import { getJson, getJsonOrNull } from './http';
@@ -145,6 +146,23 @@ export const fetchClanLogs = async (
         }
     );
     return logs ?? [];
+};
+
+/** Number of milestones that the game keeps for a player. */
+export const MAX_MILESTONES = 50;
+const ITEM_MILESTONE = 2;
+
+/** Rare items a player got lately, newest first; many players have none. */
+export const fetchRareDrops = async (username: string): Promise<RareDrop[]> => {
+    const milestones = await getJson<
+        { type: number; itemId: number; timestamp: number }[] | null
+    >(`${API_BASE_URL}/Milestone/players`, {
+        body: { usernames: [username], count: MAX_MILESTONES },
+        errorMessage: 'Failed to fetch rare drops. Please try again.',
+    });
+    return (milestones ?? [])
+        .filter(({ type }) => type === ITEM_MILESTONE)
+        .map(({ itemId, timestamp }) => ({ itemId, timestamp }));
 };
 
 export const fetchServerInfo = async (): Promise<number> => {
