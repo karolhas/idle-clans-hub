@@ -3276,3 +3276,85 @@ html[data-character] .ic-for-guest {
     padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
   }
 }
+
+/* Upgrade planner */
+.ic-planrow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 150px 336px;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 12px 0;
+}
+.ic-planrow + .ic-planrow {
+  border-top: 1px solid var(--line);
+}
+.ic-plantier .ic-bar {
+  height: 5px;
+  margin-top: 6px;
+}
+.ic-plantier .ic-bar > i {
+  background: var(--t);
+}
+.ic-planbuy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ic-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  text-align: left;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+.ic-price:hover {
+  background: var(--hover);
+}
+.ic-price[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.ic-plangrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+}
+.ic-planitem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.ic-planneeds {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
+.ic-planfoot {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+}
+@media (max-width: 900px) {
+  .ic-planrow {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .ic-plantier,
+  .ic-planbuy {
+    grid-column: 1 / -1;
+  }
+}
+.ic-plangrid-flat {
+  gap: 0 24px;
+}
+.ic-plangrid-flat > .ic-line {
+  border-top: 1px solid var(--line);
+}

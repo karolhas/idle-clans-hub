@@ -27,6 +27,7 @@ import BossMilestones from "./BossMilestones";
 import ClanWeek from "./ClanWeek";
 import GoalPanel from "./GoalPanel";
 import NextRanks from "./NextRanks";
+import NextUpgrades from "./NextUpgrades";
 
 // Brings the data of all items, so it comes after the page
 const BestGold = dynamic(() => import("./BestGold"), {
@@ -75,8 +76,9 @@ export default function PlayerHome({ name }: { name: string | null }) {
         <XpGained player={player} isNarrow />
         <BestGold player={player} />
       </div>
-      <div className="ic-two-sm">
+      <div className="ic-two">
         <NextRanks player={player} skills={progress.skills} rank={progress.rank} />
+        <NextUpgrades player={player} />
         <BossMilestones bosses={progress.bosses} />
         {player.guildName && (
           <ClanWeek
