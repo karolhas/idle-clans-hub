@@ -1,6 +1,6 @@
 "use client";
 
-import Panel from "@/components/ui/Panel";
+import FoldPanel from "@/components/ui/FoldPanel";
 import Select from "@/components/ui/Select";
 import Toggle from "@/components/ui/Toggle";
 import { capitalize } from "@/utils/format";
@@ -144,8 +144,17 @@ export default function GatheringBuffs() {
 
   if (tierUpgrades.length + ownedUpgrades.length === 0) return null;
 
+  const owned = [
+    ...tierUpgrades
+      .filter(({ key }) => gatheringBuffs[key] > 0)
+      .map(({ key, label }) => `${label} T${gatheringBuffs[key]}`),
+    ...ownedUpgrades
+      .filter(({ key }) => upgradeBuffs[key])
+      .map(({ label }) => label),
+  ];
+
   return (
-    <Panel title="Player upgrades">
+    <FoldPanel title="Player upgrades" summary={owned.join(", ") || "None on"}>
       {tierUpgrades.length > 0 && (
         <div className="ic-form mb-4">
           {tierUpgrades.map(({ key, label, page }) => (
@@ -181,6 +190,6 @@ export default function GatheringBuffs() {
           />
         ))}
       </div>
-    </Panel>
+    </FoldPanel>
   );
 }

@@ -37,12 +37,12 @@ const SCROLL_TIERS: { key: ScrollKey; label: string; tiers: ScrollTier[] }[] = [
 
 const NO_LOADOUT = "";
 
-const SCROLL_NOTE = `Up to ${MAX_SCROLLS} scrolls together`;
+const SCROLL_NOTE = `Up to ${MAX_SCROLLS} scrolls together, of any tier`;
 
 type SelectBoost = "skillCape" | "consumable";
 
 const SELECT_BOOSTS: { key: SelectBoost; label: string }[] = [
-  { key: "skillCape", label: "Skill cape" },
+  { key: "skillCape", label: "Cape" },
   { key: "consumable", label: "Consumable" },
 ];
 
@@ -158,8 +158,8 @@ export default function SkillBoostsPanel() {
             ]}
             note={
               <>
-                Fills in the tool, outfit, cape, gloves and scrolls. Remembered
-                for this skill. Change loadouts in {loadoutsLink}.
+                Fills in the gear and scrolls for this skill. Change loadouts in{" "}
+                {loadoutsLink}.
               </>
             }
           />
@@ -180,21 +180,36 @@ export default function SkillBoostsPanel() {
             options={toBoostOptions(TOOLS_BY_SKILL[currentSkill] ?? [])}
           />
         )}
+        {hasTools && (
+          <Select
+            id="gloves"
+            label="Gloves"
+            value={boosts.gloves}
+            onChange={(gloves) => setSkillBoost(currentSkill, "gloves", gloves)}
+            options={getGloveOptions(currentSkill)}
+          />
+        )}
+      </div>
+
+      <div className="ic-form-short mt-4">
         {SCROLL_TIERS.map(({ key, label, tiers }) => (
           <Select
             key={key}
             id={key}
             label={label}
-            note={SCROLL_NOTE}
             value={boosts[key]}
             onChange={(count) => setSkillBoost(currentSkill, key, count)}
             options={getScrollOptions(key, tiers)}
           />
         ))}
+      </div>
+      <p className="ic-small ic-muted mt-1.5">{SCROLL_NOTE}</p>
+
+      <div className="ic-form-short ic-form-mid mt-4">
         {maxOutfitPieces > 0 && (
           <Select
             id="outfitPieces"
-            label="Outfit pieces"
+            label="Outfit"
             value={boosts.outfitPieces}
             onChange={(pieces) =>
               setSkillBoost(currentSkill, "outfitPieces", pieces)
@@ -222,18 +237,9 @@ export default function SkillBoostsPanel() {
             )}
           />
         ))}
-        {hasTools && (
-          <Select
-            id="gloves"
-            label="Gloves"
-            value={boosts.gloves}
-            onChange={(gloves) => setSkillBoost(currentSkill, "gloves", gloves)}
-            options={getGloveOptions(currentSkill)}
-          />
-        )}
       </div>
 
-      <div className="ic-stack ic-divided !gap-3">
+      <div className="ic-form ic-divided !gap-y-3">
         {getToggles(currentSkill).map(({ key, label, note }) => (
           <Toggle
             key={key}

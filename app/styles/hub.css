@@ -2822,6 +2822,66 @@ html[data-character] .ic-for-guest {
   gap: 24px;
   align-items: start;
 }
+/* Wide enough for three short lists in a row; the table keeps its 640px */
+.ic-split-boosts {
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 34cqw, 460px);
+}
+/* Long names may take two lines, so that the numbers stay in view */
+.ic-split-boosts .ic-pick tbody th[scope="row"] {
+  min-width: 130px;
+  white-space: normal;
+}
+.ic-split-boosts .ic-pick tbody th button {
+  text-align: left;
+}
+.ic-form-short {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 12px;
+}
+.ic-form-short .ic-select {
+  padding: 0 24px 0 10px;
+  font-size: 14px;
+  background-position:
+    calc(100% - 15px) 19px,
+    calc(100% - 10px) 19px;
+}
+.ic-form-mid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ic-form-mid > * {
+  flex: 1 1 112px;
+}
+/* "Common (+2%)" is the longest */
+.ic-form-mid > :last-child {
+  flex-basis: 148px;
+}
+.ic-fold {
+  padding-block: 0;
+}
+.ic-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.ic-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.ic-fold > summary > svg {
+  flex: none;
+  color: var(--ink-soft);
+  transition: transform 0.16s ease-out;
+}
+.ic-fold[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.ic-fold-body {
+  padding-bottom: 24px;
+}
 .ic-divided {
   margin-top: 20px;
   padding-top: 20px;
@@ -3024,6 +3084,11 @@ html[data-character] .ic-for-guest {
   font-weight: 640;
 }
 
+@container page (max-width: 1064px) {
+  .ic-split-boosts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @container page (max-width: 1000px) {
   .ic-split {
     grid-template-columns: minmax(0, 1fr);
