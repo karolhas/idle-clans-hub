@@ -6,6 +6,7 @@ import {
   PotionToggles,
 } from "@/components/calculator/LoadoutExtras";
 import Loadouts from "@/components/calculator/Loadouts";
+import Fold from "@/components/ui/Fold";
 import Panel from "@/components/ui/Panel";
 import Select from "@/components/ui/Select";
 import { useLoadouts } from "@/hooks/useLoadouts";
@@ -82,12 +83,14 @@ export default function LoadoutsTab({ player }: { player: Player }) {
         <div className="ic-form ic-divided">
           <EnchantmentSelect loadouts={loadouts} hasPlayer />
         </div>
-        <details className="ic-divided">
-          <summary className="ic-link cursor-pointer">Combat potions</summary>
+        <Fold
+          className="ic-divided"
+          trigger={<span className="ic-link">Combat potions</span>}
+        >
           <div className="ic-form mt-4">
             <PotionToggles loadouts={loadouts} />
           </div>
-        </details>
+        </Fold>
       </Panel>
 
       {list.length > 0 && (

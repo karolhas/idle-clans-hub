@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TbChevronDown } from "react-icons/tb";
+import Fold from "./Fold";
 
 interface FoldPanelProps {
   title: string;
@@ -15,15 +15,16 @@ export default function FoldPanel({
   children,
 }: FoldPanelProps) {
   return (
-    <details className="ic-panel ic-fold">
-      <summary>
+    <Fold
+      className="ic-panel ic-fold-panel"
+      trigger={
         <span className="min-w-0 flex-1">
           <span className="ic-h3 block">{title}</span>
           <span className="ic-small ic-muted block">{summary}</span>
         </span>
-        <TbChevronDown size={20} aria-hidden="true" />
-      </summary>
-      <div className="ic-fold-body">{children}</div>
-    </details>
+      }
+    >
+      <div className="pb-6">{children}</div>
+    </Fold>
   );
 }

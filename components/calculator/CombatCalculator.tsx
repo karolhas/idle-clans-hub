@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import Field from "@/components/ui/Field";
+import Fold from "@/components/ui/Fold";
 import Notice from "@/components/ui/Notice";
 import Panel from "@/components/ui/Panel";
 import Pic from "@/components/ui/Pic";
@@ -485,10 +486,14 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
           />
         </div>
 
-        <details className="ic-divided">
-          <summary className="ic-link cursor-pointer">
-            Potions, upgrades and the daily boost
-          </summary>
+        <Fold
+          className="ic-divided"
+          trigger={
+            <span className="ic-link">
+              Potions, upgrades and the daily boost
+            </span>
+          }
+        >
           <div className="ic-form mt-4">
             <PotionToggles loadouts={loadouts} />
             {UPGRADES.map(({ key, label, effect }) => (
@@ -509,7 +514,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
               onChange={setDailyBoost}
             />
           </div>
-        </details>
+        </Fold>
       </Panel>
 
       <TrainingGoal
