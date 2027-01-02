@@ -1,35 +1,21 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { getDropShape, Spring } from "@/utils/preferences/liquid";
 import { wantsMotion } from "@/utils/preferences/motion";
 
-const OPEN_PAGE = '[aria-current="page"]';
-/** The one behind the open page is on top, and a little slower. */
-const DROPS = [
-  { name: "pointed", pull: 420 },
-  { name: "open", pull: 240 },
-];
+const PULL = 420;
 /** The back of a drop is pulled less than its front, so the drop stretches. */
 const BACK = 0.38;
 
 /** One drop: a front, a back that follows it and a neck between them. */
 class Drop {
-  private readonly head: Spring;
-  private readonly tail: Spring;
+  private readonly head = new Spring(PULL, 1.6 * Math.sqrt(PULL));
+  private readonly tail = new Spring(PULL * BACK, 1.9 * Math.sqrt(PULL * BACK));
   private readonly size = new Spring(320, 30);
   private height = 0;
-  private readonly parts: HTMLElement[];
 
-  constructor(
-    private readonly element: HTMLElement,
-    pull: number
-  ) {
-    this.head = new Spring(pull, 1.6 * Math.sqrt(pull));
-    this.tail = new Spring(pull * BACK, 1.9 * Math.sqrt(pull * BACK));
-    this.parts = Array.from(element.children) as HTMLElement[];
-  }
+  constructor(private readonly element: HTMLElement) {}
 
   /** Flows to the item, or comes up there when it was nowhere. */
   cover(item: HTMLElement) {
@@ -71,106 +57,68 @@ class Drop {
       speed: this.head.speed,
     });
     [head, tail, neck].forEach((transform, index) => {
-      this.parts[index].style.transform = transform;
+      (this.element.children[index] as HTMLElement).style.transform = transform;
     });
   }
 }
 
 /**
- * Liquid behind a column of links. One drop stands behind the open page and
- * pours over to the next one, a smaller one follows the pointer, and the two
- * melt together when they meet. Goes first in the element that holds the links.
+ * Liquid behind a column of links: a drop that comes up under the pointer and
+ * pours over to the next link. Goes first in the element that holds the links.
  */
 export default function Liquid({ items }: { items: string }) {
-  const pathname = usePathname();
-  const layerRef = useRef<HTMLDivElement>(null);
-  const showOpenPage = useRef(() => {});
+  const dropRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const layer = layerRef.current;
-    const column = layer?.parentElement;
-    if (!layer || !column) return;
+    const element = dropRef.current;
+    const column = element?.parentElement;
+    if (!element || !column) return;
 
-    const [pointed, openPage] = DROPS.map(
-      ({ pull }, index) => new Drop(layer.children[index] as HTMLElement, pull)
-    );
+    const drop = new Drop(element);
     let frame = 0;
     let lastTime = 0;
 
     const run = (now: number) => {
-      const seconds = (now - lastTime) / 1000;
+      const isMoving = drop.move((now - lastTime) / 1000);
       lastTime = now;
-      const isMoving = [openPage, pointed]
-        .map((drop) => drop.move(seconds))
-        .includes(true);
       frame = isMoving ? requestAnimationFrame(run) : 0;
     };
     const flow = () => {
       if (!wantsMotion()) {
-        openPage.finish();
-        pointed.finish();
+        drop.finish();
       } else if (!frame) {
         lastTime = performance.now();
         frame = requestAnimationFrame(run);
       }
     };
-    const place = () => {
-      const item = column.querySelector<HTMLElement>(OPEN_PAGE);
-      if (item) openPage.cover(item);
-      else openPage.leave();
-    };
 
-    showOpenPage.current = () => {
-      place();
-      flow();
-    };
     const handleOver = ({ target, pointerType }: PointerEvent) => {
       if (pointerType !== "mouse" || !(target instanceof Element)) return;
       const item = target.closest<HTMLElement>(items);
       if (!item) return;
-      pointed.cover(item);
-      // Over the open page it melts into the drop that is there
-      if (item.matches(OPEN_PAGE)) pointed.leave();
+      drop.cover(item);
       flow();
     };
     const handleLeave = () => {
-      pointed.leave();
+      drop.leave();
       flow();
     };
-    const handleResize = () => {
-      place();
-      openPage.finish();
-      pointed.finish();
-      layer.dataset.ready = "";
-    };
 
-    handleResize();
+    drop.finish();
     column.addEventListener("pointerover", handleOver);
     column.addEventListener("pointerleave", handleLeave);
-    const observer =
-      typeof ResizeObserver === "function"
-        ? new ResizeObserver(handleResize)
-        : undefined;
-    observer?.observe(column);
     return () => {
       cancelAnimationFrame(frame);
-      observer?.disconnect();
       column.removeEventListener("pointerover", handleOver);
       column.removeEventListener("pointerleave", handleLeave);
     };
   }, [items]);
 
-  useEffect(() => showOpenPage.current(), [pathname]);
-
   return (
-    <div ref={layerRef} aria-hidden="true" className="ic-liquid">
-      {DROPS.map(({ name }) => (
-        <div key={name} className={`ic-drop ic-drop-${name}`}>
-          <i />
-          <i />
-          <i />
-        </div>
-      ))}
+    <div ref={dropRef} aria-hidden="true" className="ic-drop">
+      <i />
+      <i />
+      <i />
     </div>
   );
 }

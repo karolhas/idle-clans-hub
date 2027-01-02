@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Art from "@/components/ui/Art";
 import IntentLink from "@/components/ui/IntentLink";
-import Liquid from "@/components/ui/Liquid";
+import Liquid, { LiquidFilter } from "@/components/ui/Liquid";
 import { NAV_GROUPS, type NavPage } from "@/utils/navigation";
 
 const CrystalGround = dynamic(
@@ -22,6 +22,7 @@ export default function QuickLinks() {
       <div aria-hidden="true" className="sc ic-links-picture">
         <CrystalGround />
       </div>
+      <LiquidFilter />
       {GROUPS.map(({ title, pages }) => (
         <section key={title}>
           <h2 className="ic-h3">{title}</h2>

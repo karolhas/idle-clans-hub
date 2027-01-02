@@ -612,9 +612,6 @@
 .ic-links .ic-h3 {
   margin: 0 12px 10px;
 }
-.ic-links .ic-drop {
-  --drop: color-mix(in srgb, var(--accent) 24%, var(--surface));
-}
 .ic-quicklink {
   display: flex;
   align-items: center;

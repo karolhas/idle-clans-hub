@@ -3,9 +3,6 @@ import Liquid from "@/components/ui/Liquid";
 import { effectsStore } from "@/lib/store/preferences";
 import { getDropShape, Spring } from "@/utils/preferences/liquid";
 
-let pathname = "/";
-jest.mock("next/navigation", () => ({ usePathname: () => pathname }));
-
 const FRAME = 1 / 60;
 const ITEM_HEIGHT = 40;
 
@@ -45,76 +42,71 @@ describe("drop", () => {
   });
 });
 
-describe("liquid behind a menu", () => {
-  const PAGES = ["/", "/search", "/news"];
+describe("liquid behind a column of links", () => {
+  const LINKS = ["/search", "/rankings", "/news"];
 
-  const Menu = () => (
-    <nav>
-      <Liquid items="a" />
-      {PAGES.map((href) => (
-        <a
-          key={href}
-          href={href}
-          aria-current={href === pathname ? "page" : undefined}
-        >
-          {href}
-        </a>
-      ))}
-    </nav>
-  );
-  const getTop = (drop: string) =>
-    Number(
-      /translateY\((.+?)px\)/.exec(
-        document.querySelector<HTMLElement>(`.ic-drop-${drop} > i`)!.style
-          .transform
-      )![1]
+  const renderColumn = () =>
+    render(
+      <div>
+        <Liquid items="a" />
+        {LINKS.map((href) => (
+          <a key={href} href={href}>
+            {href}
+          </a>
+        ))}
+      </div>
     );
+  const getFront = () =>
+    document.querySelector<HTMLElement>(".ic-drop > i")!.style.transform;
+  const pointAt = (link: HTMLElement, pointerType = "mouse") => {
+    const event = new MouseEvent("pointerover", { bubbles: true });
+    Object.assign(event, { pointerType });
+    act(() => void link.dispatchEvent(event));
+  };
+  const HIDDEN = "translateY(0.00px) scale(0.0000, 0.0000)";
+  const AT_NEWS = "translateY(80.00px) scale(1.0000, 1.0000)";
 
   beforeEach(() => {
-    pathname = "/";
+    jest.useFakeTimers();
+    act(() => effectsStore.set(true));
     window.matchMedia = jest.fn().mockReturnValue({ matches: false });
     Object.defineProperties(HTMLElement.prototype, {
       offsetHeight: { configurable: true, get: () => ITEM_HEIGHT },
       offsetTop: {
         configurable: true,
         get() {
-          return PAGES.indexOf(this.getAttribute("href")) * ITEM_HEIGHT;
+          return LINKS.indexOf(this.getAttribute("href")) * ITEM_HEIGHT;
         },
       },
     });
   });
 
-  it("stands behind the open page from the start", () => {
-    pathname = "/search";
-    render(<Menu />);
-    expect(getTop("open")).toBe(ITEM_HEIGHT);
-  });
+  afterEach(() => jest.useRealTimers());
 
-  it("jumps to the next page when effects are off", () => {
-    act(() => effectsStore.set(false));
-    const { rerender } = render(<Menu />);
-    pathname = "/news";
-    rerender(<Menu />);
-    expect(getTop("open")).toBe(2 * ITEM_HEIGHT);
-    act(() => effectsStore.set(true));
-  });
+  it("comes up under the pointer and goes away with it", () => {
+    const { container, getByText } = renderColumn();
+    expect(getFront()).toBe(HIDDEN);
 
-  it("flows to the next page over several frames", () => {
-    jest.useFakeTimers();
-    const { rerender } = render(<Menu />);
-    pathname = "/news";
-    rerender(<Menu />);
-    act(() => jest.advanceTimersByTime(100));
-    expect(getTop("open")).toBeGreaterThan(0);
-    expect(getTop("open")).toBeLessThan(2 * ITEM_HEIGHT);
+    pointAt(getByText("/news"));
     act(() => jest.advanceTimersByTime(2000));
-    expect(getTop("open")).toBe(2 * ITEM_HEIGHT);
-    jest.useRealTimers();
+    expect(getFront()).toBe(AT_NEWS);
+
+    fireEvent.pointerLeave(container.firstElementChild!);
+    act(() => jest.advanceTimersByTime(2000));
+    expect(getFront()).toContain("scale(0.0000, 0.0000)");
+  });
+
+  it("is there at once when effects are off", () => {
+    act(() => effectsStore.set(false));
+    const { getByText } = renderColumn();
+    pointAt(getByText("/news"));
+    expect(getFront()).toBe(AT_NEWS);
   });
 
   it("does not follow a finger", () => {
-    const { getByText } = render(<Menu />);
-    fireEvent.pointerOver(getByText("/news"), { pointerType: "touch" });
-    expect(getTop("pointed")).toBe(0);
+    const { getByText } = renderColumn();
+    pointAt(getByText("/news"), "touch");
+    act(() => jest.advanceTimersByTime(2000));
+    expect(getFront()).toBe(HIDDEN);
   });
 });

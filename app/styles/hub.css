@@ -738,15 +738,13 @@
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.14s ease-out;
 }
+/* What is behind the name is in motion.css */
 .ic .ic-navitem:hover {
-  background: var(--hover);
   color: var(--ink);
 }
 .ic .ic-navitem[aria-current="page"] {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  color: var(--ink);
   font-weight: 660;
 }
 [data-rail="true"] .ic-side .ic-navitem {

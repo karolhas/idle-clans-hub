@@ -6,7 +6,6 @@ import {
   TbLayoutSidebarLeftExpand,
 } from "react-icons/tb";
 import InstallApp from "@/components/install/InstallApp";
-import Liquid from "@/components/ui/Liquid";
 import { railStore } from "@/lib/store/preferences";
 import { COFFEE_URL } from "@/lib/site";
 import { HOME, NAV_GROUPS } from "@/utils/navigation";
@@ -20,7 +19,6 @@ export default function Sidebar() {
     <aside className="ic-side">
       <Brand />
       <nav aria-label="Main">
-        <Liquid items={`.${ITEM}`} />
         <NavLink page={HOME} className={ITEM} />
         {NAV_GROUPS.map(({ title, pages }) => (
           <div key={title}>
@@ -37,7 +35,6 @@ export default function Sidebar() {
         ))}
       </nav>
       <div className="ic-sidefoot">
-        <Liquid items={`.${ITEM}`} />
         <InstallApp className={ITEM} />
         <a
           href={COFFEE_URL}

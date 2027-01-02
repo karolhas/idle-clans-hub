@@ -2,7 +2,8 @@
    1. At rest only the picture on the home page and earned effects move.
    2. Everything that can be clicked answers the pointer.
    3. What moves changes only transform or opacity, so the page stays smooth.
-   4. The way it moves is liquid: shapes stretch, melt together and wobble.
+   4. The way it moves is liquid: shapes stretch, melt together and wobble. Only
+      the side menu, which is used all the time, is short and crisp.
    "Animated effects" and the system setting turn all of it off. */
 :root {
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
@@ -137,40 +138,26 @@
   vertical-align: -7px;
 }
 
-/* Liquid behind a column of links, see Liquid.tsx. Its filter melts the drops. */
-.ic-side nav,
-.ic-sidefoot,
-.ic-links-column {
+/* Liquid behind a column of links, see Liquid.tsx. Its filter melts the parts
+   of the drop into one. */
+.ic-links-column,
+.ic-quicklink {
   position: relative;
 }
-.ic-liquid {
+.ic-drop {
   position: absolute;
   inset: 0;
   filter: url("#ic-liquid");
   pointer-events: none;
-}
-/* Over the liquid. Their group stays as it is: Liquid.tsx measures from the column. */
-.ic-navitem,
-.ic-navlabel,
-.ic-quicklink {
-  position: relative;
-}
-.ic-liquid:not([data-ready]) {
-  visibility: hidden;
-}
-.ic-drop {
-  --drop: color-mix(in srgb, var(--accent) 20%, var(--nav));
-  position: absolute;
-  inset: 0;
 }
 .ic-drop > i {
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
-  height: var(--height);
+  height: var(--height, 0);
   border-radius: 18px;
-  background: var(--drop);
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
   clip-path: inset(2px 0);
 }
 /* The neck, narrow in the middle like a drop that is about to part */
@@ -203,26 +190,65 @@
   );
   transform-origin: 50% 0;
 }
-.ic-drop-open {
-  --drop: color-mix(in srgb, var(--accent) 38%, var(--nav));
-}
 .ic-liquid-rim {
   flood-color: color-mix(in srgb, var(--accent) 46%, transparent);
 }
 .ic-liquid-light {
   flood-color: rgba(255, 255, 255, 0.34);
 }
-.ic .ic-side .ic-navitem,
-.ic .ic-side .ic-navitem:hover {
-  background: transparent;
+
+/* Side menu: the open page is cut like a gemstone. Its facets slide in from the
+   left and back again, in place, so nothing ever crosses the other names. */
+.ic-navitem {
+  --cut: 11px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
-/* Until the liquid is there, the open page has a plain mark */
-.ic .ic-liquid:not([data-ready]) ~ [aria-current="page"],
-.ic .ic-liquid:not([data-ready]) ~ * [aria-current="page"] {
-  background: color-mix(in srgb, var(--accent) 38%, var(--nav));
+.ic-navitem::before,
+.ic-navitem::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+  transform: translateX(-101%);
+  transition: transform 0.2s ease-in;
 }
-.ic .ic-side .ic-navitem[aria-current="page"] {
-  color: var(--ink);
+.ic-navitem::before {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+/* Two lit facets at the far end */
+.ic-navitem::after {
+  background:
+    linear-gradient(
+      118deg,
+      transparent 86%,
+      color-mix(in srgb, var(--accent) 34%, transparent) 86.3%
+    ),
+    linear-gradient(
+      68deg,
+      transparent 66%,
+      color-mix(in srgb, var(--accent) 24%, transparent) 66.3%
+    );
+}
+.ic-navitem[aria-current="page"]::before {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.ic-navitem[aria-current="page"]::before,
+.ic-navitem[aria-current="page"]::after {
+  transform: none;
+  transition: transform 0.34s var(--ease);
+}
+.ic-navitem[aria-current="page"]::after {
+  transition-delay: 0.07s;
 }
 
 /* Tabs and rows of buttons: the mark pours over to what was chosen */
@@ -292,7 +318,6 @@
 
 /* Pointing at things. A finger has no hover, so a phone skips this. */
 @media (hover: hover) {
-  .ic-navitem,
   .ic-popitem,
   .ic-tool,
   .ic-itemcard,
@@ -366,11 +391,24 @@
     position: relative;
   }
 
+  /* In the side menu a pale facet slides in */
+  .ic-navitem:hover::before {
+    transform: none;
+    transition: transform 0.28s var(--ease);
+  }
+  .ic-navitem .ic-art,
+  .ic-navitem > svg {
+    transition: transform 0.28s var(--ease);
+  }
+  .ic-navitem:hover .ic-art,
+  .ic-navitem:hover > svg {
+    transform: scale(1.14);
+  }
+
   /* Pictures wobble */
   :is(
       .ic-tool,
       .ic-quicklink,
-      .ic-navitem,
       .ic-popitem,
       .ic-tab,
       .ic-card,
@@ -642,5 +680,11 @@
 [data-fx="off"] .ic img {
   transform: none !important;
   animation: none !important;
+  transition: none !important;
+}
+/* These are moved aside when they are not needed, so only the way there goes */
+[data-fx="off"] .ic-navitem::before,
+[data-fx="off"] .ic-navitem::after,
+[data-fx="off"] .ic-navitem > svg {
   transition: none !important;
 }
