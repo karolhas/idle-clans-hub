@@ -10,6 +10,7 @@ import { getItemImage } from "@/utils/equipmentHelper";
 import { formatNumber } from "@/utils/format";
 import { getItem } from "@/utils/gamedata/items";
 import { getUnderpricedRows } from "@/utils/market";
+import { PICTURES } from "@/utils/pictures";
 import PanelLink from "./PanelLink";
 
 const ROWS = 5;
@@ -30,6 +31,7 @@ export default function BiggestSavings() {
   return (
     <Panel
       title="Biggest savings right now"
+      picture={PICTURES.deals}
       action={<PanelLink href="/market">All deals</PanelLink>}
     >
       {error && <p className="ic-loss">{error.message}</p>}

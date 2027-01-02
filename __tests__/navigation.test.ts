@@ -1,11 +1,15 @@
 import { existsSync, readdirSync } from "fs";
 import { join } from "path";
+import { getGuidePicture, GUIDE_COVERS } from "@/utils/guides/guide-pictures";
+import { guides } from "@/utils/guides/guides-data";
 import { getActivePage, HOME, NAV_GROUPS } from "@/utils/navigation";
+import { EMPTY_PICTURES, PICTURES } from "@/utils/pictures";
 import { getRankingGroups, ticksToDate } from "@/utils/rankings";
 import { getTargetFor, TRUE_MASTER_LEVEL } from "@/utils/calculator/targetLevel";
 import { getXpForLevel } from "@/utils/common/calculations/xpCalculations";
 
 const APP = join(process.cwd(), "app");
+const PUBLIC = join(process.cwd(), "public");
 
 /** Folders in brackets, such as (data), are not part of the address. */
 const hasPage = (path: string) =>
@@ -33,6 +37,26 @@ describe("menu", () => {
     ["/about", undefined],
   ])("marks the page of %s", (pathname, expected) => {
     expect(getActivePage(pathname)).toBe(expected);
+  });
+});
+
+describe("pictures", () => {
+  /** Exact names: on the server, unlike on Windows, Gold.png is not gold.png. */
+  const isMissing = (path: string) => {
+    const [folder, file] = path.slice(1).split("/");
+    return !readdirSync(join(PUBLIC, folder)).includes(file);
+  };
+
+  it("are there for every part of the Hub", () => {
+    const pictures = [PICTURES, EMPTY_PICTURES, GUIDE_COVERS].flatMap((group) =>
+      Object.values<string>(group)
+    );
+    expect(pictures.filter(isMissing)).toEqual([]);
+  });
+
+  it("are there for every guide", () => {
+    const pictures = guides.map(({ slug }) => getGuidePicture(slug));
+    expect(pictures.filter(isMissing)).toEqual([]);
   });
 });
 

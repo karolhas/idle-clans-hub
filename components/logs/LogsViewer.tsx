@@ -142,6 +142,7 @@ export default function LogsViewer() {
             onClear={recentSearches.clear}
           />
           <EmptyState
+            picture="name"
             title={mode === "player" ? "Whose logs?" : "Which clan?"}
           >
             {mode === "player"

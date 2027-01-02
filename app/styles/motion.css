@@ -1,0 +1,694 @@
+/* What makes the Hub feel alive. Three rules keep it calm:
+   1. At rest only the picture on the home page and earned effects move.
+   2. Everything that can be clicked answers the pointer.
+   3. What moves changes only transform or opacity, so the page stays smooth.
+   4. The way it moves is liquid: shapes stretch, melt together and wobble. Only
+      the side menu, which is used all the time, is short and crisp.
+   "Animated effects" and the system setting turn all of it off. */
+:root {
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141 4.4%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017 19.4%,
+    1.067,
+    1.099 24.3%,
+    1.108 26%,
+    1.1,
+    1.078 30.1%,
+    1.049 32.5%,
+    0.994 37.3%,
+    0.981 40.2%,
+    0.984 45.5%,
+    1.006 54.5%,
+    1.001 69.3%,
+    1
+  );
+  /* Soft surfaces: a touch of the theme in the corner and on the edge */
+  --edge: color-mix(in srgb, var(--accent) 13%, var(--line));
+  --panel: linear-gradient(
+    168deg,
+    color-mix(in srgb, var(--accent) 7%, var(--surface)),
+    var(--surface) 52%
+  );
+}
+
+/* Colour of a page or a tool, close to its picture */
+.ic [data-tint="gold"] {
+  --tint: var(--rank-gold);
+}
+.ic [data-tint="orange"] {
+  --tint: var(--tier-orange);
+}
+.ic [data-tint="red"] {
+  --tint: var(--tier-red);
+}
+.ic [data-tint="green"] {
+  --tint: var(--tier-green);
+}
+.ic [data-tint="blue"] {
+  --tint: var(--tier-blue);
+}
+.ic [data-tint="purple"] {
+  --tint: var(--tier-purple);
+}
+.ic [data-tint="pink"] {
+  --tint: var(--tag-pink);
+}
+.ic [data-tint="cyan"] {
+  --tint: var(--tag-cyan);
+}
+
+/* Soft light behind the page and on the frame */
+.ic-main {
+  background:
+    radial-gradient(
+      1100px 520px at 78% -160px,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      820px 620px at -6% 340px,
+      color-mix(in srgb, var(--tag-cyan) 5%, transparent),
+      transparent
+    );
+}
+.ic-side {
+  background:
+    radial-gradient(
+      340px 260px at 20% -60px,
+      color-mix(in srgb, var(--accent) 17%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--accent) 3%, var(--nav)),
+      var(--nav)
+    );
+  border-right-color: var(--edge);
+}
+.ic-top {
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom-color: var(--edge);
+}
+.ic-panel,
+.ic-tile,
+.ic-itemcard,
+.ic-skillpick button {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+.ic-panel {
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--accent) 9%, transparent),
+    0 10px 26px -18px rgba(0, 0, 0, 0.6);
+}
+.ic-hcard,
+.ic-pcard {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--t) 12%, transparent);
+}
+.ic-event {
+  border: 1px solid color-mix(in srgb, var(--event) 34%, transparent);
+  background: linear-gradient(
+    96deg,
+    color-mix(in srgb, var(--event) 15%, var(--event-soft)),
+    var(--event-soft) 46%
+  );
+}
+
+/* A picture that wobbles like jelly. Its card, link or tab is the trigger. */
+.ic-art {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  transition: transform 0.5s var(--spring);
+}
+.ic-art img {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+}
+.ic-h2 > .ic-art {
+  margin-right: 10px;
+  vertical-align: -7px;
+}
+
+/* Liquid behind a column of links, see Liquid.tsx. Its filter melts the parts
+   of the drop into one. */
+.ic-links-column,
+.ic-quicklink {
+  position: relative;
+}
+.ic-drop {
+  position: absolute;
+  inset: 0;
+  filter: url("#ic-liquid");
+  pointer-events: none;
+}
+.ic-drop > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--height, 0);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  clip-path: inset(2px 0);
+}
+/* The neck, narrow in the middle like a drop that is about to part */
+.ic-drop > i:last-child {
+  height: 100px;
+  border-radius: 0;
+  clip-path: polygon(
+    0% 0%,
+    14% 10%,
+    26% 20%,
+    34% 30%,
+    38% 40%,
+    40% 50%,
+    38% 60%,
+    34% 70%,
+    26% 80%,
+    14% 90%,
+    0% 100%,
+    100% 100%,
+    86% 90%,
+    74% 80%,
+    66% 70%,
+    62% 60%,
+    60% 50%,
+    62% 40%,
+    66% 30%,
+    74% 20%,
+    86% 10%,
+    100% 0%
+  );
+  transform-origin: 50% 0;
+}
+.ic-liquid-rim {
+  flood-color: color-mix(in srgb, var(--accent) 46%, transparent);
+}
+.ic-liquid-light {
+  flood-color: rgba(255, 255, 255, 0.34);
+}
+
+/* Side menu: the open page is cut like a gemstone. Its facets slide in from the
+   left and back again, in place, so nothing ever crosses the other names. */
+.ic-navitem {
+  --cut: 11px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.ic-navitem::before,
+.ic-navitem::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+  transform: translateX(-101%);
+  transition: transform 0.2s ease-in;
+}
+.ic-navitem::before {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+/* Two lit facets at the far end */
+.ic-navitem::after {
+  background:
+    linear-gradient(
+      118deg,
+      transparent 86%,
+      color-mix(in srgb, var(--accent) 34%, transparent) 86.3%
+    ),
+    linear-gradient(
+      68deg,
+      transparent 66%,
+      color-mix(in srgb, var(--accent) 24%, transparent) 66.3%
+    );
+}
+.ic-navitem[aria-current="page"]::before {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.ic-navitem[aria-current="page"]::before,
+.ic-navitem[aria-current="page"]::after {
+  transform: none;
+  transition: transform 0.34s var(--ease);
+}
+.ic-navitem[aria-current="page"]::after {
+  transition-delay: 0.07s;
+}
+
+/* Tabs and rows of buttons: the mark pours over to what was chosen */
+.ic-tab,
+.ic-tabbar a,
+.ic-seg > * {
+  position: relative;
+}
+.ic-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ic-mark ~ * {
+  position: relative;
+}
+.ic .ic-tabbar [aria-current="page"],
+.ic .ic-seg [aria-pressed="true"],
+.ic .ic-seg [aria-current="page"] {
+  background: transparent;
+}
+.ic-tabbar .ic-mark,
+.ic-seg .ic-mark {
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 24%, var(--accent-soft)),
+    var(--accent-soft)
+  );
+}
+.ic-tab {
+  border-bottom: 0;
+}
+.ic-tab > .ic-mark {
+  top: auto;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* Picture beside the title of a page */
+.ic-pagepic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 76px;
+  height: 76px;
+  margin-right: -12px;
+  border: 1px solid color-mix(in srgb, var(--tint) 34%, var(--line));
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(in srgb, var(--tint) 26%, transparent),
+      transparent 72%
+    ),
+    var(--surface);
+}
+
+/* Pointing at things. A finger has no hover, so a phone skips this. */
+@media (hover: hover) {
+  .ic-popitem,
+  .ic-tool,
+  .ic-itemcard,
+  .ic-example,
+  .ic-loadout,
+  .ic-pcard,
+  .ic-up,
+  .ic-slot,
+  .ic-skillpick button,
+  .ic-gem,
+  .ic-btn,
+  .ic-iconbtn,
+  .ic-card {
+    transition:
+      transform 0.34s var(--ease),
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out,
+      box-shadow 0.34s var(--ease);
+  }
+  .ic-itemcard:hover,
+  .ic-example:hover,
+  .ic-loadout:hover,
+  .ic-pcard-link:hover,
+  .ic-skillpick button:hover,
+  .ic-card:hover {
+    transform: translateY(-3px);
+  }
+  .ic .ic-itemcard:hover,
+  .ic .ic-example:hover,
+  .ic .ic-loadout:hover,
+  .ic .ic-skillpick button:hover,
+  .ic .ic-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+    box-shadow:
+      0 14px 26px -14px rgba(0, 0, 0, 0.55),
+      0 4px 24px -8px color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  .ic-pcard-link:hover {
+    box-shadow:
+      0 14px 26px -14px rgba(0, 0, 0, 0.55),
+      0 4px 26px -6px color-mix(in srgb, var(--t) 40%, transparent);
+  }
+
+  /* A soft light under the pointer, see PointerLight.tsx */
+  .ic-itemcard::before,
+  .ic-example::before,
+  .ic-pcard-link::before,
+  .ic-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      220px circle at var(--light-x, 50%) var(--light-y, 0%),
+      color-mix(in srgb, var(--tint, var(--t, var(--accent))) 24%, transparent),
+      transparent 72%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+    pointer-events: none;
+  }
+  .ic-itemcard:hover::before,
+  .ic-example:hover::before,
+  .ic-pcard-link:hover::before,
+  .ic-card:hover::before {
+    opacity: 1;
+  }
+  .ic-itemcard,
+  .ic-example,
+  .ic-card {
+    position: relative;
+  }
+
+  /* In the side menu a pale facet slides in */
+  .ic-navitem:hover::before {
+    transform: none;
+    transition: transform 0.28s var(--ease);
+  }
+  .ic-navitem .ic-art,
+  .ic-navitem > svg {
+    transition: transform 0.28s var(--ease);
+  }
+  .ic-navitem:hover .ic-art,
+  .ic-navitem:hover > svg {
+    transform: scale(1.14);
+  }
+
+  /* Pictures wobble */
+  :is(
+      .ic-tool,
+      .ic-quicklink,
+      .ic-popitem,
+      .ic-tab,
+      .ic-card,
+      .ic-brand,
+      .ic-panel-head h2
+    ):is(:hover, :focus-visible)
+    .ic-art {
+    transform: scale(1.1);
+    animation: ic-jelly 0.7s ease-out;
+  }
+  .ic-itemcard:hover img,
+  .ic-slot:hover img,
+  .ic-loadout:hover img,
+  .ic-skillpick button:hover img,
+  .ic-pcard-link:hover .ic-pcard-top > img,
+  .ic-pcard-link:hover .ic-halo > img,
+  .ic-up:hover > img,
+  .ic-table tbody tr:hover .ic-item img,
+  .ic-strip li:hover img {
+    transform: scale(1.14);
+  }
+  .ic-itemcard img,
+  .ic-slot img,
+  .ic-loadout img,
+  .ic-skillpick img,
+  .ic-pcard-top img,
+  .ic-up > img,
+  .ic-table .ic-item img,
+  .ic-strip img,
+  .ic-gem img {
+    transition: transform 0.6s var(--spring);
+  }
+
+  /* Menus and lists */
+  .ic-tool:hover {
+    background: linear-gradient(
+      96deg,
+      color-mix(in srgb, var(--tint, var(--accent)) 14%, transparent),
+      transparent 88%
+    );
+  }
+  .ic-tool > svg:last-child,
+  .ic-btn > svg:last-child {
+    transition: transform 0.3s var(--ease);
+  }
+  .ic-tool:hover > svg:last-child,
+  .ic-btn-quiet:hover > svg:last-child {
+    transform: translateX(4px);
+  }
+  .ic-table tbody tr > * {
+    transition: background-color 0.18s ease-out;
+  }
+
+  /* Buttons */
+  .ic-btn:not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line-strong));
+  }
+  .ic-btn-primary:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px -4px
+      color-mix(in srgb, var(--accent) 58%, transparent);
+  }
+  .ic-iconbtn:hover > svg {
+    transform: scale(1.14);
+  }
+  .ic-iconbtn > svg,
+  .ic-themegem {
+    transition: transform 0.6s var(--spring);
+  }
+  .ic-iconbtn:hover > .ic-themegem {
+    transform: rotate(45deg) scale(1.1);
+  }
+  .ic-gem:hover img {
+    transform: translateY(-3px) rotate(-8deg) scale(1.12);
+  }
+}
+@keyframes ic-jelly {
+  from {
+    transform: none;
+  }
+  24% {
+    transform: scale(1.18, 0.86);
+  }
+  46% {
+    transform: translateY(-2px) scale(0.95, 1.17);
+  }
+  66% {
+    transform: scale(1.15, 1.02);
+  }
+  84% {
+    transform: scale(1.07, 1.13);
+  }
+}
+
+.ic .ic-btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+.ic .ic-btn-primary:not(:disabled) {
+  background: linear-gradient(
+    108deg,
+    var(--accent-hover),
+    var(--accent) 62%
+  );
+}
+.ic-btn-primary:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 60%
+  );
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+.ic-btn-primary:not(:disabled):hover::after {
+  transform: translateX(110%);
+  transition: transform 0.75s var(--ease);
+}
+.ic-btn:active:not(:disabled),
+.ic-itemcard:active,
+.ic-card:active {
+  transform: scale(0.98);
+  transition-duration: 0.08s;
+}
+
+/* Arriving. Cards come one after another, bars fill up, numbers run (CountUp). */
+.ic-arrive > * {
+  animation: ic-rise-in 0.55s var(--ease) backwards;
+}
+.ic-arrive > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.ic-arrive > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.ic-arrive > :nth-child(4) {
+  animation-delay: 0.15s;
+}
+.ic-arrive > :nth-child(5) {
+  animation-delay: 0.2s;
+}
+.ic-arrive > :nth-child(n + 6) {
+  animation-delay: 0.25s;
+}
+.ic-empty > img,
+.ic-lost > img {
+  animation: ic-rise-in 0.55s var(--ease) backwards;
+}
+.ic-bar > i {
+  transform-origin: 0 50%;
+  animation: ic-fill 1s var(--ease) backwards;
+}
+.ic-days i,
+.ic-luckbars i {
+  transform-origin: 50% 100%;
+  animation: ic-grow 0.8s var(--ease) backwards;
+}
+@keyframes ic-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ic-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.ic-bar > i {
+  background-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.16),
+    transparent 40%,
+    rgba(255, 255, 255, 0.2)
+  );
+}
+
+/* Waiting for data: a light runs over the empty shape */
+.ic-skel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+.ic-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--accent) 13%, transparent) 50%,
+    transparent 70%
+  );
+  animation: ic-wait 1.7s ease-in-out infinite;
+}
+@keyframes ic-wait {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Players online: a quiet pulse */
+.ic-online i {
+  position: relative;
+}
+.ic-online i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--gain);
+  animation: ic-pulse 2.8s ease-out infinite;
+}
+@keyframes ic-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* New theme: it spreads from the gemstone that was picked */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@container page (max-width: 620px) {
+  .ic-pagepic {
+    width: 60px;
+    height: 60px;
+  }
+  .ic-pagepic .ic-art {
+    zoom: 0.8;
+  }
+}
+
+[data-theme="platinum"] .ic-panel,
+[data-theme="platinum"] .ic-tile,
+[data-theme="platinum"] .ic-itemcard {
+  box-shadow: 0 8px 22px -18px rgba(16, 31, 28, 0.5);
+}
+
+[data-fx="off"] .ic-art,
+[data-fx="off"] .ic-arrive > *,
+[data-fx="off"] .ic-bar > i,
+[data-fx="off"] .ic-days i,
+[data-fx="off"] .ic-luckbars i,
+[data-fx="off"] .ic-online i::after,
+[data-fx="off"] .ic-itemcard,
+[data-fx="off"] .ic-example,
+[data-fx="off"] .ic-loadout,
+[data-fx="off"] .ic-pcard,
+[data-fx="off"] .ic-skillpick button,
+[data-fx="off"] .ic-card,
+[data-fx="off"] .ic-btn,
+[data-fx="off"] .ic-tool > svg:last-child,
+[data-fx="off"] .ic-btn > svg:last-child,
+[data-fx="off"] .ic-iconbtn > svg,
+[data-fx="off"] .ic-skel::after,
+[data-fx="off"] .ic img {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+/* These are moved aside when they are not needed, so only the way there goes */
+[data-fx="off"] .ic-navitem::before,
+[data-fx="off"] .ic-navitem::after,
+[data-fx="off"] .ic-navitem > svg {
+  transition: none !important;
+}

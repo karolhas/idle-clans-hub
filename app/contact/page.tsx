@@ -14,7 +14,12 @@ export const metadata: Metadata = {
     "Get in touch with the Idle Clans Hub team. Report bugs, suggest features, or ask questions via GitHub, Discord, X, or Reddit.",
 };
 
-const CHANNELS: { title: string; description: string; href: string; icon: IconType }[] =
+const CHANNELS: {
+  title: string;
+  description: string;
+  href: string;
+  icon: IconType;
+}[] =
   [
     {
       title: "GitHub",
@@ -72,8 +77,13 @@ export default function ContactPage() {
       </PageHeader>
 
       <div className="ic-tools">
-        {CHANNELS.map((channel) => (
-          <ToolLink key={channel.title} {...channel} isExternal />
+        {CHANNELS.map(({ icon: Icon, ...channel }) => (
+          <ToolLink
+            key={channel.title}
+            {...channel}
+            picture={<Icon size={ICON_SIZE} />}
+            isExternal
+          />
         ))}
       </div>
 

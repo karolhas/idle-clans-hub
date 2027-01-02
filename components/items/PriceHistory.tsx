@@ -6,6 +6,7 @@ import Segmented from "@/components/ui/Segmented";
 import { useItemPriceHistoryQuery } from "@/hooks/queries/useItemMarketQuery";
 import type { PricePeriod, PricePoint } from "@/types/itemMarket.types";
 import { formatGoldPrice, formatPointTime } from "@/utils/items/priceChart";
+import { PICTURES } from "@/utils/pictures";
 import PriceChart from "./PriceChart";
 
 const PERIODS: { value: PricePeriod; label: string }[] = [
@@ -28,6 +29,7 @@ export default function PriceHistory({
   return (
     <Panel
       title="Price history"
+      picture={PICTURES.gold}
       action={
         <Segmented
           label="Period"

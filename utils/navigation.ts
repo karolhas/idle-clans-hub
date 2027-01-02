@@ -1,26 +1,22 @@
-import type { IconType } from "react-icons";
-import {
-  TbArrowBigUpLines,
-  TbBook2,
-  TbCalculator,
-  TbChartCandle,
-  TbCoins,
-  TbFlame,
-  TbHistory,
-  TbHome,
-  TbNews,
-  TbPaw,
-  TbSearch,
-  TbSwords,
-  TbTags,
-  TbTrophy,
-} from "react-icons/tb";
+import { PICTURES } from "./pictures";
+
+/** Light of a page in lists, close to the colour of its picture. */
+export type Tint =
+  | "gold"
+  | "orange"
+  | "red"
+  | "green"
+  | "blue"
+  | "purple"
+  | "pink"
+  | "cyan";
 
 export interface NavPage {
   title: string;
   description: string;
   href: string;
-  icon: IconType;
+  picture: string;
+  tint: Tint;
 }
 
 export interface NavGroup {
@@ -32,7 +28,8 @@ export const HOME: NavPage = {
   title: "Home",
   description: "Your character at a glance",
   href: "/",
-  icon: TbHome,
+  picture: PICTURES.home,
+  tint: "red",
 };
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -43,19 +40,22 @@ export const NAV_GROUPS: NavGroup[] = [
         title: "Search",
         description: "Any player or clan by name",
         href: "/search",
-        icon: TbSearch,
+        picture: PICTURES.search,
+        tint: "gold",
       },
       {
         title: "Rankings",
         description: "The top of every skill, boss and clan",
         href: "/rankings",
-        icon: TbTrophy,
+        picture: PICTURES.rankings,
+        tint: "orange",
       },
       {
         title: "Activity logs",
         description: "Who joined, left and donated in a clan",
         href: "/logs",
-        icon: TbHistory,
+        picture: PICTURES.logs,
+        tint: "red",
       },
     ],
   },
@@ -66,31 +66,36 @@ export const NAV_GROUPS: NavGroup[] = [
         title: "Skills and XP",
         description: "Time and items to reach a level",
         href: "/calculator",
-        icon: TbCalculator,
+        picture: PICTURES.skills,
+        tint: "green",
       },
       {
         title: "Combat",
         description: "Kills and XP per hour for your gear",
         href: "/calculator/combat",
-        icon: TbSwords,
+        picture: PICTURES.combat,
+        tint: "red",
       },
       {
         title: "Money makers",
         description: "Tasks ranked by gold per hour",
         href: "/calculator/money-makers",
-        icon: TbCoins,
+        picture: PICTURES.gold,
+        tint: "gold",
       },
       {
         title: "Upgrades",
         description: "What is left to buy and what it costs",
         href: "/calculator/upgrades",
-        icon: TbArrowBigUpLines,
+        picture: PICTURES.upgrades,
+        tint: "blue",
       },
       {
         title: "Pets",
         description: "Pet levels, and pet tasks by XP and gold",
         href: "/calculator/pets",
-        icon: TbPaw,
+        picture: PICTURES.pets,
+        tint: "purple",
       },
     ],
   },
@@ -101,19 +106,22 @@ export const NAV_GROUPS: NavGroup[] = [
         title: "Deals",
         description: "Items listed below their daily average",
         href: "/market",
-        icon: TbTags,
+        picture: PICTURES.deals,
+        tint: "pink",
       },
       {
         title: "Item prices",
         description: "Price and recipe of every item",
         href: "/items",
-        icon: TbChartCandle,
+        picture: PICTURES.items,
+        tint: "gold",
       },
       {
         title: "Ritual power",
         description: "The cheapest items to sacrifice",
         href: "/market/ritual",
-        icon: TbFlame,
+        picture: PICTURES.ritual,
+        tint: "cyan",
       },
     ],
   },
@@ -124,13 +132,15 @@ export const NAV_GROUPS: NavGroup[] = [
         title: "Guides",
         description: "From the first hour to raids",
         href: "/guides",
-        icon: TbBook2,
+        picture: PICTURES.guides,
+        tint: "purple",
       },
       {
         title: "Game news",
         description: "Updates and events from the developers",
         href: "/news",
-        icon: TbNews,
+        picture: PICTURES.news,
+        tint: "blue",
       },
     ],
   },
@@ -158,3 +168,6 @@ export const getActivePage = (pathname: string): string | undefined => {
     )
     .sort((a, b) => b.length - a.length)[0];
 };
+
+export const getPage = (href: string | undefined): NavPage | undefined =>
+  ALL_PAGES.find((page) => page.href === href);

@@ -22,7 +22,7 @@ export default function CalculationResults() {
 
   if (!result) {
     return (
-      <EmptyState title="Pick a task from the table.">
+      <EmptyState picture="choice" title="Pick a task from the table.">
         The time, loot and materials it takes to reach your goal will show here.
       </EmptyState>
     );

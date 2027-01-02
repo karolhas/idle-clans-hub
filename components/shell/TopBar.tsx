@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { TbSearch } from "react-icons/tb";
+import CountUp from "@/components/ui/CountUp";
 import { useServerInfoQuery } from "@/hooks/queries/useServerInfoQuery";
 import Brand from "./Brand";
 import CharacterMenu from "./CharacterMenu";
@@ -55,7 +56,7 @@ export default function TopBar() {
       <p className="ic-online" title="Players online in the game">
         <i />
         <span>
-          <b>{onlinePlayers?.toLocaleString("en-US") ?? "…"}</b>
+          <b>{onlinePlayers ? <CountUp value={onlinePlayers} /> : "…"}</b>
           <span> online</span>
         </span>
       </p>

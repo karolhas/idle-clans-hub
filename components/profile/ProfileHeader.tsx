@@ -1,20 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import {
-  TbCalendar,
-  TbChartBar,
-  TbClock,
-  TbDeviceGamepad2,
-  TbHourglass,
-  TbShield,
-  TbSparkles,
-} from "react-icons/tb";
 import { Sparks } from "@/components/ui/Effects";
 import Fact from "@/components/ui/Fact";
 import { useClanQuery } from "@/hooks/queries/useClanQuery";
 import { CLAN_SIZE } from "@/utils/clan/clanDetails";
 import { formatNumber, toSentence } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import {
   getAchievements,
   getProfileTier,
@@ -41,6 +33,15 @@ import Mastery from "./Mastery";
 import ProfileRing from "./ProfileRing";
 import ShareButton from "./ShareButton";
 import TaskPicture from "./TaskPicture";
+
+const MODE_PICTURES: Record<string, string> = {
+  ironman: "/gameimages/Ironman.png",
+  group_ironman: "/gameimages/GroupIronman.png",
+  groupironman: "/gameimages/GroupIronman.png",
+};
+
+const getModePicture = (mode: string) =>
+  MODE_PICTURES[mode] ?? "/gameimages/prestige.png";
 
 export default function ProfileHeader(progress: PlayerProgress) {
   const { player, skills, rank } = progress;
@@ -72,18 +73,18 @@ export default function ProfileHeader(progress: PlayerProgress) {
       </div>
 
       <dl className="ic-factgrid">
-        <Fact icon={<TbDeviceGamepad2 size={21} />} name="Game mode">
+        <Fact icon={getModePicture(player.gameMode)} name="Game mode">
           {formatGameMode(player.gameMode)}
         </Fact>
         <Fact
-          icon={<TbChartBar size={21} />}
+          icon="/skills/combat.png"
           name="Total level"
           note={`of ${formatNumber(MAX_TOTAL_LEVEL)}`}
         >
           {formatNumber(getTotalLevel(skills))}
         </Fact>
         <Fact
-          icon={<TbSparkles size={21} />}
+          icon={PICTURES.skills}
           name="Total XP"
           note={rank ? `#${formatNumber(rank)} in the game` : undefined}
         >
@@ -109,7 +110,7 @@ function LastSeen({ player }: PlayerProgress) {
   const isPlaying = isOnline(player);
   return (
     <Fact
-      icon={<TbClock size={21} />}
+      icon={isPlaying ? PICTURES.online : PICTURES.away}
       name="Last seen"
       note={
         isPlaying && player.activeServerId
@@ -125,7 +126,7 @@ function LastSeen({ player }: PlayerProgress) {
 
 function ClanFacts({ player }: PlayerProgress) {
   const { data: clan } = useClanQuery(player.guildName ?? undefined);
-  const icon = <TbShield size={21} />;
+  const icon = PICTURES.clan;
 
   if (!player.guildName) {
     return (
@@ -155,7 +156,7 @@ function ClanFacts({ player }: PlayerProgress) {
         </Link>
       </Fact>
       {joinDate && (
-        <Fact icon={<TbCalendar size={21} />} name="Joined the clan">
+        <Fact icon={PICTURES.calendar} name="Joined the clan">
           {joinDate}
         </Fact>
       )}
@@ -169,7 +170,7 @@ function PlayingSince({ player }: PlayerProgress) {
   if (!creationDate && previousNames.length === 0) return null;
   return (
     <Fact
-      icon={<TbHourglass size={21} />}
+      icon={PICTURES.since}
       name="Playing since"
       note={
         previousNames.length > 0

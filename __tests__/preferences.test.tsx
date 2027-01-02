@@ -118,7 +118,12 @@ describe("page transition", () => {
   });
 
   const visit = (paths: string[]) => {
-    const page = () => <PageTransition>{pathname}</PageTransition>;
+    const page = () => (
+      <PageTransition>
+        <h1>{pathname}</h1>
+        <p>Words</p>
+      </PageTransition>
+    );
     const { rerender } = render(page());
     paths.forEach((path) => {
       pathname = path;
@@ -130,7 +135,15 @@ describe("page transition", () => {
     visit([]);
     expect(animate).not.toHaveBeenCalled();
     visit(["/rankings", "/rankings", "/news"]);
-    expect(animate).toHaveBeenCalledTimes(2);
+    const parts = 2;
+    expect(animate).toHaveBeenCalledTimes(2 * parts);
+  });
+
+  it("brings in the parts of a page one after another", () => {
+    visit(["/rankings"]);
+    const [title, words] = animate.mock.calls.map(([, { delay }]) => delay);
+    expect(title).toBe(0);
+    expect(words).toBeGreaterThan(title);
   });
 
   it("stays still when effects are off", () => {

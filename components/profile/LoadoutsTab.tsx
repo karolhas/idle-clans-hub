@@ -21,6 +21,7 @@ import {
 } from "@/utils/calculator/loadouts";
 import { ALL_SKILLS } from "@/utils/calculator/playerState";
 import { capitalize } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 
 const NO_LOADOUT = "";
 
@@ -62,6 +63,7 @@ export default function LoadoutsTab({ player }: { player: Player }) {
     <>
       <Panel
         title="Loadouts"
+        picture={PICTURES.loadouts}
         action={
           <p className="ic-small ic-muted">Pick a slot to change the item</p>
         }

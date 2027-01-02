@@ -17,6 +17,7 @@ import {
 import { getItemImage } from "@/utils/equipmentHelper";
 import { capitalize, formatNumber } from "@/utils/format";
 import { getItem } from "@/utils/gamedata/items";
+import { PICTURES } from "@/utils/pictures";
 import { toLeaderboardMode } from "@/utils/player/leaderboardMode";
 import PanelLink from "./PanelLink";
 
@@ -47,6 +48,7 @@ export default function BestGold({ player }: { player?: Player }) {
   return (
     <Panel
       title="Best gold right now"
+      picture={PICTURES.gold}
       action={
         <PanelLink href="/calculator/money-makers">All money makers</PanelLink>
       }

@@ -50,7 +50,7 @@ function CalculatorContent({ playerData }: CalculatorProps) {
       />
 
       {!isOpen && (
-        <EmptyState title="Pick a skill.">
+        <EmptyState picture="choice" title="Pick a skill.">
           You will see what each task gives, and how long the next level takes.
         </EmptyState>
       )}

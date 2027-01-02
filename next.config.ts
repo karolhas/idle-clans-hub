@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
         return [
             {
                 // By default browsers ask about every icon again on each visit
-                source: '/:dir(gameimages|pvmstats|roles|skills|titles|upgrades)/:file*',
+                source: '/:dir(art|gameimages|pvmstats|roles|skills|titles|upgrades)/:file*',
                 headers: [{ key: 'Cache-Control', value: ICON_CACHE }],
             },
         ];

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { APP_ID } from "@/lib/site";
 import Footer from "./Footer";
 import PageTransition from "./PageTransition";
+import PointerLight from "./PointerLight";
 import Sidebar from "./Sidebar";
 import TabBar from "./TabBar";
 import TopBar from "./TopBar";
@@ -20,6 +21,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <Footer />
       </div>
       <TabBar />
+      <PointerLight />
     </div>
   );
 }

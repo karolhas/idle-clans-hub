@@ -24,7 +24,12 @@ export default function Sidebar() {
           <div key={title}>
             <p className="ic-navlabel">{title}</p>
             {pages.map((page) => (
-              <NavLink key={page.href} page={page} className={ITEM} />
+              <NavLink
+                key={page.href}
+                page={page}
+                className={ITEM}
+               
+              />
             ))}
           </div>
         ))}
@@ -38,7 +43,7 @@ export default function Sidebar() {
           title="Buy me a coffee"
           className={ITEM}
         >
-          <TbCoffee size={20} />
+          <TbCoffee size={24} />
           <span>Buy me a coffee</span>
         </a>
         {/* Both are drawn, and CSS shows one, because the server does not know the choice */}
@@ -47,7 +52,7 @@ export default function Sidebar() {
           className={`${ITEM} ic-rail-less`}
           onClick={() => railStore.set(true)}
         >
-          <TbLayoutSidebarLeftCollapse size={20} />
+          <TbLayoutSidebarLeftCollapse size={24} />
           <span>Collapse menu</span>
         </button>
         <button
@@ -56,7 +61,7 @@ export default function Sidebar() {
           className={`${ITEM} ic-rail-more`}
           onClick={() => railStore.set(false)}
         >
-          <TbLayoutSidebarLeftExpand size={20} />
+          <TbLayoutSidebarLeftExpand size={24} />
           <span>Expand menu</span>
         </button>
       </div>

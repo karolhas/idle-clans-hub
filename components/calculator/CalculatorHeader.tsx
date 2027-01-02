@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
 import { TbUser } from "react-icons/tb";
 import PageHeader from "@/components/ui/PageHeader";
+import SlideMark from "@/components/ui/SlideMark";
 import type { Player } from "@/types/player.types";
 import { getClanName } from "@/utils/player/profileDetails";
 
@@ -57,7 +58,8 @@ export default function CalculatorHeader({
               href={href}
               aria-current={id === current ? "page" : undefined}
             >
-              {label}
+              {id === current && <SlideMark group="calculators" />}
+              <span>{label}</span>
             </Link>
           ))}
         </nav>

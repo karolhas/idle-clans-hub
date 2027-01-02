@@ -1,14 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  TbArrowBigUpLines,
-  TbChartBar,
-  TbHistory,
-  TbSwords,
-  TbTrophy,
-  TbUsers,
-} from "react-icons/tb";
 import BossesTab from "@/components/profile/BossesTab";
 import LogsTab from "@/components/profile/LogsTab";
 import ProfileTabs, { type ProfileTab } from "@/components/profile/ProfileTabs";
@@ -18,6 +10,7 @@ import { useClanLeaderboardQuery } from "@/hooks/queries/useLeaderboardProfileQu
 import type { ClanData } from "@/types/clan.types";
 import { getClanExperiences } from "@/utils/clan/clanDetails";
 import { parseClanRanking } from "@/utils/clan/clanRanking";
+import { PICTURES } from "@/utils/pictures";
 import { getBossStats, getSkillStats } from "@/utils/player/playerStats";
 import ClanCup from "./ClanCup";
 import ClanHeader from "./ClanHeader";
@@ -25,12 +18,12 @@ import ClanMembers from "./ClanMembers";
 import ClanUpgrades from "./ClanUpgrades";
 
 const TABS = [
-  { id: "members", title: "Members", icon: <TbUsers size={18} /> },
-  { id: "skills", title: "Skills", icon: <TbChartBar size={18} /> },
-  { id: "bosses", title: "Bosses", icon: <TbSwords size={18} /> },
-  { id: "cup", title: "Clan Cup", icon: <TbTrophy size={18} /> },
-  { id: "upgrades", title: "Upgrades", icon: <TbArrowBigUpLines size={18} /> },
-  { id: "logs", title: "Logs", icon: <TbHistory size={18} /> },
+  { id: "members", title: "Members", picture: PICTURES.clan },
+  { id: "skills", title: "Skills", picture: PICTURES.skills },
+  { id: "bosses", title: "Bosses", picture: PICTURES.bosses },
+  { id: "cup", title: "Clan Cup", picture: PICTURES.clanCup },
+  { id: "upgrades", title: "Upgrades", picture: PICTURES.upgrades },
+  { id: "logs", title: "Logs", picture: PICTURES.logs },
 ] as const satisfies ProfileTab[];
 
 interface ClanProfileProps {

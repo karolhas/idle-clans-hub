@@ -1,6 +1,7 @@
 import Panel from "@/components/ui/Panel";
 import Pic from "@/components/ui/Pic";
 import { formatNumber, pluralize } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import { getBossMilestones } from "@/utils/player/goals";
 import type { BossStats } from "@/utils/player/playerStats";
 import { getNextKillTier } from "@/utils/player/prestige";
@@ -13,7 +14,7 @@ export default function BossMilestones({ bosses }: { bosses: BossStats[] }) {
   if (milestones.length === 0) return null;
 
   return (
-    <Panel title="Boss milestones">
+    <Panel title="Boss milestones" picture={PICTURES.bosses}>
       <ul>
         {milestones.map(({ id, name, image, kills, unit }) => {
           const next = getNextKillTier(kills)!;

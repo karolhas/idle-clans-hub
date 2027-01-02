@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
-import { TbHomeCog, TbKey, TbPaw, TbPick, TbSwords } from "react-icons/tb";
+import { useState } from "react";
+import Art from "@/components/ui/Art";
 import Bar from "@/components/ui/Bar";
 import { Sheen } from "@/components/ui/Effects";
 import EmptyState from "@/components/ui/EmptyState";
@@ -9,6 +9,7 @@ import Pic from "@/components/ui/Pic";
 import Segmented from "@/components/ui/Segmented";
 import type { Upgrades } from "@/types/upgrades.types";
 import { formatNumber } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import { getUpgradeTier } from "@/utils/player/prestige";
 import { categorizeUpgrades } from "@/utils/upgrades/calculations/upgradeCategorizer";
 import { MAX_TIERS } from "@/utils/upgrades/constants/upgradeTiers";
@@ -26,7 +27,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 const GROUPS: {
   id: Category;
   title: string;
-  icon: ReactElement;
+  picture: string;
   /** Upgrades with one tier are unlocked, the others are maxed. */
   done: "maxed" | "unlocked";
   notOwned: string;
@@ -34,35 +35,35 @@ const GROUPS: {
   {
     id: "general",
     title: "General",
-    icon: <TbHomeCog size={24} />,
+    picture: PICTURES.home,
     done: "maxed",
     notOwned: "Not bought yet",
   },
   {
     id: "skilling",
     title: "Skilling",
-    icon: <TbPick size={24} />,
+    picture: "/skills/mining.png",
     done: "maxed",
     notOwned: "Not bought yet",
   },
   {
     id: "combat",
     title: "Combat",
-    icon: <TbSwords size={24} />,
+    picture: PICTURES.combat,
     done: "maxed",
     notOwned: "Not bought yet",
   },
   {
     id: "pets",
     title: "Pets",
-    icon: <TbPaw size={24} />,
+    picture: PICTURES.pets,
     done: "unlocked",
     notOwned: "Not bought yet",
   },
   {
     id: "unlockedWithItems",
     title: "Unlocked with items",
-    icon: <TbKey size={24} />,
+    picture: "/gameimages/society_treasury_key.png",
     done: "unlocked",
     notOwned: "Item not used yet",
   },
@@ -114,10 +115,10 @@ export default function UpgradesTab({ upgrades }: { upgrades: Upgrades }) {
       </div>
 
       {shownGroups.length === 0 && (
-        <EmptyState title="Every upgrade is finished." />
+        <EmptyState picture="done" title="Every upgrade is finished." />
       )}
 
-      {shownGroups.map(({ id, title, icon, done, notOwned, upgrades: list }) => {
+      {shownGroups.map(({ id, title, picture, done, notOwned, upgrades: list }) => {
         const doneCount = list.filter(isDone).length;
         const isComplete = doneCount === list.length;
         return (
@@ -128,7 +129,7 @@ export default function UpgradesTab({ upgrades }: { upgrades: Upgrades }) {
           >
             <div className="ic-ughead">
               {isComplete && <Sheen />}
-              <span className="ic-t">{icon}</span>
+              <Art src={picture} size={32} />
               <h2 className="ic-h2">{title}</h2>
               <p className="ic-strong ic-t whitespace-nowrap">
                 {isComplete

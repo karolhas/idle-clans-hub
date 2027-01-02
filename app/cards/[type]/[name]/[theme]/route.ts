@@ -1,4 +1,4 @@
-import { HttpError } from "@/lib/api/http";
+import { isNotFound } from "@/lib/api/http";
 import { loadClanCard, loadPlayerCard } from "@/lib/cards/cardData";
 import { renderCard } from "@/lib/cards/renderCard";
 import { isSameName } from "@/utils/player/characters";
@@ -43,7 +43,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
       "Cache-Control": isOtherPlayer(name, content.name) ? "no-store" : CACHED,
     });
   } catch (error) {
-    const isMissing = error instanceof HttpError && error.status === NOT_FOUND;
+    const isMissing = isNotFound(error);
     if (!isMissing) console.error("Card error:", error);
     return new Response(null, { status: isMissing ? NOT_FOUND : BAD_GATEWAY });
   }
