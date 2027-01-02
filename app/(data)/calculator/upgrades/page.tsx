@@ -38,7 +38,7 @@ export default function UpgradePlannerPage() {
         <Skeleton label="Loading the character" height={480} />
       )}
       {!player && !isFetching && !error && (
-        <EmptyState title="Whose upgrades do you want to see?">
+        <EmptyState picture="name" title="Whose upgrades do you want to see?">
           Enter a player name above and load the profile.
         </EmptyState>
       )}

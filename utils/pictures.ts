@@ -1,22 +1,22 @@
 /**
  * Pictures that stand for the parts of the Hub. They come from the game, and the
- * two it has no picture for are drawn in the same style (public/art).
+ * few it has no good picture for are drawn in the same style (public/art).
  */
 export const PICTURES = {
   home: "/gameimages/housing.png",
-  search: "/art/magnifier.svg",
+  search: "/art/magnifier.webp",
   rankings: "/gameimages/leaderboards.png",
   logs: "/gameimages/collection_log.png",
   skills: "/gameimages/boost_icon.png",
   combat: "/gameimages/teamwork.png",
   gold: "/gameimages/gold.png",
-  upgrades: "/gameimages/clan_upgrade_more_events.png",
+  upgrades: "/art/upgrades.webp",
   pets: "/gameimages/pet_melee_tier_8.png",
   deals: "/gameimages/localmarket.png",
   items: "/gameimages/rare_chest.png",
   ritual: "/gameimages/ritual_power_icon.png",
   guides: "/gameimages/arcane_tome.png",
-  news: "/art/newspaper.svg",
+  news: "/art/newspaper.webp",
   bosses: "/gameimages/marked_skull.png",
   equipment: "/gameimages/otherworldly_platebody.png",
   loadouts: "/gameimages/extraLoadouts.png",
@@ -33,4 +33,15 @@ export const PICTURES = {
   door: "/gameimages/raid_door.png",
   language: "/gameimages/questing_token.png",
   names: "/gameimages/rename_token.png",
+} as const;
+
+/** Pictures for the places that have nothing to show, see EmptyState. */
+export const EMPTY_PICTURES = {
+  /** A name has to be typed, or it was typed wrong. */
+  name: "/art/empty-name.webp",
+  /** Something has to be picked first. */
+  choice: "/art/empty-lost.webp",
+  nothing: "/art/empty-nothing.webp",
+  offline: "/art/empty-offline.webp",
+  done: PICTURES.rankings,
 } as const;

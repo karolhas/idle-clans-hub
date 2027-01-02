@@ -90,7 +90,7 @@ export default function CalculatorPage() {
         <Skeleton label="Loading the profile" height={320} />
       )}
       {!playerData && !loading && (
-        <EmptyState title="Whose levels should it count?">
+        <EmptyState picture="name" title="Whose levels should it count?">
           Type a player name above. Levels, tools, upgrades and clan bonuses are
           filled in from the profile, and you can change each of them.
         </EmptyState>

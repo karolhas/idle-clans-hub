@@ -10,6 +10,7 @@ import Pic from "@/components/ui/Pic";
 import Skeleton from "@/components/ui/Skeleton";
 import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
+import { isNotFound } from "@/lib/api/http";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
 import { MAX_LEVEL, XP_TABLE } from "@/utils/common/constants/xpTable";
 import { capitalize, formatNumber, pluralize } from "@/utils/format";
@@ -157,7 +158,11 @@ export default function NextSkill({ initialPlayer = "" }: Props) {
 
       {isLoading && <Skeleton label="Loading the profile" height={320} />}
       {fetchError && (
-        <EmptyState title="The profile did not load." isError>
+        <EmptyState
+          picture={isNotFound(fetchError) ? "name" : "offline"}
+          title="The profile did not load."
+          isError
+        >
           Check the name and try again.
         </EmptyState>
       )}

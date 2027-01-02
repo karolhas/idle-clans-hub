@@ -115,7 +115,7 @@ export default function UpgradesTab({ upgrades }: { upgrades: Upgrades }) {
       </div>
 
       {shownGroups.length === 0 && (
-        <EmptyState title="Every upgrade is finished." />
+        <EmptyState picture="done" title="Every upgrade is finished." />
       )}
 
       {shownGroups.map(({ id, title, picture, done, notOwned, upgrades: list }) => {

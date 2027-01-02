@@ -15,6 +15,9 @@ export class HttpError extends Error {
   }
 }
 
+export const isNotFound = (error: unknown): boolean =>
+  error instanceof HttpError && error.status === NOT_FOUND;
+
 interface RequestOptions {
   errorMessage: string;
   notFoundMessage?: string;
@@ -76,7 +79,7 @@ export async function getJsonOrNull<T>(
   try {
     return await getJson<T>(url, options);
   } catch (error) {
-    if (error instanceof HttpError && error.status === NOT_FOUND) return null;
+    if (isNotFound(error)) return null;
     throw error;
   }
 }

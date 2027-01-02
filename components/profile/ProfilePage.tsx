@@ -5,6 +5,7 @@ import SearchForm from "@/components/search/SearchForm";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
+import { isNotFound } from "@/lib/api/http";
 import type { SearchTab } from "@/utils/search/searchPath";
 
 const SKELETON_CARDS = 9;
@@ -35,11 +36,18 @@ export default function ProfilePage({
   }, [loadedName, addRecentSearch]);
 
   if (error) {
+    const isMissing = isNotFound(error);
     return (
       <>
-        <EmptyState title={error.message} isError>
-          Nothing was loaded for the name “{searchedName}”. Names have to match
-          the game exactly.
+        <EmptyState
+          picture={isMissing ? "name" : "offline"}
+          title={error.message}
+          isError
+        >
+          Nothing was loaded for the name “{searchedName}”.{" "}
+          {isMissing
+            ? "Names have to match the game exactly."
+            : "Try again in a moment."}
         </EmptyState>
         <SearchForm initialTab={type} />
       </>

@@ -965,13 +965,89 @@ html:not([data-rail="true"]) .ic-rail-more {
 /* Empty; the skeleton is in motion.css */
 .ic-empty {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 28px 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  padding: 22px 24px;
   border-radius: var(--radius-lg);
   background: var(--surface-sunken);
   border: 1px dashed var(--line-strong);
+}
+.ic-empty > img {
+  flex: none;
+  width: 148px;
+  height: 111px;
+  object-fit: contain;
+}
+.ic-empty > div {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.ic-lost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 0 48px;
+  text-align: center;
+}
+
+/* Scene behind the title of a guide. It is dark in every theme, so the words on
+   it are light in every theme. */
+.ic-vista {
+  --ink: #f2f8f6;
+  --ink-soft: #c9d8d5;
+  --muted: #a3b8b5;
+  --night: #04191f;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 208px;
+  padding: 24px 28px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 18px;
+  background: var(--night);
+  color: var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+}
+.ic-vista > img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: -1;
+  width: max(760px, 64%);
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 42%);
+  mask: linear-gradient(90deg, transparent, #000 42%);
+}
+.ic-vista > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 56%;
+}
+@container page (max-width: 760px) {
+  /* The scene goes above the words */
+  .ic-vista {
+    padding: 158px 20px 20px;
+  }
+  .ic-vista > img {
+    width: 100%;
+    height: 186px;
+    object-position: 92% 50%;
+    -webkit-mask: linear-gradient(#000 62%, transparent);
+    mask: linear-gradient(#000 62%, transparent);
+  }
+  .ic-vista > div {
+    width: 100%;
+  }
 }
 
 /* Tool directory */

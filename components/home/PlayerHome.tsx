@@ -13,6 +13,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import { usePlayerExperienceQuery } from "@/hooks/queries/usePlayerExperienceQuery";
 import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
 import { usePlayerProgress } from "@/hooks/usePlayerProgress";
+import { isNotFound } from "@/lib/api/http";
 import { forgetCharacter, updateCharacterClan } from "@/lib/store/characters";
 import type { Player } from "@/types/player.types";
 import { capitalize } from "@/utils/format";
@@ -58,7 +59,11 @@ export default function PlayerHome({ name }: { name: string | null }) {
 
   if (error && name) {
     return (
-      <EmptyState title={error.message} isError>
+      <EmptyState
+        picture={isNotFound(error) ? "name" : "offline"}
+        title={error.message}
+        isError
+      >
         <p className="mb-3">
           The Hub could not load {name}. If the name was changed in the game,
           remove it here and add the new one.

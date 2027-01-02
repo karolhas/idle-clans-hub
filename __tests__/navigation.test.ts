@@ -1,9 +1,9 @@
 import { existsSync, readdirSync } from "fs";
 import { join } from "path";
-import { getGuidePicture } from "@/utils/guides/guide-pictures";
+import { getGuidePicture, GUIDE_COVERS } from "@/utils/guides/guide-pictures";
 import { guides } from "@/utils/guides/guides-data";
 import { getActivePage, HOME, NAV_GROUPS } from "@/utils/navigation";
-import { PICTURES } from "@/utils/pictures";
+import { EMPTY_PICTURES, PICTURES } from "@/utils/pictures";
 import { getRankingGroups, ticksToDate } from "@/utils/rankings";
 import { getTargetFor, TRUE_MASTER_LEVEL } from "@/utils/calculator/targetLevel";
 import { getXpForLevel } from "@/utils/common/calculations/xpCalculations";
@@ -48,7 +48,10 @@ describe("pictures", () => {
   };
 
   it("are there for every part of the Hub", () => {
-    expect(Object.values(PICTURES).filter(isMissing)).toEqual([]);
+    const pictures = [PICTURES, EMPTY_PICTURES, GUIDE_COVERS].flatMap((group) =>
+      Object.values<string>(group)
+    );
+    expect(pictures.filter(isMissing)).toEqual([]);
   });
 
   it("are there for every guide", () => {

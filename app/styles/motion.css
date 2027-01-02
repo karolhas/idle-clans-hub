@@ -557,6 +557,10 @@
 .ic-arrive > :nth-child(n + 6) {
   animation-delay: 0.25s;
 }
+.ic-empty > img,
+.ic-lost > img {
+  animation: ic-rise-in 0.55s var(--ease) backwards;
+}
 .ic-bar > i {
   transform-origin: 0 50%;
   animation: ic-fill 1s var(--ease) backwards;

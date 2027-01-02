@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import GuideCard from "@/components/guides/GuideCard";
+import GuideCover from "@/components/guides/GuideCover";
 import Art from "@/components/ui/Art";
 import BackLink from "@/components/ui/BackLink";
 import {
@@ -53,15 +54,15 @@ export default async function GuideSlugPage({ params }: Props) {
     <>
       <header>
         <BackLink href="/guides">All guides</BackLink>
-        <div className="mt-4 flex items-center gap-4">
+        <GuideCover category={guide.category} isFirst className="mt-4">
           <Art src={getGuidePicture(guide.slug)} size={PICTURE_SIZE} />
-          <h1 className="ic-h1 max-w-[28ch]">{guide.title}</h1>
-        </div>
-        <p className="ic-lead mt-3">{guide.description}</p>
-        <p className="ic-small ic-muted mt-3">
-          {CATEGORY_LABELS[guide.category]}, {guide.readingTimeMinutes} min
-          read, updated {formatDay(guide.lastUpdated)}
-        </p>
+          <h1 className="ic-h1">{guide.title}</h1>
+          <p className="ic-lead">{guide.description}</p>
+          <p className="ic-small ic-muted">
+            {CATEGORY_LABELS[guide.category]}, {guide.readingTimeMinutes} min
+            read, updated {formatDay(guide.lastUpdated)}
+          </p>
+        </GuideCover>
       </header>
 
       <article

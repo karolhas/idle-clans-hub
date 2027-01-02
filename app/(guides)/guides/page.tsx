@@ -1,4 +1,5 @@
 import GuideCard from "@/components/guides/GuideCard";
+import GuideCover from "@/components/guides/GuideCover";
 import Art from "@/components/ui/Art";
 import PageHeader from "@/components/ui/PageHeader";
 import {
@@ -31,21 +32,25 @@ export default function GuidesPage() {
         written by experienced players.
       </PageHeader>
 
-      {getAllCategories().map((category) => (
-        <section key={category}>
-          <h2 className="ic-h2 mb-4">
-            <Art src={CATEGORY_PICTURES[category]} size={32} />
-            {CATEGORY_LABELS[category]}
-          </h2>
-          <ul className="ic-pgrid">
-            {getGuidesByCategory(category).map((guide) => (
-              <li key={guide.slug}>
-                <GuideCard guide={guide} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {getAllCategories().map((category, index) => {
+        const guides = getGuidesByCategory(category);
+        return (
+          <section key={category}>
+            <GuideCover category={category} isFirst={index === 0} className="mb-4">
+              <Art src={CATEGORY_PICTURES[category]} size={48} />
+              <h2 className="ic-h1">{CATEGORY_LABELS[category]}</h2>
+              <p className="ic-soft">{guides.length} guides</p>
+            </GuideCover>
+            <ul className="ic-pgrid">
+              {guides.map((guide) => (
+                <li key={guide.slug}>
+                  <GuideCard guide={guide} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </>
   );
 }
