@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Bar from "@/components/ui/Bar";
+import CountUp from "@/components/ui/CountUp";
 import Panel from "@/components/ui/Panel";
 import Pic from "@/components/ui/Pic";
 import Segmented from "@/components/ui/Segmented";
@@ -11,6 +12,7 @@ import type { PlayerExperience } from "@/types/clan.types";
 import type { Player } from "@/types/player.types";
 import type { SkillGain } from "@/utils/clan/clanActivity";
 import { formatNumber, pluralize } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import { getDailyGains, getPlayerSkillGains } from "@/utils/player/xpGained";
 
 const DAY = 24;
@@ -40,7 +42,7 @@ export default function XpGained({ player, isNarrow = false }: XpGainedProps) {
 
   if (!player.guildName) {
     return (
-      <Panel title="XP gained">
+      <Panel title="XP gained" picture={PICTURES.skills}>
         <p className="ic-soft">
           The game counts gained XP only for players who are in a clan.
         </p>
@@ -53,6 +55,7 @@ export default function XpGained({ player, isNarrow = false }: XpGainedProps) {
   return (
     <Panel
       title="XP gained"
+      picture={PICTURES.skills}
       className={isNarrow ? "ic-gainpanel" : ""}
       action={
         <Segmented
@@ -72,7 +75,7 @@ export default function XpGained({ player, isNarrow = false }: XpGainedProps) {
         >
           <div>
             <p className="ic-figure ic-gain">
-              +{formatNumber(data?.totalExperience ?? 0)}
+              +<CountUp value={data?.totalExperience ?? 0} />
             </p>
             <p className="ic-small ic-soft">
               XP in the last {hours === DAY ? "24 hours" : "7 days"}

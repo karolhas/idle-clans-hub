@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SlideMark from "@/components/ui/SlideMark";
 
 const VIEWS = [
   { id: "deals", label: "Below average", href: "/market" },
@@ -18,7 +19,8 @@ export default function MarketViews({ current }: { current: MarketView }) {
           href={href}
           aria-current={id === current ? "page" : undefined}
         >
-          {label}
+          {id === current && <SlideMark group="kinds of deals" />}
+          <span>{label}</span>
         </Link>
       ))}
     </nav>

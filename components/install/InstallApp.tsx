@@ -7,7 +7,7 @@ import { useInstallStore } from "@/lib/store/installStore";
 import { isSafari } from "@/utils/install/installPlatform";
 import InstallModal from "./InstallModal";
 
-const ICON_SIZE = 20;
+const ICON_SIZE = 24;
 
 /** Shows nothing unless the browser offers installing the Hub or is Safari. */
 export default function InstallApp({

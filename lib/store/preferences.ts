@@ -28,7 +28,7 @@ export const themeStore = createLocalStore<ThemeId>({
   },
 });
 
-/** Sparks, glow and page transitions. */
+/** Everything that moves: pictures, sparks and page transitions. */
 export const effectsStore = createLocalStore<boolean>({
   key: STORAGE_KEYS.effects,
   fallback: true,

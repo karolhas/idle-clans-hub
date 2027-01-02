@@ -1,14 +1,7 @@
-import type { ReactElement } from "react";
-import {
-  TbBuildingCastle,
-  TbFlag3,
-  TbSkull,
-  TbSwords,
-  TbUsersGroup,
-} from "react-icons/tb";
 import Legend from "@/components/ui/Legend";
 import Tile from "@/components/ui/Tile";
 import { formatNumber } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import {
   ARCANE_TOWER_FLOORS,
   type BossGroup,
@@ -17,42 +10,40 @@ import {
 import type { Tier } from "@/utils/player/prestige";
 import BossCard from "./BossCard";
 
-const ICON_SIZE = 28;
-
 const GROUPS: {
   id: BossGroup;
   title: string;
   total: string;
   tier: Tier;
-  icon: ReactElement;
+  picture: string;
 }[] = [
   {
     id: "bosses",
     title: "Bosses",
     total: "boss kills",
     tier: "green",
-    icon: <TbSwords size={ICON_SIZE} />,
+    picture: PICTURES.bosses,
   },
   {
     id: "eliteBosses",
     title: "Elite bosses",
     total: "elite boss kills",
     tier: "red",
-    icon: <TbSkull size={ICON_SIZE} />,
+    picture: "/pvmstats/kronos.png",
   },
   {
     id: "clanBosses",
     title: "Clan bosses",
     total: "clan boss kills",
     tier: "orange",
-    icon: <TbUsersGroup size={ICON_SIZE} />,
+    picture: "/pvmstats/otherworldlygolem.png",
   },
   {
     id: "raids",
     title: "Raids",
     total: "raids and waves",
     tier: "purple",
-    icon: <TbFlag3 size={ICON_SIZE} />,
+    picture: PICTURES.raids,
   },
 ];
 
@@ -90,8 +81,8 @@ export default function BossesTab({
   return (
     <>
       <div className="ic-tiles">
-        {GROUPS.map(({ id, total, tier, icon }) => (
-          <Tile key={id} tier={tier} icon={icon} label={total}>
+        {GROUPS.map(({ id, total, tier, picture }) => (
+          <Tile key={id} tier={tier} picture={picture} label={total}>
             {formatNumber(
               inGroup(id).reduce((sum, { kills }) => sum + kills, 0)
             )}
@@ -100,7 +91,7 @@ export default function BossesTab({
         {!isClan && (
           <Tile
             tier="cyan"
-            icon={<TbBuildingCastle size={ICON_SIZE} />}
+            picture={PICTURES.tower}
             label="Arcane Tower floors"
           >
             {towerFloor > 0

@@ -6,6 +6,8 @@ import { useEffect } from "react";
 import { SiteBadge } from "@/components/profile/Badges";
 import ProfileRing from "@/components/profile/ProfileRing";
 import XpGained from "@/components/profile/XpGained";
+import Stage from "@/components/scene/Stage";
+import CountUp from "@/components/ui/CountUp";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 import { usePlayerExperienceQuery } from "@/hooks/queries/usePlayerExperienceQuery";
@@ -13,7 +15,7 @@ import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
 import { usePlayerProgress } from "@/hooks/usePlayerProgress";
 import { forgetCharacter, updateCharacterClan } from "@/lib/store/characters";
 import type { Player } from "@/types/player.types";
-import { capitalize, formatNumber } from "@/utils/format";
+import { capitalize } from "@/utils/format";
 import {
   getProfileTier,
   type PlayerProgress,
@@ -26,6 +28,7 @@ import { getSearchPath } from "@/utils/search/searchPath";
 import BossMilestones from "./BossMilestones";
 import ClanWeek from "./ClanWeek";
 import GoalPanel from "./GoalPanel";
+import { MainTools } from "./MainTools";
 import NextRanks from "./NextRanks";
 
 // Brings the data of all items, so it comes after the page
@@ -40,7 +43,7 @@ const NextUpgrades = dynamic(() => import("./NextUpgrades"), {
 });
 
 const DAY = 24;
-const RING_SIZE = 76;
+const RING_SIZE = 88;
 
 /** Home of the character that the player picked. */
 export default function PlayerHome({ name }: { name: string | null }) {
@@ -70,11 +73,12 @@ export default function PlayerHome({ name }: { name: string | null }) {
       </EmptyState>
     );
   }
-  if (!player) return <HomeSkeleton />;
+  if (!player) return <HomeSkeleton name={name} />;
 
   return (
     <>
       <Header player={player} {...progress} />
+      <MainTools />
       <GoalPanel skills={progress.skills} />
       <div className="ic-two">
         <XpGained player={player} isNarrow />
@@ -103,38 +107,42 @@ function Header(progress: PlayerProgress) {
   const profilePath = getSearchPath("player", player.username);
 
   return (
-    <header className="flex flex-wrap items-center gap-5">
-      <ProfileRing
-        name={player.username}
-        tier={getProfileTier(progress)}
-        size={RING_SIZE}
-      />
-      <div className="min-w-0 flex-[1_1_240px]">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="ic-h1">{player.username}</h1>
-          {siteRole && <SiteBadge role={siteRole} />}
+    <Stage isBanner>
+      <header className="ic-welcome">
+        <ProfileRing
+          name={player.username}
+          tier={getProfileTier(progress)}
+          size={RING_SIZE}
+        />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="ic-display">{player.username}</h1>
+            {siteRole && <SiteBadge role={siteRole} />}
+          </div>
+          <p className="ic-soft mt-1">
+            {player.guildName && (
+              <>
+                <Link
+                  href={getSearchPath("clan", player.guildName)}
+                  prefetch={false}
+                  className="ic-link"
+                >
+                  {getClanName(player)}
+                </Link>
+                {", "}
+              </>
+            )}
+            {level ? `next cape at level ${level}` : "every skill at level 120"}
+          </p>
         </div>
-        <p className="ic-soft mt-0.5">
-          {player.guildName && (
-            <>
-              <Link
-                href={getSearchPath("clan", player.guildName)}
-                prefetch={false}
-                className="ic-link"
-              >
-                {getClanName(player)}
-              </Link>
-              {", "}
-            </>
-          )}
-          {level ? `next cape at level ${level}` : "every skill at level 120"}
-        </p>
+      </header>
+      <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
+        <Link href={profilePath} className="ic-btn ic-btn-primary">
+          Full profile
+        </Link>
+        <GainToday player={player} />
       </div>
-      <GainToday player={player} />
-      <Link href={profilePath} className="ic-btn">
-        Full profile
-      </Link>
-    </header>
+    </Stage>
   );
 }
 
@@ -144,9 +152,9 @@ function GainToday({ player }: { player: Player }) {
   if (!data?.totalExperience) return null;
   const [topSkill] = getPlayerSkillGains(data);
   return (
-    <div className="mr-5">
+    <div>
       <p className="ic-figure-sm ic-gain">
-        +{formatNumber(data.totalExperience)} XP
+        +<CountUp value={data.totalExperience} /> XP
       </p>
       <p className="ic-small ic-soft">
         in the last 24 hours
@@ -156,10 +164,16 @@ function GainToday({ player }: { player: Player }) {
   );
 }
 
-function HomeSkeleton() {
+function HomeSkeleton({ name }: { name: string | null }) {
   return (
     <>
-      <Skeleton label="Loading your character" height={76} width="60%" />
+      <Stage isBanner>
+        <p role="status" className="ic-display">
+          {name ?? "Loading"}
+        </p>
+        <p className="ic-soft mt-1">Loading your character</p>
+      </Stage>
+      <MainTools />
       <Skeleton height={330} />
       <div className="ic-two">
         <Skeleton height={400} />

@@ -2,21 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
-import {
-  TbBackpack,
-  TbArrowBigUpLines,
-  TbChartBar,
-  TbDiamond,
-  TbHistory,
-  TbPlus,
-  TbShirt,
-  TbSwords,
-} from "react-icons/tb";
+import { TbPlus } from "react-icons/tb";
 import Skeleton from "@/components/ui/Skeleton";
 import { LOADOUTS_TAB, useIsMyCharacter } from "@/hooks/useLoadoutsPath";
 import { usePlayerProgress } from "@/hooks/usePlayerProgress";
 import { saveCharacter, updateCharacterClan } from "@/lib/store/characters";
 import type { Player } from "@/types/player.types";
+import { PICTURES } from "@/utils/pictures";
 import { getClanName } from "@/utils/player/profileDetails";
 import BossesTab from "./BossesTab";
 import EquipmentTab from "./EquipmentTab";
@@ -39,13 +31,13 @@ const DropsTab = dynamic(() => import("./DropsTab"), {
 });
 
 const TABS = [
-  { id: "skills", title: "Skills", icon: <TbChartBar size={18} /> },
-  { id: "bosses", title: "Bosses", icon: <TbSwords size={18} /> },
-  { id: "drops", title: "Drops", icon: <TbDiamond size={18} /> },
-  { id: "equipment", title: "Equipment", icon: <TbShirt size={18} /> },
-  { id: LOADOUTS_TAB, title: "Loadouts", icon: <TbBackpack size={18} /> },
-  { id: "upgrades", title: "Upgrades", icon: <TbArrowBigUpLines size={18} /> },
-  { id: "logs", title: "Logs", icon: <TbHistory size={18} /> },
+  { id: "skills", title: "Skills", picture: PICTURES.skills },
+  { id: "bosses", title: "Bosses", picture: PICTURES.bosses },
+  { id: "drops", title: "Drops", picture: PICTURES.items },
+  { id: "equipment", title: "Equipment", picture: PICTURES.equipment },
+  { id: LOADOUTS_TAB, title: "Loadouts", picture: PICTURES.loadouts },
+  { id: "upgrades", title: "Upgrades", picture: PICTURES.upgrades },
+  { id: "logs", title: "Logs", picture: PICTURES.logs },
 ] as const satisfies ProfileTab[];
 /** Loadouts are kept in the browser, so other profiles have none. */
 const PUBLIC_TABS = TABS.filter(({ id }) => id !== LOADOUTS_TAB);

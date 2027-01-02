@@ -124,6 +124,14 @@ Icons are sent to the browser as they are. After adding some by hand, shrink the
 npm run shrink-icons
 ```
 
+### Changing the picture on the home page
+
+The mountains, the crystal and the camp are drawn by `scripts/draw-scene.mjs`, in the colours of the theme. After changing the script, draw them again:
+
+```bash
+npm run draw-scene
+```
+
 ## 💎 Future Enhancements
 
 - 📈 **Ranking with filters** - Top 200 players leaderboard.

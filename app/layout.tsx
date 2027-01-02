@@ -3,6 +3,8 @@ import { Zalando_Sans, Zalando_Sans_Expanded } from "next/font/google";
 import "./styles/base.css";
 import "./styles/tokens.css";
 import "./styles/hub.css";
+import "./styles/scene.css";
+import "./styles/motion.css";
 import "./globals.css";
 import AppShell from "@/components/shell/AppShell";
 import CookieBanner from "@/components/shell/CookieBanner";

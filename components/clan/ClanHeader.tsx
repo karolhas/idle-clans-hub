@@ -1,13 +1,3 @@
-import {
-  TbDoorEnter,
-  TbHome,
-  TbLanguage,
-  TbUsers,
-  TbChartBar,
-  TbSparkles,
-  TbHistory,
-  TbHourglass,
-} from "react-icons/tb";
 import { Achievements } from "@/components/profile/Badges";
 import Mastery from "@/components/profile/Mastery";
 import ProfileRing from "@/components/profile/ProfileRing";
@@ -17,6 +7,7 @@ import Fact from "@/components/ui/Fact";
 import type { ClanData } from "@/types/clan.types";
 import { CLAN_SIZE, getClanHouse } from "@/utils/clan/clanDetails";
 import { formatNumber } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import {
   getAchievements,
   getProfileTier,
@@ -31,8 +22,6 @@ import {
   formatProfileDate,
   getPreviousNames,
 } from "@/utils/player/profileDetails";
-
-const ICON_SIZE = 21;
 
 interface ClanHeaderProps extends Progress {
   clan: ClanData;
@@ -66,25 +55,25 @@ export default function ClanHeader({ clan, name, ...progress }: ClanHeaderProps)
       </div>
 
       <dl className="ic-factgrid">
-        <Fact icon={<TbUsers size={ICON_SIZE} />} name="Members">
+        <Fact icon={PICTURES.members} name="Members">
           {clan.memberlist?.length ?? 0} of {CLAN_SIZE}
         </Fact>
         <Fact
-          icon={<TbChartBar size={ICON_SIZE} />}
+          icon="/skills/combat.png"
           name="Total level"
           note={`of ${formatNumber(MAX_TOTAL_LEVEL)}`}
         >
           {formatNumber(getTotalLevel(skills))}
         </Fact>
         <Fact
-          icon={<TbSparkles size={ICON_SIZE} />}
+          icon={PICTURES.skills}
           name="Total XP"
           note={rank ? `#${formatNumber(rank)} among clans` : undefined}
         >
           {formatNumber(getTotalXp(skills))}
         </Fact>
         <Fact
-          icon={<TbDoorEnter size={ICON_SIZE} />}
+          icon={PICTURES.door}
           name="Recruiting"
           note={
             clan.minimumTotalLevelRequired
@@ -95,22 +84,22 @@ export default function ClanHeader({ clan, name, ...progress }: ClanHeaderProps)
           {clan.isRecruiting ? "Yes" : "No"}
         </Fact>
         <Fact
-          icon={<TbHome size={ICON_SIZE} />}
+          icon={house?.image ?? PICTURES.home}
           name="Clan house"
           note={house ? `+${house.boost}% XP` : undefined}
         >
           {house?.name ?? "None"}
         </Fact>
-        <Fact icon={<TbLanguage size={ICON_SIZE} />} name="Language">
+        <Fact icon={PICTURES.language} name="Language">
           {clan.language || "Any"}
         </Fact>
         {creationDate && (
-          <Fact icon={<TbHourglass size={ICON_SIZE} />} name="Founded">
+          <Fact icon={PICTURES.calendar} name="Founded">
             {creationDate}
           </Fact>
         )}
         {previousNames.length > 0 && (
-          <Fact icon={<TbHistory size={ICON_SIZE} />} name="Previous names">
+          <Fact icon={PICTURES.names} name="Previous names">
             {previousNames.join(", ")}
           </Fact>
         )}

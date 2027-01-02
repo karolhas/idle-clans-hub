@@ -2,6 +2,7 @@
 
 import Pic from "@/components/ui/Pic";
 import { effectsStore, themeStore } from "@/lib/store/preferences";
+import { revealTheme } from "@/utils/preferences/themeReveal";
 import { THEMES } from "@/utils/preferences/themes";
 
 /** All themes as gemstones, with the switch for animated effects. */
@@ -18,7 +19,7 @@ export default function ThemePicker() {
             type="button"
             role="radio"
             aria-checked={id === theme}
-            onClick={() => themeStore.set(id)}
+            onClick={({ currentTarget }) => revealTheme(id, currentTarget)}
             className="ic-gem"
           >
             <Pic src={`/gameimages/${image}.png`} size={40} />
@@ -36,7 +37,7 @@ export default function ThemePicker() {
         <span>
           <span className="ic-strong block">Animated effects</span>
           <span className="ic-cap ic-muted">
-            Sparks, glow and page transitions
+            Moving pictures, sparks and page transitions
           </span>
         </span>
         <i aria-hidden="true" />

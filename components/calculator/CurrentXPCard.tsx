@@ -9,6 +9,7 @@ import { TRUE_MASTER_LEVEL } from "@/utils/calculator/targetLevel";
 import { getLevel } from "@/utils/common/calculations/xpCalculations";
 import { MAX_LEVEL } from "@/utils/common/constants/xpTable";
 import { LEVEL_TO_XP } from "@/utils/gamedata/calculator-constants";
+import { PICTURES } from "@/utils/pictures";
 import { useCalculator } from "./CalculatorContext";
 import { Figure, Figures } from "./Results";
 
@@ -40,7 +41,7 @@ export default function CurrentXPCard() {
   };
 
   return (
-    <Panel title="Your goal">
+    <Panel title="Your goal" picture={PICTURES.skills}>
       <div className="ic-form">
         <Select
           id="currentLevel"

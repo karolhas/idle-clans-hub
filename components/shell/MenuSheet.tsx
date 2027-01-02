@@ -2,11 +2,12 @@
 
 import { useRef } from "react";
 import { createPortal } from "react-dom";
-import { TbCoffee, TbInfoCircle, TbX } from "react-icons/tb";
+import { TbCoffee, TbX } from "react-icons/tb";
 import InstallApp from "@/components/install/InstallApp";
 import { useWindow } from "@/hooks/useWindow";
 import { COFFEE_URL } from "@/lib/site";
 import { NAV_GROUPS, type NavPage } from "@/utils/navigation";
+import { PICTURES } from "@/utils/pictures";
 import NavLink from "./NavLink";
 import ThemePicker from "./ThemePicker";
 
@@ -16,7 +17,8 @@ const ABOUT: NavPage = {
   title: "About",
   description: "",
   href: "/about",
-  icon: TbInfoCircle,
+  picture: PICTURES.clan,
+  tint: "blue",
 };
 
 /** The whole menu on a phone, opened from the bottom bar. */
@@ -55,7 +57,7 @@ export default function MenuSheet({ onClose }: { onClose: () => void }) {
                   <NavLink
                     key={page.href}
                     page={page}
-                    iconSize={22}
+                    pictureSize={28}
                     className={ITEM}
                     onClick={onClose}
                   />
@@ -68,7 +70,7 @@ export default function MenuSheet({ onClose }: { onClose: () => void }) {
             <div className="grid grid-cols-2 gap-x-1">
               <NavLink
                 page={ABOUT}
-                iconSize={22}
+                pictureSize={28}
                 className={ITEM}
                 onClick={onClose}
               />
@@ -78,7 +80,7 @@ export default function MenuSheet({ onClose }: { onClose: () => void }) {
                 rel="noopener noreferrer"
                 className={ITEM}
               >
-                <TbCoffee size={22} />
+                <TbCoffee size={28} />
                 <span>Buy me a coffee</span>
               </a>
               <InstallApp className={ITEM} />

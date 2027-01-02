@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { TbPick } from "react-icons/tb";
 import Pic from "@/components/ui/Pic";
 
 const PICTURE_SIZE = 24;
+const UNKNOWN_TASK = "/skills/mining.png";
 
 /** The last task is an item or an enemy, and the API does not say which. */
 const getSources = (task: string) => [
@@ -14,11 +14,11 @@ const getSources = (task: string) => [
 
 export default function TaskPicture({ task }: { task?: string }) {
   const [failedSources, setFailedSources] = useState<string[]>([]);
-  const source = (task ? getSources(task) : []).find(
-    (candidate) => !failedSources.includes(candidate)
-  );
+  const source =
+    (task ? getSources(task) : []).find(
+      (candidate) => !failedSources.includes(candidate)
+    ) ?? UNKNOWN_TASK;
 
-  if (!source) return <TbPick size={21} />;
   return (
     <span className="ic-factpic">
       <Pic

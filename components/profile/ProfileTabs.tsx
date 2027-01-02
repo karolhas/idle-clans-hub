@@ -1,20 +1,19 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import {
-  useRef,
-  type KeyboardEvent,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import Art from "@/components/ui/Art";
+import SlideMark from "@/components/ui/SlideMark";
 
 export interface ProfileTab<T extends string = string> {
   id: T;
   title: string;
-  icon: ReactElement;
+  /** Path of a game picture. */
+  picture: string;
 }
 
 const PANEL_ID = "profile-panel";
+const PICTURE_SIZE = 24;
 const ARROW_STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
 
 interface ProfileTabsProps<T extends string> {
@@ -74,8 +73,9 @@ export default function ProfileTabs<T extends string>({
                 onClick={() => open(tab)}
                 className="ic-tab"
               >
-                {tab.icon}
-                {tab.title}
+                {isSelected && <SlideMark group={label} />}
+                <Art src={tab.picture} size={PICTURE_SIZE} />
+                <span>{tab.title}</span>
               </button>
             );
           })}

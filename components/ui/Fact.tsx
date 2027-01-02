@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
+import Pic from "./Pic";
+
+const PICTURE_SIZE = 24;
 
 interface FactProps {
-  icon: ReactNode;
+  /** Path of a game picture, or an element. */
+  icon: string | ReactNode;
   name: string;
   note?: ReactNode;
   children: ReactNode;
@@ -11,7 +15,13 @@ interface FactProps {
 export default function Fact({ icon, name, note, children }: FactProps) {
   return (
     <div className="ic-fact">
-      {icon}
+      {typeof icon === "string" ? (
+        <span className="ic-factpic">
+          <Pic src={icon} size={PICTURE_SIZE} />
+        </span>
+      ) : (
+        icon
+      )}
       <div>
         <dt>{name}</dt>
         <dd>

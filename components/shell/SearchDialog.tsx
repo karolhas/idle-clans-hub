@@ -54,11 +54,11 @@ const findResults = (query: string): ResultGroup[] => {
 
   const pages = PAGES.filter((page) => hasAllWords(page.title, words))
     .slice(0, MAX_PAGES)
-    .map(({ title, group, description, href, icon: Icon }) => ({
+    .map(({ title, group, description, href, picture }) => ({
       title,
       description: group || description,
       href,
-      picture: <Icon size={22} />,
+      picture: <Pic src={picture} size={32} />,
     }));
 
   const people = {

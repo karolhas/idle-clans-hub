@@ -28,6 +28,7 @@
     "lint": "eslint .",
     "update-game-data": "node scripts/update-game-data.mjs",
     "shrink-icons": "node scripts/shrink-icons.mjs",
+    "draw-scene": "node scripts/draw-scene.mjs",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"

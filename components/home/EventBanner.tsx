@@ -1,8 +1,10 @@
 "use client";
 
-import { TbGift, TbX } from "react-icons/tb";
+import { TbX } from "react-icons/tb";
+import Art from "@/components/ui/Art";
 import { useHolidayEventQuery } from "@/hooks/queries/useGameNewsQuery";
 import { hiddenEventStore } from "@/lib/store/preferences";
+import { PICTURES } from "@/utils/pictures";
 
 const formatDay = (date: string) =>
   new Date(date).toLocaleDateString("en-GB", {
@@ -23,7 +25,7 @@ export default function EventBanner() {
 
   return (
     <div className="ic-event">
-      <TbGift size={22} className="flex-none" />
+      <Art src={PICTURES.event} size={32} />
       <p>
         <span className="ic-strong">
           {event.eventType} event: +{event.experienceBoost}% XP

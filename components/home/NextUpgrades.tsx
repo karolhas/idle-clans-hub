@@ -4,6 +4,7 @@ import Panel from "@/components/ui/Panel";
 import Pic from "@/components/ui/Pic";
 import type { Player } from "@/types/player.types";
 import { formatNumber } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import { getImagePath } from "@/utils/upgrades/formatters/upgradeImageFormatter";
 import { formatUpgradeName } from "@/utils/upgrades/formatters/upgradeNameFormatter";
 import { getUpgradePlans, groupUpgradePlans } from "@/utils/upgrades/planner";
@@ -18,6 +19,7 @@ export default function NextUpgrades({ player }: { player: Player }) {
   return (
     <Panel
       title="Next upgrades"
+      picture={PICTURES.upgrades}
       action={<PanelLink href="/calculator/upgrades">Planner</PanelLink>}
     >
       {gold.length === 0 && (

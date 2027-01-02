@@ -6,6 +6,9 @@ import { useId } from "react";
 import InstallApp from "@/components/install/InstallApp";
 import { Achievements } from "@/components/profile/Badges";
 import ProfileRing from "@/components/profile/ProfileRing";
+import Stage from "@/components/scene/Stage";
+import Art from "@/components/ui/Art";
+import CountUp from "@/components/ui/CountUp";
 import Skeleton from "@/components/ui/Skeleton";
 import ToolLink from "@/components/ui/ToolLink";
 import { useMonthlyViewsQuery } from "@/hooks/queries/useMonthlyViewsQuery";
@@ -15,6 +18,7 @@ import { useAddCharacter } from "@/hooks/useAddCharacter";
 import { usePlayerProgress } from "@/hooks/usePlayerProgress";
 import { formatNumber } from "@/utils/format";
 import { NAV_GROUPS } from "@/utils/navigation";
+import { PICTURES } from "@/utils/pictures";
 import {
   getAchievements,
   getProfileTier,
@@ -22,6 +26,7 @@ import {
 import { getGoal } from "@/utils/player/goals";
 import { getTotalLevel } from "@/utils/player/playerStats";
 import { getSearchPath } from "@/utils/search/searchPath";
+import { CALCULATORS, MainTools } from "./MainTools";
 import SkillGoalRow from "./SkillGoalRow";
 
 // Both bring the data of all items, so they come after the page
@@ -46,19 +51,18 @@ const EXAMPLE_BADGES = 2;
 export default function GuestHome() {
   return (
     <>
-      <section className="ic-hero">
-        <div>
-          <h1 className="ic-display">See how far your character has come</h1>
-          <p className="ic-lead mb-7 mt-4">
-            Type your in-game name to see your levels, ranks and bosses, and
-            what is closest to done.
-          </p>
-          <NameForm />
-        </div>
-        <ExamplePlayer />
-      </section>
-      <ServerFacts />
-      <Tools />
+      <Stage>
+        <h1 className="ic-display">See how far your character has come</h1>
+        <p className="ic-lead mb-6 mt-4">
+          Type your in-game name to see your levels, ranks and bosses, and what
+          is closest to done.
+        </p>
+        <NameForm />
+        <ServerFacts />
+      </Stage>
+      <MainTools />
+      <ExamplePlayer />
+      <OtherPages />
       <div className="ic-two">
         <BestGold />
         <BiggestSavings />
@@ -117,7 +121,7 @@ function NameForm() {
 function ExamplePlayer() {
   const { data: player } = usePlayerQuery(EXAMPLE_PLAYER);
   const progress = usePlayerProgress(player);
-  if (!player) return <Skeleton height={372} />;
+  if (!player) return <Skeleton height={232} />;
 
   const { skills, rank } = progress;
   const goal = getGoal(skills);
@@ -127,26 +131,31 @@ function ExamplePlayer() {
       prefetch={false}
       className="ic-panel ic-example"
     >
-      <span className="ic-small ic-muted">
-        For example, this is {player.username}
-      </span>
-      <span className="mb-3 mt-3 flex items-center gap-3.5">
-        <ProfileRing
-          name={player.username}
-          tier={getProfileTier(progress)}
-          size={56}
-        />
-        <span>
-          <span className="ic-h2 block">{player.username}</span>
-          <span className="ic-small ic-soft">
-            Level {formatNumber(getTotalLevel(skills))}
-            {rank && `, rank #${formatNumber(rank)}`}
+      <span>
+        <span className="ic-small ic-muted">
+          For example, this is {player.username}
+        </span>
+        <span className="mb-4 mt-4 flex items-center gap-4">
+          <ProfileRing
+            name={player.username}
+            tier={getProfileTier(progress)}
+            size={68}
+          />
+          <span>
+            <span className="ic-h1 block">{player.username}</span>
+            <span className="ic-small ic-soft">
+              Level {formatNumber(getTotalLevel(skills))}
+              {rank && `, rank #${formatNumber(rank)}`}
+            </span>
           </span>
         </span>
+        <Achievements
+          achievements={getAchievements(progress, player).slice(
+            0,
+            EXAMPLE_BADGES
+          )}
+        />
       </span>
-      <Achievements
-        achievements={getAchievements(progress, player).slice(0, EXAMPLE_BADGES)}
-      />
       <ul>
         {goal.left.slice(0, EXAMPLE_SKILLS).map((skill) => (
           <SkillGoalRow key={skill.name} skill={skill} goalXp={goal.skillXp} />
@@ -162,11 +171,11 @@ function ServerFacts() {
   const isNewPeak = onlinePlayers > PLAYER_PEAK.players;
 
   return (
-    <dl className="ic-facts ic-facts-row">
+    <dl className="ic-facts ic-facts-row ic-stage-facts">
       <div>
         <dt>Players online now</dt>
         <dd className="ic-figure-sm">
-          {onlinePlayers > 0 ? formatNumber(onlinePlayers) : "…"}
+          {onlinePlayers > 0 ? <CountUp value={onlinePlayers} /> : "…"}
         </dd>
       </div>
       <div>
@@ -181,24 +190,35 @@ function ServerFacts() {
       <div>
         <dt>Hub visitors a month</dt>
         <dd className="ic-figure-sm">
-          {analytics?.views ? formatNumber(analytics.views) : "…"}
+          {analytics?.views ? <CountUp value={analytics.views} /> : "…"}
         </dd>
       </div>
     </dl>
   );
 }
 
-function Tools() {
+const GROUP_PICTURES: Record<string, string> = {
+  "Players and clans": PICTURES.clan,
+  Market: PICTURES.deals,
+  Learn: PICTURES.guides,
+};
+
+function OtherPages() {
   return (
-    <div className="ic-tools">
-      {NAV_GROUPS.map(({ title, pages }) => (
-        <section key={title} className="mb-7">
-          <h2 className="ic-h2 mb-3">{title}</h2>
-          {pages.map((page) => (
-            <ToolLink key={page.href} {...page} />
-          ))}
-        </section>
-      ))}
+    <div className="ic-thirds">
+      {NAV_GROUPS.filter((group) => group !== CALCULATORS).map(
+        ({ title, pages }) => (
+          <section key={title}>
+            <h2 className="ic-h2 mb-2">
+              <Art src={GROUP_PICTURES[title]} size={28} />
+              {title}
+            </h2>
+            {pages.map((page) => (
+              <ToolLink key={page.href} {...page} />
+            ))}
+          </section>
+        )
+      )}
     </div>
   );
 }

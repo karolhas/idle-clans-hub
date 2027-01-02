@@ -6,6 +6,7 @@ import Select from "@/components/ui/Select";
 import Toggle from "@/components/ui/Toggle";
 import { TARGET_LEVELS, type Training } from "@/utils/calculator/training";
 import { capitalize } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 
 const SKILLS: Training["skill"][] = [
   "any",
@@ -50,7 +51,7 @@ export default function TrainingGoal({
   problem,
 }: TrainingGoalProps) {
   return (
-    <Panel title="Your goal">
+    <Panel title="Your goal" picture={PICTURES.skills}>
       <div className="ic-form">
         <Select
           id="trainedSkill"

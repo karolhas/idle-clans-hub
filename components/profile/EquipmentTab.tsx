@@ -17,6 +17,7 @@ import {
 } from "@/utils/equipmentHelper";
 import { capitalize } from "@/utils/format";
 import { getItem, type GameItem } from "@/utils/gamedata/items";
+import { PICTURES } from "@/utils/pictures";
 import { SKILL_ORDER } from "@/utils/skills/constants/skillOrder";
 
 interface WornItem {
@@ -41,7 +42,7 @@ export default function EquipmentTab({ player }: { player: Player }) {
   return (
     <div className="ic-equip">
       <div className="ic-stack">
-        <Panel title="Equipment">
+        <Panel title="Equipment" picture={PICTURES.equipment}>
           <ul aria-label="Worn items" className="ic-slots">
             {GEAR_ROWS.flat().map((slot, index) =>
               slot ? (

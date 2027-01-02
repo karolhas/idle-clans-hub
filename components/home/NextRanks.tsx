@@ -1,12 +1,12 @@
 "use client";
 
-import { TbTrophy } from "react-icons/tb";
 import Panel from "@/components/ui/Panel";
 import Pic from "@/components/ui/Pic";
 import { useNextRankQuery } from "@/hooks/queries/useNextRankQuery";
 import type { GameMode } from "@/types/leaderboard.types";
 import type { Player } from "@/types/player.types";
 import { capitalize, formatNumber } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import { getRankTargets, type RankTarget } from "@/utils/player/goals";
 import { toLeaderboardMode } from "@/utils/player/leaderboardMode";
 import {
@@ -32,6 +32,7 @@ export default function NextRanks({ player, skills, rank }: NextRanksProps) {
   return (
     <Panel
       title="Next rank up"
+      picture={PICTURES.rankings}
       action={<PanelLink href="/rankings">Rankings</PanelLink>}
     >
       <ul>
@@ -67,13 +68,10 @@ function RankRow({ stat, rank, xp, gameMode, totalLevel }: RankRowProps) {
 
   return (
     <li className="ic-line">
-      {isTotal ? (
-        <span className="flex w-8 justify-center text-ink-soft">
-          <TbTrophy size={26} />
-        </span>
-      ) : (
-        <Pic src={`/skills/${stat}.png`} size={32} />
-      )}
+      <Pic
+        src={isTotal ? "/skills/combat.png" : `/skills/${stat}.png`}
+        size={32}
+      />
       <span className="min-w-0">
         <span className="ic-strong block leading-5">
           {isTotal ? "Total level" : capitalize(stat)}

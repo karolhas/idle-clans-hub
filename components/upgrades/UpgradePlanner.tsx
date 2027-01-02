@@ -15,6 +15,7 @@ import { saveUpgradePlan, useUpgradePlan } from "@/lib/store/upgradePlans";
 import type { Player } from "@/types/player.types";
 import { getBestMoneyMakers } from "@/utils/calculator/moneyMakers";
 import { formatNumber, pluralize } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import { toLeaderboardMode } from "@/utils/player/leaderboardMode";
 import { getImagePath } from "@/utils/upgrades/formatters/upgradeImageFormatter";
 import { formatUpgradeName } from "@/utils/upgrades/formatters/upgradeNameFormatter";
@@ -96,6 +97,7 @@ export default function UpgradePlanner({ player }: { player: Player }) {
       {groups.gold.length > 0 && (
         <Panel
           title="Buy with gold"
+          picture={PICTURES.gold}
           action={<span className="ic-small ic-muted">Cheapest first</span>}
         >
           <ul>
@@ -109,6 +111,7 @@ export default function UpgradePlanner({ player }: { player: Player }) {
       {groups.market.length > 0 && (
         <Panel
           title="Buy the item first"
+          picture={PICTURES.deals}
           action={
             <span className="ic-small ic-muted">
               24-hour average price, or the lowest offer
@@ -126,6 +129,7 @@ export default function UpgradePlanner({ player }: { player: Player }) {
       {groups.find.length > 0 && (
         <Panel
           title="Find the item yourself"
+          picture={PICTURES.items}
           action={
             <span className="ic-small ic-muted">
               {usesMarket ? "Not on the market" : "Ironmen cannot buy items"}

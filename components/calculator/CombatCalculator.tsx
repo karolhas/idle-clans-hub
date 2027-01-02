@@ -49,6 +49,7 @@ import {
 import { MAX_LEVEL } from "@/utils/common/constants/xpTable";
 import { capitalize } from "@/utils/format";
 import { MAX_TOOLBELT_TIER } from "@/utils/gamedata/skillingGear";
+import { PICTURES } from "@/utils/pictures";
 import CombatResults from "./CombatResults";
 import EnemiesTable, {
   COMPARE_ENEMIES,
@@ -396,6 +397,7 @@ export default function CombatCalculator({ player, clan }: CombatCalculatorProps
     <>
       <Panel
         title="Your gear"
+        picture={PICTURES.equipment}
         action={
           <p className="ic-small ic-muted">Pick a slot to change the item</p>
         }

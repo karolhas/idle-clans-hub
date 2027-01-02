@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { TbCoins, TbMedal, TbTrophy } from "react-icons/tb";
 import EmptyState from "@/components/ui/EmptyState";
 import Panel from "@/components/ui/Panel";
 import Pic from "@/components/ui/Pic";
@@ -21,6 +20,7 @@ import {
   type CupResult,
 } from "@/utils/clan/clanCup";
 import { formatNumber } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 
 type Cup = "current" | "previous";
 
@@ -30,7 +30,6 @@ const CUPS: { value: Cup; label: string }[] = [
 ];
 
 const NO_STANDINGS: ClanCupStanding[] = [];
-const ICON_SIZE = 28;
 
 export default function ClanCup({ clanName }: { clanName: string }) {
   const [cup, setCup] = useState<Cup>("current");
@@ -67,14 +66,14 @@ export default function ClanCup({ clanName }: { clanName: string }) {
           <div className="ic-tiles">
             <Tile
               tier="gold"
-              icon={<TbTrophy size={ICON_SIZE} />}
+              picture={PICTURES.clanCup}
               label="best place"
             >
               #{Math.min(...standings.map(({ rank }) => rank))}
             </Tile>
             <Tile
               tier="green"
-              icon={<TbMedal size={ICON_SIZE} />}
+              picture={PICTURES.rankings}
               label={`places in the top ${TOP_PLACE_LIMIT}`}
             >
               {countTopPlaces(standings)}
@@ -82,7 +81,7 @@ export default function ClanCup({ clanName }: { clanName: string }) {
             {isPrevious && credits != null && (
               <Tile
                 tier="blue"
-                icon={<TbCoins size={ICON_SIZE} />}
+                picture={PICTURES.gold}
                 label="clan credits won"
               >
                 {formatNumber(credits)}

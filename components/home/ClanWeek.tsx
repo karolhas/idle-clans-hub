@@ -6,6 +6,7 @@ import { useClanActivityQuery } from "@/hooks/queries/useClanActivityQuery";
 import { useClanQuery } from "@/hooks/queries/useClanQuery";
 import { getMemberActivity } from "@/utils/clan/clanActivity";
 import { formatNumber } from "@/utils/format";
+import { PICTURES } from "@/utils/pictures";
 import { getSearchPath } from "@/utils/search/searchPath";
 import PanelLink from "./PanelLink";
 
@@ -41,6 +42,7 @@ export default function ClanWeek({
   return (
     <Panel
       title={`${title} this week`}
+      picture={PICTURES.clan}
       action={
         <PanelLink href={getSearchPath("clan", clanName)}>Clan page</PanelLink>
       }

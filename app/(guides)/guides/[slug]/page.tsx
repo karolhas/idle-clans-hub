@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import GuideCard from "@/components/guides/GuideCard";
+import Art from "@/components/ui/Art";
 import BackLink from "@/components/ui/BackLink";
 import {
   guides,
@@ -7,7 +8,10 @@ import {
   getGuidesByCategory,
   CATEGORY_LABELS,
 } from "@/utils/guides/guides-data";
+import { getGuidePicture } from "@/utils/guides/guide-pictures";
 import type { Metadata } from "next";
+
+const PICTURE_SIZE = 56;
 
 const formatDay = (date: string) =>
   new Date(date).toLocaleDateString("en-GB", {
@@ -49,7 +53,10 @@ export default async function GuideSlugPage({ params }: Props) {
     <>
       <header>
         <BackLink href="/guides">All guides</BackLink>
-        <h1 className="ic-h1 mt-4 max-w-[28ch]">{guide.title}</h1>
+        <div className="mt-4 flex items-center gap-4">
+          <Art src={getGuidePicture(guide.slug)} size={PICTURE_SIZE} />
+          <h1 className="ic-h1 max-w-[28ch]">{guide.title}</h1>
+        </div>
         <p className="ic-lead mt-3">{guide.description}</p>
         <p className="ic-small ic-muted mt-3">
           {CATEGORY_LABELS[guide.category]}, {guide.readingTimeMinutes} min

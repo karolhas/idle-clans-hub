@@ -753,8 +753,8 @@
   justify-content: center;
   padding: 0;
 }
-[data-rail="true"] .ic-side .ic-navitem span,
-[data-rail="true"] .ic-side .ic-brand span {
+[data-rail="true"] .ic-side .ic-navitem > span:not(.ic-art),
+[data-rail="true"] .ic-side .ic-brand > span:not(.ic-art) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -964,7 +964,7 @@ html:not([data-rail="true"]) .ic-rail-more {
   color: var(--ink);
 }
 
-/* Empty, skeleton */
+/* Empty; the skeleton is in motion.css */
 .ic-empty {
   display: flex;
   flex-direction: column;
@@ -975,19 +975,6 @@ html:not([data-rail="true"]) .ic-rail-more {
   background: var(--surface-sunken);
   border: 1px dashed var(--line-strong);
 }
-.ic-skel {
-  border-radius: var(--radius-sm);
-  background: var(--track);
-  animation: ic-breathe 1.6s ease-in-out infinite alternate;
-}
-@keyframes ic-breathe {
-  from {
-    opacity: 0.9;
-  }
-  to {
-    opacity: 0.45;
-  }
-}
 
 /* Tool directory */
 .ic-tools {
@@ -996,17 +983,14 @@ html:not([data-rail="true"]) .ic-rail-more {
   gap: 0 40px;
 }
 .ic-tool {
+  position: relative;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 20px;
+  grid-template-columns: auto minmax(0, 1fr) 20px;
   gap: 0 14px;
   align-items: center;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-}
-.ic-tool > svg:first-child {
-  color: var(--accent-text);
-  width: 24px;
-  height: 24px;
+  margin: 0 -12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
 }
 .ic-tool > svg:last-child {
   color: var(--muted);
@@ -2247,18 +2231,11 @@ html:not([data-rail="true"]) .ic-rail-more {
   padding: 8px 12px;
   color: var(--ink);
 }
-.ic-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 440px;
-  gap: 32px 64px;
-  align-items: center;
-  padding: 20px 0 8px;
-}
 .ic-example {
-  display: block;
-}
-.ic-example:hover {
-  background: var(--surface-raised);
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+  gap: 12px 48px;
+  align-items: center;
 }
 .ic-facts {
   display: flex;
@@ -2320,9 +2297,9 @@ html:not([data-rail="true"]) .ic-rail-more {
   gap: 16px 32px;
   flex-wrap: wrap;
 }
-.ic-pagehead > div:first-child {
-  flex: 1 1 420px;
-  min-width: 0;
+.ic-pagehead > div:first-of-type {
+  flex: 1 1 0;
+  min-width: min(100%, 230px);
 }
 .ic-pagehead p {
   margin-top: 6px;
@@ -2348,7 +2325,7 @@ html:not([data-rail="true"]) .ic-rail-more {
   display: none;
 }
 
-/* Motion. A page, a tab and a window arrive softly; nothing keeps moving but earned effects. */
+/* A page, a tab and a window arrive softly. The rules for motion are in motion.css. */
 @keyframes ic-fade {
   from {
     opacity: 0;
@@ -2415,7 +2392,7 @@ html[data-character] .ic-for-guest {
     display: none;
   }
   .ic-goal,
-  .ic-hero {
+  .ic-example {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
@@ -2513,9 +2490,6 @@ html[data-character] .ic-for-guest {
   }
   .ic-tools {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .ic-hero {
-    padding-top: 8px;
   }
   .ic-two,
   .ic-two-sm {
@@ -3230,6 +3204,9 @@ html[data-character] .ic-for-guest {
   }
   .ic-panel-head {
     flex-wrap: wrap;
+  }
+  .ic-panel-head .ic-btn-quiet {
+    margin-left: -12px;
   }
   .ic-toolbar > .ic-seg {
     overflow-x: auto;
