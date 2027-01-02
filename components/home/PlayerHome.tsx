@@ -28,8 +28,8 @@ import { getSearchPath } from "@/utils/search/searchPath";
 import BossMilestones from "./BossMilestones";
 import ClanWeek from "./ClanWeek";
 import GoalPanel from "./GoalPanel";
-import { MainTools } from "./MainTools";
 import NextRanks from "./NextRanks";
+import QuickLinks from "./QuickLinks";
 
 // Brings the data of all items, so it comes after the page
 const BestGold = dynamic(() => import("./BestGold"), {
@@ -78,7 +78,6 @@ export default function PlayerHome({ name }: { name: string | null }) {
   return (
     <>
       <Header player={player} {...progress} />
-      <MainTools />
       <GoalPanel skills={progress.skills} />
       <div className="ic-two">
         <XpGained player={player} isNarrow />
@@ -96,6 +95,7 @@ export default function PlayerHome({ name }: { name: string | null }) {
           />
         )}
       </div>
+      <QuickLinks />
     </>
   );
 }
@@ -173,7 +173,6 @@ function HomeSkeleton({ name }: { name: string | null }) {
         </p>
         <p className="ic-soft mt-1">Loading your character</p>
       </Stage>
-      <MainTools />
       <Skeleton height={330} />
       <div className="ic-two">
         <Skeleton height={400} />

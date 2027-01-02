@@ -1,9 +1,10 @@
-// Draws the picture behind the top of the home page as flat facets, like a cut
-// gem, and saves the shapes to components/scene/scene.json. The colours are in
+// Draws the pictures of the home page as flat facets, like a cut gem: the camp
+// under the crystal (scene.json) and the crystals that grow in the card with
+// links (crystals.json), both in components/scene. The colours are in
 // app/styles/scene.css. Run after changing a shape below: npm run draw-scene
 import { writeFileSync } from "node:fs";
 
-const OUTPUT_FILE = new URL("../components/scene/scene.json", import.meta.url);
+const FOLDER = new URL("../components/scene/", import.meta.url);
 
 const WIDTH = 1600;
 const HEIGHT = 600;
@@ -74,6 +75,42 @@ const LAYERS = [
   },
 ];
 
+/** Ground in the card with links; low on the left, where its longest list is. */
+const GROUND = {
+  foot: 600,
+  peaks: [
+    [-60, 22, 300],
+    [300, 24, 260],
+    [610, 54, 300],
+    [860, 30, 240],
+    [1080, 44, 260],
+    [1410, 74, 400],
+    [1640, 62, 300],
+  ],
+  columns: 30,
+  rows: 3,
+  roughness: 14,
+  reach: 520,
+  light: { x: 1380, y: 400, z: 190 },
+  seed: 23,
+};
+/** The ground hides their feet. */
+const BIG_CRYSTALS = [
+  { x: 566, y: 586, width: 24, height: 92, lean: -20 },
+  { x: 642, y: 586, width: 24, height: 98, lean: 20 },
+  { x: 602, y: 590, width: 36, height: 146, lean: -3 },
+  { x: 624, y: 590, width: 20, height: 66, lean: 12 },
+  { x: 1052, y: 592, width: 18, height: 72, lean: -12 },
+  { x: 1078, y: 594, width: 26, height: 102, lean: 6 },
+  { x: 1306, y: 580, width: 34, height: 128, lean: -32 },
+  { x: 1472, y: 580, width: 38, height: 166, lean: 34 },
+  { x: 1346, y: 580, width: 46, height: 200, lean: -17 },
+  { x: 1400, y: 584, width: 60, height: 252, lean: 6 },
+  { x: 1446, y: 584, width: 32, height: 118, lean: 20 },
+  { x: 1366, y: 584, width: 28, height: 104, lean: -14 },
+  { x: 1560, y: 590, width: 26, height: 116, lean: 16 },
+];
+
 /** The same seed always draws the same mountains (mulberry32). */
 const createRandom = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -125,12 +162,12 @@ const createVertices = (layer, random) => {
   });
 };
 
-const getShade = (corners, { reach }, random) => {
+const getShade = (corners, { reach, light: lamp = CRYSTAL }, random) => {
   const [a, b, c] = corners;
   let normal = scaleToOne(cross(subtract(b, a), subtract(c, a)));
   if (normal[2] < 0) normal = normal.map((value) => -value);
   const center = a.map((_, i) => (a[i] + b[i] + c[i]) / 3);
-  const toLight = subtract([CRYSTAL.x, CRYSTAL.y, CRYSTAL.z], center);
+  const toLight = subtract([lamp.x, lamp.y, lamp.z], center);
   const distance = Math.hypot(...toLight);
   const facing = Math.max(0, dot(normal, scaleToOne(toLight)));
   const fromAbove = Math.max(0, -normal[1]) * 0.16;
@@ -254,6 +291,25 @@ const drawCrystal = ({ x, y, width, height, lean }) => {
   ];
 };
 
+/** The same shape with more facets, for crystals that are seen from near. */
+const drawBigCrystal = ({ x, y, width, height, lean }) => {
+  const at = (side, up) => [
+    x + side * (width / 2) + lean * up,
+    y - height * up,
+  ];
+  const [leftFoot, rightFoot, edgeFoot] = [at(-0.8, 0), at(0.8, 0), at(0.1, -0.02)];
+  const [left, right, edge] = [at(-1, 0.66), at(1, 0.6), at(0.14, 0.56)];
+  const top = at(-0.1, 1);
+  return [
+    ["gem-2", toPath([leftFoot, left, edge, edgeFoot])],
+    ["gem-3", toPath([left, edge, at(-0.42, 0.14)])],
+    ["gem-0", toPath([edgeFoot, edge, right, rightFoot])],
+    ["gem-1", toPath([edge, right, at(0.5, 0.1)])],
+    ["gem-5", toPath([left, top, edge])],
+    ["gem-3", toPath([top, right, edge])],
+  ];
+};
+
 const drawTent = ({ x, y, scale }) => {
   const at = (...points) =>
     toPath(points.map(([dx, dy]) => [x + dx * scale, y + dy * scale]));
@@ -287,5 +343,12 @@ const scene = {
     ...FLAGPOLES,
   ],
 };
-writeFileSync(OUTPUT_FILE, `${JSON.stringify(scene, null, 1)}\n`);
-console.log(`Saved ${JSON.stringify(scene).length} characters of shapes`);
+const crystals = {
+  ground: drawLayer(GROUND),
+  crystals: BIG_CRYSTALS.flatMap(drawBigCrystal),
+};
+
+Object.entries({ scene, crystals }).forEach(([name, shapes]) => {
+  writeFileSync(new URL(`${name}.json`, FOLDER), `${JSON.stringify(shapes, null, 1)}\n`);
+  console.log(`${name}: ${JSON.stringify(shapes).length} characters of shapes`);
+});

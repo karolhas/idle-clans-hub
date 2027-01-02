@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /** Cards with a soft light under the pointer, see motion.css. */
 const LIT_CARDS =
-  ".ic-toolcard, .ic-itemcard, .ic-example, .ic-pcard-link, .ic-card";
+  ".ic-itemcard, .ic-example, .ic-pcard-link, .ic-card";
 
 /** Tells the card under the pointer where the pointer is. */
 export default function PointerLight() {

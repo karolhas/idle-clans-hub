@@ -7,18 +7,14 @@ import InstallApp from "@/components/install/InstallApp";
 import { Achievements } from "@/components/profile/Badges";
 import ProfileRing from "@/components/profile/ProfileRing";
 import Stage from "@/components/scene/Stage";
-import Art from "@/components/ui/Art";
 import CountUp from "@/components/ui/CountUp";
 import Skeleton from "@/components/ui/Skeleton";
-import ToolLink from "@/components/ui/ToolLink";
 import { useMonthlyViewsQuery } from "@/hooks/queries/useMonthlyViewsQuery";
 import { usePlayerQuery } from "@/hooks/queries/usePlayerQuery";
 import { useServerInfoQuery } from "@/hooks/queries/useServerInfoQuery";
 import { useAddCharacter } from "@/hooks/useAddCharacter";
 import { usePlayerProgress } from "@/hooks/usePlayerProgress";
 import { formatNumber } from "@/utils/format";
-import { NAV_GROUPS } from "@/utils/navigation";
-import { PICTURES } from "@/utils/pictures";
 import {
   getAchievements,
   getProfileTier,
@@ -26,7 +22,7 @@ import {
 import { getGoal } from "@/utils/player/goals";
 import { getTotalLevel } from "@/utils/player/playerStats";
 import { getSearchPath } from "@/utils/search/searchPath";
-import { CALCULATORS, MainTools } from "./MainTools";
+import QuickLinks from "./QuickLinks";
 import SkillGoalRow from "./SkillGoalRow";
 
 // Both bring the data of all items, so they come after the page
@@ -60,9 +56,8 @@ export default function GuestHome() {
         <NameForm />
         <ServerFacts />
       </Stage>
-      <MainTools />
+      <QuickLinks />
       <ExamplePlayer />
-      <OtherPages />
       <div className="ic-two">
         <BestGold />
         <BiggestSavings />
@@ -194,31 +189,5 @@ function ServerFacts() {
         </dd>
       </div>
     </dl>
-  );
-}
-
-const GROUP_PICTURES: Record<string, string> = {
-  "Players and clans": PICTURES.clan,
-  Market: PICTURES.deals,
-  Learn: PICTURES.guides,
-};
-
-function OtherPages() {
-  return (
-    <div className="ic-thirds">
-      {NAV_GROUPS.filter((group) => group !== CALCULATORS).map(
-        ({ title, pages }) => (
-          <section key={title}>
-            <h2 className="ic-h2 mb-2">
-              <Art src={GROUP_PICTURES[title]} size={28} />
-              {title}
-            </h2>
-            {pages.map((page) => (
-              <ToolLink key={page.href} {...page} />
-            ))}
-          </section>
-        )
-      )}
-    </div>
   );
 }

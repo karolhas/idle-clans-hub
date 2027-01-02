@@ -597,6 +597,76 @@
   }
 }
 
+/* Card with every page of the Hub, over a ground with crystals */
+.ic-links {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 20px;
+  padding: 26px 24px 30px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ic-links .ic-h3 {
+  margin: 0 12px 10px;
+}
+.ic-links .ic-drop {
+  --drop: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+.ic-quicklink {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 76px;
+  padding: 0 12px;
+}
+.ic-quicklink .ic-cap {
+  text-wrap: balance;
+}
+.ic .sc.ic-links-picture {
+  background:
+    radial-gradient(
+      70% 90% at 84% 108%,
+      color-mix(in srgb, var(--accent) 34%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--accent) 7%, var(--surface)),
+      color-mix(in oklab, var(--accent) 16%, var(--surface-sunken))
+    );
+}
+.sc .sc-ground {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  /* As high as the whole width of the picture needs, within reason */
+  height: clamp(130px, 16.9cqw, 190px);
+  animation: ic-fade 0.9s ease-out;
+}
+@container page (max-width: 900px) {
+  /* The longest list keeps the first column for itself */
+  .ic-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding-bottom: 130px;
+  }
+  .ic-links > section:nth-of-type(1) {
+    grid-row: span 2;
+  }
+}
+@container page (max-width: 560px) {
+  .ic-links {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 12px 140px;
+  }
+  .ic-quicklink {
+    height: 64px;
+  }
+}
+
 [data-theme="platinum"] .sc {
   --sc-top: #eef7f4;
   --sc-low: #cfe6de;

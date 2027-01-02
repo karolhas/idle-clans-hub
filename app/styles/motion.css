@@ -1,8 +1,8 @@
 /* What makes the Hub feel alive. Three rules keep it calm:
    1. At rest only the picture on the home page and earned effects move.
    2. Everything that can be clicked answers the pointer.
-   3. What moves changes only transform or opacity, so the page stays smooth;
-      the light over a small picture is the one exception.
+   3. What moves changes only transform or opacity, so the page stays smooth.
+   4. The way it moves is liquid: shapes stretch, melt together and wobble.
    "Animated effects" and the system setting turn all of it off. */
 :root {
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
@@ -122,12 +122,12 @@
   );
 }
 
-/* A picture that answers the pointer. Its card, link or tab is the trigger. */
+/* A picture that wobbles like jelly. Its card, link or tab is the trigger. */
 .ic-art {
   position: relative;
   display: inline-flex;
   flex: none;
-  transition: transform 0.7s var(--spring);
+  transition: transform 0.5s var(--spring);
 }
 .ic-art img {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
@@ -137,8 +137,95 @@
   vertical-align: -7px;
 }
 
-/* Side menu, tabs and rows of buttons: the mark slides to what was chosen */
+/* Liquid behind a column of links, see Liquid.tsx. Its filter melts the drops. */
+.ic-side nav,
+.ic-sidefoot,
+.ic-links-column {
+  position: relative;
+}
+.ic-liquid {
+  position: absolute;
+  inset: 0;
+  filter: url("#ic-liquid");
+  pointer-events: none;
+}
+/* Over the liquid. Their group stays as it is: Liquid.tsx measures from the column. */
 .ic-navitem,
+.ic-navlabel,
+.ic-quicklink {
+  position: relative;
+}
+.ic-liquid:not([data-ready]) {
+  visibility: hidden;
+}
+.ic-drop {
+  --drop: color-mix(in srgb, var(--accent) 20%, var(--nav));
+  position: absolute;
+  inset: 0;
+}
+.ic-drop > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--height);
+  border-radius: 18px;
+  background: var(--drop);
+  clip-path: inset(2px 0);
+}
+/* The neck, narrow in the middle like a drop that is about to part */
+.ic-drop > i:last-child {
+  height: 100px;
+  border-radius: 0;
+  clip-path: polygon(
+    0% 0%,
+    14% 10%,
+    26% 20%,
+    34% 30%,
+    38% 40%,
+    40% 50%,
+    38% 60%,
+    34% 70%,
+    26% 80%,
+    14% 90%,
+    0% 100%,
+    100% 100%,
+    86% 90%,
+    74% 80%,
+    66% 70%,
+    62% 60%,
+    60% 50%,
+    62% 40%,
+    66% 30%,
+    74% 20%,
+    86% 10%,
+    100% 0%
+  );
+  transform-origin: 50% 0;
+}
+.ic-drop-open {
+  --drop: color-mix(in srgb, var(--accent) 38%, var(--nav));
+}
+.ic-liquid-rim {
+  flood-color: color-mix(in srgb, var(--accent) 46%, transparent);
+}
+.ic-liquid-light {
+  flood-color: rgba(255, 255, 255, 0.34);
+}
+.ic .ic-side .ic-navitem,
+.ic .ic-side .ic-navitem:hover {
+  background: transparent;
+}
+/* Until the liquid is there, the open page has a plain mark */
+.ic .ic-liquid:not([data-ready]) ~ [aria-current="page"],
+.ic .ic-liquid:not([data-ready]) ~ * [aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 38%, var(--nav));
+}
+.ic .ic-side .ic-navitem[aria-current="page"] {
+  color: var(--ink);
+}
+
+/* Tabs and rows of buttons: the mark pours over to what was chosen */
 .ic-tab,
 .ic-tabbar a,
 .ic-seg > * {
@@ -156,24 +243,19 @@
 .ic-mark ~ * {
   position: relative;
 }
-.ic .ic-navitem[aria-current="page"],
 .ic .ic-tabbar [aria-current="page"],
 .ic .ic-seg [aria-pressed="true"],
 .ic .ic-seg [aria-current="page"] {
   background: transparent;
 }
-.ic-navitem > .ic-mark,
 .ic-tabbar .ic-mark,
 .ic-seg .ic-mark {
   border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
   background: linear-gradient(
-    96deg,
-    color-mix(in srgb, var(--accent) 21%, var(--accent-soft)),
+    180deg,
+    color-mix(in srgb, var(--accent) 24%, var(--accent-soft)),
     var(--accent-soft)
   );
-}
-.ic-navitem > .ic-mark {
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 .ic-tab {
   border-bottom: 0;
@@ -181,57 +263,10 @@
 .ic-tab > .ic-mark {
   top: auto;
   bottom: 0;
-  height: 2px;
-  border-radius: 2px;
+  height: 3px;
+  border-radius: 3px;
   background: var(--accent);
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-.ic-navitem > span:last-child {
-  transition: transform 0.3s var(--ease);
-}
-
-/* Cards of the main tools */
-.ic-toolcards {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-}
-.ic-toolcard {
-  --glow: color-mix(in srgb, var(--tint) 30%, transparent);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 18px;
-  border: 1px solid color-mix(in srgb, var(--tint) 30%, var(--line));
-  border-radius: 14px;
-  background:
-    radial-gradient(
-      150px 120px at 42px 40px,
-      color-mix(in srgb, var(--tint) 20%, transparent),
-      transparent
-    ),
-    linear-gradient(
-      150deg,
-      color-mix(in srgb, var(--tint) 9%, var(--surface)),
-      var(--surface) 70%
-    );
-  overflow: hidden;
-}
-.ic-toolcard > svg {
-  position: absolute;
-  right: 14px;
-  top: 18px;
-  color: color-mix(in srgb, var(--tint) 75%, var(--muted));
-}
-.ic-toolcard-words {
-  position: relative;
-  min-width: 0;
-}
-.ic-toolcard .ic-cap {
-  margin-top: 2px;
-  text-wrap: balance;
 }
 
 /* Picture beside the title of a page */
@@ -260,7 +295,6 @@
   .ic-navitem,
   .ic-popitem,
   .ic-tool,
-  .ic-toolcard,
   .ic-itemcard,
   .ic-example,
   .ic-loadout,
@@ -278,7 +312,6 @@
       border-color 0.2s ease-out,
       box-shadow 0.34s var(--ease);
   }
-  .ic-toolcard:hover,
   .ic-itemcard:hover,
   .ic-example:hover,
   .ic-loadout:hover,
@@ -297,12 +330,6 @@
       0 14px 26px -14px rgba(0, 0, 0, 0.55),
       0 4px 24px -8px color-mix(in srgb, var(--accent) 34%, transparent);
   }
-  .ic-toolcard:hover {
-    border-color: color-mix(in srgb, var(--tint) 78%, var(--line));
-    box-shadow:
-      0 16px 28px -14px rgba(0, 0, 0, 0.6),
-      0 6px 30px -8px var(--glow);
-  }
   .ic-pcard-link:hover {
     box-shadow:
       0 14px 26px -14px rgba(0, 0, 0, 0.55),
@@ -310,7 +337,6 @@
   }
 
   /* A soft light under the pointer, see PointerLight.tsx */
-  .ic-toolcard::before,
   .ic-itemcard::before,
   .ic-example::before,
   .ic-pcard-link::before,
@@ -328,7 +354,6 @@
     transition: opacity 0.35s ease-out;
     pointer-events: none;
   }
-  .ic-toolcard:hover::before,
   .ic-itemcard:hover::before,
   .ic-example:hover::before,
   .ic-pcard-link:hover::before,
@@ -341,10 +366,10 @@
     position: relative;
   }
 
-  /* Pictures tilt, and a light in their shape runs over them */
+  /* Pictures wobble */
   :is(
-      .ic-toolcard,
       .ic-tool,
+      .ic-quicklink,
       .ic-navitem,
       .ic-popitem,
       .ic-tab,
@@ -353,32 +378,8 @@
       .ic-panel-head h2
     ):is(:hover, :focus-visible)
     .ic-art {
-    transform: rotate(-7deg) scale(1.13);
-  }
-  :is(
-      .ic-toolcard,
-      .ic-tool,
-      .ic-navitem,
-      .ic-popitem,
-      .ic-tab,
-      .ic-card,
-      .ic-brand,
-      .ic-panel-head h2
-    ):is(:hover, :focus-visible)
-    .ic-art::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        115deg,
-        transparent 38%,
-        rgba(255, 255, 255, 0.85) 50%,
-        transparent 62%
-      )
-      140% 0 / 300% 100% no-repeat;
-    -webkit-mask: var(--art) center / contain no-repeat;
-    mask: var(--art) center / contain no-repeat;
-    animation: ic-glint 0.8s ease-out 0.06s both;
+    transform: scale(1.1);
+    animation: ic-jelly 0.7s ease-out;
   }
   .ic-itemcard:hover img,
   .ic-slot:hover img,
@@ -389,7 +390,7 @@
   .ic-up:hover > img,
   .ic-table tbody tr:hover .ic-item img,
   .ic-strip li:hover img {
-    transform: scale(1.14) rotate(-4deg);
+    transform: scale(1.14);
   }
   .ic-itemcard img,
   .ic-slot img,
@@ -404,19 +405,6 @@
   }
 
   /* Menus and lists */
-  .ic .ic-navitem:hover {
-    background: linear-gradient(
-      96deg,
-      color-mix(in srgb, var(--tint, var(--accent)) 15%, transparent),
-      transparent 82%
-    );
-  }
-  .ic .ic-navitem[aria-current="page"]:hover {
-    background: transparent;
-  }
-  .ic-navitem:hover > span:last-child {
-    transform: translateX(3px);
-  }
   .ic-tool:hover {
     background: linear-gradient(
       96deg,
@@ -425,12 +413,10 @@
     );
   }
   .ic-tool > svg:last-child,
-  .ic-toolcard > svg,
   .ic-btn > svg:last-child {
     transition: transform 0.3s var(--ease);
   }
   .ic-tool:hover > svg:last-child,
-  .ic-toolcard:hover > svg,
   .ic-btn-quiet:hover > svg:last-child {
     transform: translateX(4px);
   }
@@ -461,9 +447,21 @@
     transform: translateY(-3px) rotate(-8deg) scale(1.12);
   }
 }
-@keyframes ic-glint {
-  to {
-    background-position: -40% 0;
+@keyframes ic-jelly {
+  from {
+    transform: none;
+  }
+  24% {
+    transform: scale(1.18, 0.86);
+  }
+  46% {
+    transform: translateY(-2px) scale(0.95, 1.17);
+  }
+  66% {
+    transform: scale(1.15, 1.02);
+  }
+  84% {
+    transform: scale(1.07, 1.13);
   }
 }
 
@@ -496,7 +494,6 @@
   transition: transform 0.75s var(--ease);
 }
 .ic-btn:active:not(:disabled),
-.ic-toolcard:active,
 .ic-itemcard:active,
 .ic-card:active {
   transform: scale(0.98);
@@ -609,39 +606,7 @@
   mix-blend-mode: normal;
 }
 
-@container page (max-width: 900px) {
-  /* Three cards and two wider ones, so no place stays empty */
-  .ic-toolcards {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .ic-toolcard {
-    grid-column: span 2;
-  }
-  .ic-toolcard:nth-child(n + 4) {
-    grid-column: span 3;
-  }
-}
 @container page (max-width: 620px) {
-  .ic-toolcards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .ic-toolcard:nth-child(n) {
-    grid-column: auto;
-  }
-  /* Five cards: the first one takes the whole row */
-  .ic-toolcards > .ic-toolcard:first-child {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-  }
-  .ic-toolcard:first-child > svg {
-    position: static;
-    margin-left: auto;
-  }
-  .ic-toolcard {
-    padding: 14px;
-  }
   .ic-pagepic {
     width: 60px;
     height: 60px;
@@ -658,13 +623,11 @@
 }
 
 [data-fx="off"] .ic-art,
-[data-fx="off"] .ic-art::after,
 [data-fx="off"] .ic-arrive > *,
 [data-fx="off"] .ic-bar > i,
 [data-fx="off"] .ic-days i,
 [data-fx="off"] .ic-luckbars i,
 [data-fx="off"] .ic-online i::after,
-[data-fx="off"] .ic-toolcard,
 [data-fx="off"] .ic-itemcard,
 [data-fx="off"] .ic-example,
 [data-fx="off"] .ic-loadout,
@@ -672,11 +635,9 @@
 [data-fx="off"] .ic-skillpick button,
 [data-fx="off"] .ic-card,
 [data-fx="off"] .ic-btn,
-[data-fx="off"] .ic-toolcard > svg,
 [data-fx="off"] .ic-tool > svg:last-child,
 [data-fx="off"] .ic-btn > svg:last-child,
 [data-fx="off"] .ic-iconbtn > svg,
-[data-fx="off"] .ic-navitem > span:last-child,
 [data-fx="off"] .ic-skel::after,
 [data-fx="off"] .ic img {
   transform: none !important;

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Pic from "./Pic";
 
 interface ArtProps {
@@ -7,14 +6,13 @@ interface ArtProps {
   className?: string;
 }
 
-/**
- * Picture that comes alive when its card, link or tab is pointed at: it tilts,
- * and a light crosses it, cut to the shape of the picture. See motion.css.
- */
+/** Picture that wobbles when its card, link or tab is pointed at, see motion.css. */
 export default function Art({ src, size, className = "" }: ArtProps) {
-  const style = { "--art": `url("${src}")`, width: size, height: size };
   return (
-    <span className={`ic-art ${className}`} style={style as CSSProperties}>
+    <span
+      className={`ic-art ${className}`}
+      style={{ width: size, height: size }}
+    >
       <Pic src={src} size={size} />
     </span>
   );

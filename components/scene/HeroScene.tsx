@@ -1,25 +1,7 @@
+import { Rock, Shapes } from "./Shapes";
 import scene from "./scene.json";
 
-type Ridge = "far" | "mid" | "near";
-
 const VIEW_BOX = "0 0 1600 600";
-
-/** Facets of a row of mountains; CSS gives each of the shades its colour. */
-const Rock = ({ ridge }: { ridge: Ridge }) => (
-  <g className="sc-rock">
-    {scene[ridge].map((facets, shade) => (
-      <path key={shade} d={facets} />
-    ))}
-  </g>
-);
-
-const Camp = () => (
-  <g>
-    {scene.camp.map(([shade, shape], index) => (
-      <path key={index} className={`sc-${shade}`} d={shape} />
-    ))}
-  </g>
-);
 
 const Crystal = () => (
   <div className="sc-gem">
@@ -92,13 +74,13 @@ export default function HeroScene() {
         <div className="sc-layer sc-layer-far">
           <i className="sc-rays" />
           <svg className="sc-ridge sc-far" viewBox={VIEW_BOX}>
-            <Rock ridge="far" />
+            <Rock shades={scene.far} />
           </svg>
         </div>
         <div className="sc-layer sc-layer-mid">
           <i className="sc-halo" />
           <svg className="sc-ridge sc-mid" viewBox={VIEW_BOX}>
-            <Rock ridge="mid" />
+            <Rock shades={scene.mid} />
           </svg>
           <i className="sc-mist" />
         </div>
@@ -110,8 +92,8 @@ export default function HeroScene() {
         </div>
         <div className="sc-layer sc-layer-near">
           <svg className="sc-ridge sc-near" viewBox={VIEW_BOX}>
-            <Rock ridge="near" />
-            <Camp />
+            <Rock shades={scene.near} />
+            <Shapes shapes={scene.camp} />
           </svg>
           <i className="sc-fireglow" />
           <Flame />

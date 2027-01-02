@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { APP_ID } from "@/lib/site";
+import { LiquidFilter } from "@/components/ui/Liquid";
 import Footer from "./Footer";
 import PageTransition from "./PageTransition";
 import PointerLight from "./PointerLight";
@@ -22,6 +23,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
       <TabBar />
       <PointerLight />
+      <LiquidFilter />
     </div>
   );
 }
