@@ -526,8 +526,8 @@
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--sc-top) 92%, transparent) 0%,
-    color-mix(in srgb, var(--sc-top) 74%, transparent) 30%,
-    transparent 62%
+    color-mix(in srgb, var(--sc-top) 80%, transparent) 38%,
+    transparent 64%
   );
 }
 
